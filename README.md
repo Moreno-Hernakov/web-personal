@@ -10,7 +10,7 @@ Portofolio satu halaman milik Moreno Hernakov, Software Engineer.
 - Empat pilihan warna aksen yang tersimpan di browser
 - Keycap 3D `R` `E` `N` `O` yang bisa diklik atau ditekan lewat keyboard
 - Kartu pengalaman kerja bertumpuk yang bergerak mengikuti scroll
-- Suara tombol dan musik latar yang bisa dimatikan
+- Bunyi klik keycap dan musik latar opsional yang mati secara default
 - Animasi dikurangi otomatis untuk pengguna `prefers-reduced-motion`
 
 ## Teknologi

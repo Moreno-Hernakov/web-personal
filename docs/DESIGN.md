@@ -32,9 +32,9 @@
 - **Monospace & UI Tags:** `JetBrains Mono` (400, 500, 600, 700) — wajib `font-variant-numeric: tabular-nums` untuk indeks.
 
 ## 3. Section Architecture (Fase 1)
-1. **Unified Sticky Navbar (`64px`, `#FAF8F2`):**
-   - Brand `MORENO.DEV { }`, nav links (`Pengalaman`, `Kontak`).
-   - 4 Accent Dots, Theme Toggle (bulan/matahari), dan Sound Toggle (`🔊`). Di mobile, Theme Toggle dan Sound Toggle tetap di navbar; Accent Dots di dalam drawer. Tombol unduh CV ditambahkan setelah PDF tersedia.
+1. **Unified Sticky Navbar (`64px`, `var(--bg)`):**
+   - Brand `RENO.DEV`, nav links (`Pengalaman`, `Kontak`).
+   - 4 Accent Dots, Theme Toggle (bulan/matahari), dan BGM Toggle (ikon speaker, musik latar opsional). Di mobile, Theme Toggle dan BGM Toggle tetap di navbar; Accent Dots di dalam drawer. Tombol unduh CV ditambahkan setelah PDF tersedia.
 2. **Seamless Sticky Split Hero (`#hero`):**
    - **Background:** Full-width blueprint grid (`48px × 48px`, biru lembut) dengan combined horizontal + vertical mask yang memudar halus ke kiri dan bawah.
    - **Grid Split:** `grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr)` di desktop, `overflow-x: clip` agar kolom kanan tetap sticky.
@@ -46,7 +46,7 @@
    - **Right Sticky Column:** Frameless 3D isometric SVG **R-E-N-O** keycaps (`overflow: visible`, `role="group"`), `{ }` clickable code popover (di-render dari `CODE_SNIPPET` di `src/data/portfolio.ts`), comic arrow cursor, Web Audio API mechanical switch click, dan confetti easter egg saat keempat tombol ditekan.
 3. **Infinite Tech Stack Marquee (Pita Hitam):**
    - CSS-only marquee berlatar `var(--panel)` dengan teks `var(--on-panel)` (pause on hover), diduplikasi otomatis dari `TECH_STACK` di `src/data/portfolio.ts`.
-   - Berfungsi sebagai garis pemisah tegas antara Hero dan Experience. Setelah pita, ada ruang kosong `#FAF8F2` (`margin-bottom: clamp(2.25rem, 5vw, 4rem)`) sebelum header `<experience> 01 / JOURNEY </experience>` — memberi mata istirahat dan transisi cepat.
+   - Berfungsi sebagai garis pemisah tegas antara Hero dan Experience. Setelah pita, ada ruang kosong `var(--bg)` (`margin-bottom: clamp(2.25rem, 5vw, 4rem)`) sebelum header `<experience> 01 / PERJALANAN </experience>` — memberi mata istirahat dan transisi cepat.
    - **Tidak ada stat cards** (4 kartu metrik dihapus; `STATS`/`StatItem` sudah tidak ada di `src/data/portfolio.ts`).
 4. **Experience — Cascade Stack (`#experience`):**
    - Pinned (`position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h))`) di semua viewport dengan **native scroll-scrubbed** — tanpa wheel lock dan tanpa `preventDefault`. Scroll halaman dipetakan ke progres 0 → `total - 1`.
@@ -55,11 +55,15 @@
    - **Sudut & shadow:** kartu aktif (`depth === 0`) lurus `0deg` + `box-shadow: 8px 8px 0 #171715`; kartu belakang (`depth >= 1`) miring tipis (`depth × TILT_DEG`) dan **tanpa** box-shadow agar tidak menjadi gumpalan hitam.
    - **Lapisan kertas:** `#FFFFFF → #F3EFE6 → #E8E1D2 → #DDD4C2 → #D2C8B3`; kedalaman hanya dari warna kertas. Isi kartu tidak diberi `opacity` per frame, `.exp-card` tidak memakai `overflow: hidden`, dan animasi titik hanya berjalan di kartu aktif, agar GPU tidak menjatuhkan frame di desktop HiDPI.
    - **Parameter responsif:** Desktop `≥1024` (`OFFSET_X 36`, `OFFSET_Y 23`, `MAX_VISIBLE 4`, `TILT 1.0`, `STEP_VH 0.55`); tablet `860–1023` (`26 / 18 / 3 / 0.9 / 0.55`); mobile `<860` (`12 / 12 / 2 / 0 / 0.7`). Layar pendek (`≤780px`): `OFFSET_Y 14`, `MAX_VISIBLE 3`, `TILT 0.9`, total tilt maksimum `2.4°`. `SCALE_STEP 0.03`, `LERP 0.1` untuk semua.
-   - **Layout:** `.exp-sticky` flex kolom tiga zona (header / deck / footer); footer `z-index: 20` dengan latar `var(--bg)` agar tidak pernah tertimpa tumpukan. `.deck-viewport` memberi `padding-right: clamp(72px, 8vw, 110px)` dan `padding-bottom: clamp(88px, 11vh, 116px)` agar lapis ke-4 + hard shadow + drop rotasi tidak menyentuh footer (clearance minimum terukur 64–80px di `1280×720`/`1440×900`). `.deck-stage` `max-width: 960px`, tinggi `min(410px, 100%)`; di layar pendek `min(370px, 100%)`. Mobile: stage mengisi sisa ruang (`flex: 1`) dengan padding bawah 42–48px.
+   - **Layout:** `.exp-sticky` flex kolom tiga zona (header / deck / footer); footer `z-index: 20` dengan latar `var(--bg)` agar tidak pernah tertimpa tumpukan. `.deck-viewport` memberi `padding-right: clamp(72px, 8vw, 110px)` dan `padding-bottom: clamp(88px, 11vh, 116px)` agar lapis ke-4 + hard shadow + drop rotasi tidak menyentuh footer (clearance terukur 29px di `1280×720` dan 53px di `1440×900`). `.deck-stage` `max-width: 960px`, tinggi `min(440px, 100%)`; di layar pendek `min(400px, 100%)`. Mobile: stage mengisi sisa ruang (`flex: 1`) dengan padding bawah 42–48px.
+   - **Ukuran teks kartu (ringkasan / dampak):** desktop `16 / 14px`, tinggi layar `≤780px` `15 / 13px`, tablet `860–1023px` `14.4 / 13px`, di bawah `860px` `13 / 12px`. Teks kartu tidak boleh di bawah `11px`.
+   - **Kalau ruang kurang, sembunyikan elemen pendukung, jangan kecilkan teks:** subjudul section di lebar `≤480px`, lebar `860–1023px`, dan layar pendek; tag section di tinggi `≤700px` (desktop) atau `≤740px` (di bawah `860px`); ringkasan di ponsel dengan tinggi `≤820px`; label `Dampak Utama` dan `Tech Stack` di ponsel dengan tinggi `≤700px`.
+   - **Batas isi:** ringkasan ≤160 karakter, tiap dampak ≤80 karakter, 4 dampak per kartu. Isi yang lebih panjang memunculkan scroll di dalam kartu.
    - **Tidak ada kartu di belakang yang bisa diklik:** hanya kartu `depth < 0.25` yang `pointer-events: auto`.
    - **Controls:** Progress bar (`scaleX` dari progres), step pills `01–05`, live readout, tombol panah `← / →` (`disabled` + `aria-disabled` di ujung). Pill/panah menggulir halaman ke progres kartu target, jadi mekanisme scroll tetap satu (native).
    - **Reduced motion:** lerp dimatikan — progres langsung mengikuti scroll (`currentProgress = targetProgress`).
 5. **Contact Footer (`#contact`):**
+   - Tag status mengecil di lebar `≤480px` dan boleh turun baris agar tidak keluar dari kartu.
    - Dark card `#0E0E0E` dengan shadow `8px 8px 0 var(--accent)`, tautan dari `SOCIAL_LINKS` (`Email` sebagai tombol beraksen, `GitHub`, `LinkedIn`), dan tombol kembali ke atas.
 
 *Catatan: Section **Projects**, **FAQ**, dan **About Me terpisah** sengaja tidak dibangun di Fase 1 agar portofolio tetap fokus dan ringkas. Narasi About Me kini menjadi Beat 2 di dalam kolom kiri Hero (`#about`).*

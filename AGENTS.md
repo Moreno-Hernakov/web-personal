@@ -29,12 +29,13 @@ pnpm check    # pengecekan tipe TypeScript (tsc --noEmit)
 
 ## Verification Checklist
 - [ ] `pnpm check` dan `pnpm build` lulus tanpa error; `reference/prototype.html` tidak masuk `dist/`.
-- [ ] Viewport dicek: `390×844`, `768×1024`, `1366×768`, `1440×900`, `1920×1080`.
+- [ ] Viewport dicek: `390×664` (ponsel dengan bilah browser), `390×844`, `768×1024`, `1366×650` (laptop dengan bilah browser), `1366×768`, `1440×900`, `1920×1080`.
+- [ ] Isi semua kartu Experience muat tanpa scroll di dalam kartu, dan teksnya tidak di bawah `11px`.
 - [ ] Saat scroll hero mentok bawah di desktop, paragraf Beat 2 center vertikal (ruang atas = ruang bawah) dan kolom kanan tetap sticky.
 - [ ] Keempat accent preset (`mint`, `amber`, `blue`, `lavender`) termasuk `--accent-text` di Beat 2 sinkron dan terbaca di mode terang maupun gelap.
 - [ ] Shortcut aktif sesuai fungsi: `Esc` menutup popover/drawer dan `R-E-N-O` mengaktifkan keycap; tidak ada shortcut Command Palette/CV.
-- [ ] `localStorage` (`portfolio_accent`, `portfolio_theme`, `portfolio_sound`) dan `audioCtx.resume()` berfungsi aman.
-- [ ] `prefers-reduced-motion: reduce` menonaktifkan marquee, konfeti, dan lerp cascade Experience dengan rapi.
+- [ ] `localStorage` (`portfolio_accent`, `portfolio_theme`) dan `audioCtx.resume()` berfungsi aman; musik latar mati pada kunjungan baru.
+- [ ] `prefers-reduced-motion: reduce` menonaktifkan marquee, konfeti, lerp cascade Experience, dan transisi tema dengan rapi.
 - [ ] Cascade Experience: kartu aktif lurus `0deg` + hard shadow `8px 8px 0`, kartu belakang miring tipis tanpa shadow, lapis ke-4 tidak terpotong, dan tidak ada wheel lock/`preventDefault`.
 
 - Panduan deploy: baca [DEPLOY.md](./docs/DEPLOY.md).

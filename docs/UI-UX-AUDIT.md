@@ -4,6 +4,21 @@ Tanggal audit: 2026-12-22
 Produk: portfolio satu halaman Moreno Hernakov  
 Stack: Astro static + TypeScript strict + Vanilla CSS
 
+## Status per 2026-12-26
+
+Temuan di bawah adalah catatan saat audit; nomor baris dan ukurannya mengikuti kode waktu itu.
+
+| Temuan | Status |
+| :--- | :--- |
+| P1 — Drawer mobile tertutup masih bisa difokuskan | Terbuka |
+| P1 — Teks kartu Experience terlalu kecil | **Selesai:** teks dampak minimal `12px`, teks terkecil di kartu `11px` |
+| P1 — Hit area kontrol terlalu kecil | Terbuka; hanya Theme Toggle yang area sentuhnya sudah diperluas |
+| P2 — Marquee tanpa kontrol pause | Terbuka |
+| P2 — Pola keyboard tab Experience | Terbuka |
+| P2 — Live update kartu aktif | Terbuka |
+| P2 — Label status footer keluar dari kartu | **Selesai:** muat di `320–1920px` |
+| P3 — Nama brand berbeda dari nama hero | Menunggu konfirmasi pemilik |
+
 ## Ringkasan
 
 Bahasa visual portofolio terasa khas dan cukup konsisten: warm cream, aksen warna yang dapat dipilih, border gelap tegas, hard shadow, dan tipografi display. Hirarki halaman mudah dipindai dari hero menuju pengalaman dan kontak.
@@ -98,12 +113,10 @@ Risiko terbesar ada pada aksesibilitas keyboard dan keterbacaan di mobile: drawe
 - Audit ini belum mencakup uji pembaca layar, zoom 200%, mode kontras tinggi, atau pengujian manual seluruh kontrol dengan pembesaran target.
 - Panduan rujukan skill UI/UX untuk fokus, ukuran target, dan jarak sentuh digunakan sebagai rekomendasi; temuan yang tidak diuji langsung diberi batasan di atas.
 
-## Urutan perbaikan
+## Urutan perbaikan yang tersisa
 
 1. Pastikan drawer tertutup inert dari keyboard.
-2. Pulihkan ukuran teks Experience pada layar pendek.
-3. Perbesar target sentuh kontrol kecil.
-4. Sediakan pause marquee yang dapat diakses atau hilangkan gerak otomatis.
-5. Lengkapi semantik dan keyboard Experience, lalu putuskan live announcement setelah pengujian assistive technology.
-6. Cegah tag status footer melampaui kartu.
-7. Konfirmasi konsistensi nama brand.
+2. Perbesar target sentuh kontrol kecil.
+3. Sediakan pause marquee yang dapat diakses atau hilangkan gerak otomatis.
+4. Lengkapi semantik dan keyboard Experience, lalu putuskan live announcement setelah pengujian assistive technology.
+5. Konfirmasi konsistensi nama brand.
