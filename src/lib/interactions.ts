@@ -85,23 +85,26 @@ export function initInteractions(deps: InteractionDeps): void {
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const mobileDrawer = document.getElementById('mobileDrawer');
 
-  const closeDrawer = (): void => {
-    mobileDrawer?.classList.remove('is-open');
-    mobileMenuBtn?.setAttribute('aria-expanded', 'false');
-    if (mobileMenuBtn) {
-      mobileMenuBtn.textContent = UI_COPY.nav.mobileMenuOpen;
-    }
+  /** Panel tertutup dibuat inert; fokus di dalamnya dipulangkan ke tombol pemicunya. */
+  const setPanelOpen = (panel: HTMLElement, trigger: HTMLElement, open: boolean): void => {
+    if (!open && panel.contains(document.activeElement)) trigger.focus({ preventScroll: true });
+    panel.classList.toggle('is-open', open);
+    panel.inert = !open;
+    trigger.setAttribute('aria-expanded', String(open));
+  };
+
+  const setDrawerOpen = (open: boolean): void => {
+    if (!mobileDrawer || !mobileMenuBtn) return;
+    setPanelOpen(mobileDrawer, mobileMenuBtn, open);
+    mobileMenuBtn.textContent = open ? UI_COPY.nav.mobileMenuClose : UI_COPY.nav.mobileMenuOpen;
   };
 
   mobileMenuBtn?.addEventListener('click', () => {
-    if (!mobileDrawer) return;
-    const isOpen = mobileDrawer.classList.toggle('is-open');
-    mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
-    mobileMenuBtn.textContent = isOpen ? UI_COPY.nav.mobileMenuClose : UI_COPY.nav.mobileMenuOpen;
+    setDrawerOpen(!mobileDrawer?.classList.contains('is-open'));
   });
 
   mobileDrawer?.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', closeDrawer);
+    link.addEventListener('click', () => setDrawerOpen(false));
   });
 
   document.getElementById('backToTopBtn')?.addEventListener('click', () => {
@@ -119,8 +122,7 @@ export function initInteractions(deps: InteractionDeps): void {
   let meaningTimer: number | null = null;
 
   const setPopoverOpen = (open: boolean): void => {
-    codePopover?.classList.toggle('is-open', open);
-    braceKey?.setAttribute('aria-expanded', String(open));
+    if (codePopover && braceKey) setPanelOpen(codePopover, braceKey, open);
   };
 
   const activateKey = (rawKey: string): void => {
@@ -187,7 +189,7 @@ export function initInteractions(deps: InteractionDeps): void {
     // Escape closes the code popover and mobile drawer
     if (e.key === 'Escape') {
       if (codePopover?.classList.contains('is-open')) setPopoverOpen(false);
-      closeDrawer();
+      setDrawerOpen(false);
       return;
     }
 

@@ -95,7 +95,7 @@ const firstExp = EXPERIENCES[0];
           {EXPERIENCES.map((item, idx) => (
             <button
               type="button"
-              class:list={['step-pill', idx === 0 && 'is-active']}
+              class:list={['step-pill', 'hit-area', idx === 0 && 'is-active']}
               data-step-idx={idx}
               role="tab"
               aria-selected={idx === 0 ? 'true' : 'false'}
@@ -111,7 +111,7 @@ const firstExp = EXPERIENCES[0];
           </span>
           <button
             type="button"
-            class="exp-arrow-btn"
+            class="exp-arrow-btn hit-area"
             id="expPrevBtn"
             aria-label={UI_COPY.experience.prevAria}
             disabled
@@ -121,7 +121,7 @@ const firstExp = EXPERIENCES[0];
           </button>
           <button
             type="button"
-            class="exp-arrow-btn"
+            class="exp-arrow-btn hit-area"
             id="expNextBtn"
             aria-label={UI_COPY.experience.nextAria}
             aria-disabled="false"
@@ -590,6 +590,17 @@ const firstExp = EXPERIENCES[0];
     flex-wrap: wrap;
     align-items: center;
     gap: 0.55rem;
+  }
+
+  /* Jarak antar-pusat 44px, sama dengan area sentuhnya */
+  @media (min-width: 360px) {
+    .exp-step-pills {
+      gap: 8px;
+    }
+
+    .exp-footer-right {
+      gap: 10px;
+    }
   }
 
   .exp-live-readout {

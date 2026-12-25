@@ -77,6 +77,7 @@
 - **Reduced Motion:** Wajib hormati `@media (prefers-reduced-motion: reduce)` — matikan marquee, confetti, dan lerp cascade (progres langsung mengikuti scroll). Sticky cascade tetap aktif karena masih dikendalikan scroll native.
 
 ## 5. Styling & Technical Rules
+- Kontrol kecil memakai kelas `.hit-area` agar area sentuhnya minimal `44px` tanpa memperbesar tampilan; jarak antar-pusat kontrol harus minimal sebesar itu (`42px` untuk step pill di layar `<360px`). Titik aksen memakai `--hit: 24px` di desktop dengan mouse dan `44px` di drawer serta layar sentuh.
 - Gunakan Vanilla CSS: token global & primitives di `src/styles/tokens.css`, styling spesifik komponen di scoped `<style>` pada file `src/components/*.astro`.
 - Gunakan `overflow-x: clip` (bukan `hidden`) pada `html`/`body` agar `position: sticky` tetap bekerja.
 - Dilarang menambah Tailwind CSS, framework UI berat (`react`, `vue`, `svelte`), atau library animasi/scroll berat (`gsap`, `lenis`, `framer-motion`).

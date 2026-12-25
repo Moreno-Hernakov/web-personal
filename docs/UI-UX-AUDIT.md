@@ -10,14 +10,14 @@ Temuan di bawah adalah catatan saat audit; nomor baris dan ukurannya mengikuti k
 
 | Temuan | Status |
 | :--- | :--- |
-| P1 — Drawer mobile tertutup masih bisa difokuskan | Terbuka |
+| P1 — Drawer mobile tertutup masih bisa difokuskan | **Selesai:** `inert` saat tertutup, fokus kembali ke tombol menu; popover `{ }` ikut diperbaiki |
 | P1 — Teks kartu Experience terlalu kecil | **Selesai:** teks dampak minimal `12px`, teks terkecil di kartu `11px` |
-| P1 — Hit area kontrol terlalu kecil | Terbuka; hanya Theme Toggle yang area sentuhnya sudah diperluas |
+| P1 — Hit area kontrol terlalu kecil | **Selesai:** 44px untuk sentuhan; titik aksen 24px untuk mouse |
 | P2 — Marquee tanpa kontrol pause | Terbuka |
 | P2 — Pola keyboard tab Experience | Terbuka |
 | P2 — Live update kartu aktif | Terbuka |
 | P2 — Label status footer keluar dari kartu | **Selesai:** muat di `320–1920px` |
-| P3 — Nama brand berbeda dari nama hero | Menunggu konfirmasi pemilik |
+| P3 — Nama brand berbeda dari nama hero | **Ditutup:** `RENO.DEV` memang disengaja |
 
 ## Ringkasan
 
@@ -115,8 +115,5 @@ Risiko terbesar ada pada aksesibilitas keyboard dan keterbacaan di mobile: drawe
 
 ## Urutan perbaikan yang tersisa
 
-1. Pastikan drawer tertutup inert dari keyboard.
-2. Perbesar target sentuh kontrol kecil.
-3. Sediakan pause marquee yang dapat diakses atau hilangkan gerak otomatis.
-4. Lengkapi semantik dan keyboard Experience, lalu putuskan live announcement setelah pengujian assistive technology.
-5. Konfirmasi konsistensi nama brand.
+1. Sediakan pause marquee yang dapat diakses atau hilangkan gerak otomatis.
+2. Lengkapi semantik dan keyboard Experience, lalu putuskan live announcement setelah pengujian assistive technology.

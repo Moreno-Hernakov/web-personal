@@ -4,7 +4,7 @@ import { UI_COPY } from '../data/portfolio';
 
 <button
   type="button"
-  class="theme-toggle"
+  class="theme-toggle hit-area"
   data-theme-toggle
   aria-label={UI_COPY.nav.themeAria}
   aria-pressed="false"
@@ -21,7 +21,6 @@ import { UI_COPY } from '../data/portfolio';
 
 <style>
   .theme-toggle {
-    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -36,13 +35,6 @@ import { UI_COPY } from '../data/portfolio';
       background-color 140ms ease,
       transform 100ms ease,
       box-shadow 140ms ease;
-  }
-
-  /* Area sentuh lebih besar tanpa memperbesar tombol */
-  .theme-toggle::after {
-    content: '';
-    position: absolute;
-    inset: -8px -5px;
   }
 
   .theme-toggle:hover {

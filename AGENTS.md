@@ -33,6 +33,7 @@ pnpm check    # pengecekan tipe TypeScript (tsc --noEmit)
 - [ ] Isi semua kartu Experience muat tanpa scroll di dalam kartu, dan teksnya tidak di bawah `11px`.
 - [ ] Saat scroll hero mentok bawah di desktop, paragraf Beat 2 center vertikal (ruang atas = ruang bawah) dan kolom kanan tetap sticky.
 - [ ] Keempat accent preset (`mint`, `amber`, `blue`, `lavender`) termasuk `--accent-text` di Beat 2 sinkron dan terbaca di mode terang maupun gelap.
+- [ ] Kontrol sentuh punya area minimal `44px` (`.hit-area`), dan isi drawer/popover yang tertutup tidak bisa difokuskan lewat Tab.
 - [ ] Shortcut aktif sesuai fungsi: `Esc` menutup popover/drawer dan `R-E-N-O` mengaktifkan keycap; tidak ada shortcut Command Palette/CV.
 - [ ] `localStorage` (`portfolio_accent`, `portfolio_theme`) dan `audioCtx.resume()` berfungsi aman; musik latar mati pada kunjungan baru.
 - [ ] `prefers-reduced-motion: reduce` menonaktifkan marquee, konfeti, lerp cascade Experience, dan transisi tema dengan rapi.

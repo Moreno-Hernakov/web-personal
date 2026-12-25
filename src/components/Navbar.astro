@@ -28,7 +28,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
       {ACCENT_PRESETS.map((preset) => (
         <button
           type="button"
-          class:list={['accent-dot', preset.id === 'mint' && 'is-active']}
+          class:list={['accent-dot', 'hit-area', preset.id === 'mint' && 'is-active']}
           data-set-accent={preset.id}
           style={`background:${preset.color}`}
           title={ACCENT_LABELS[preset.id]}
@@ -42,7 +42,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
 
     <button
       type="button"
-      class="nav-icon-btn bgm-toggle"
+      class="nav-icon-btn bgm-toggle hit-area"
       id="bgmToggle"
       data-bgm-toggle
       aria-label={BGM.ariaOff}
@@ -73,7 +73,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
     <ThemeToggle />
     <button
       type="button"
-      class="nav-icon-btn bgm-toggle"
+      class="nav-icon-btn bgm-toggle hit-area"
       id="mobileBgmToggle"
       data-bgm-toggle
       aria-label={BGM.ariaOff}
@@ -101,7 +101,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
 
     <button
       type="button"
-      class="mobile-menu-btn"
+      class="mobile-menu-btn hit-area"
       id="mobileMenuBtn"
       aria-expanded="false"
       aria-controls="mobileDrawer"
@@ -111,7 +111,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
   </div>
 </header>
 
-<div class="mobile-drawer" id="mobileDrawer">
+<div class="mobile-drawer" id="mobileDrawer" inert>
   <a href="#experience">{UI_COPY.nav.experience}</a>
   <a href="#contact">{UI_COPY.nav.contact}</a>
   <div class="mobile-drawer-controls">
@@ -119,7 +119,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
       {ACCENT_PRESETS.map((preset) => (
         <button
           type="button"
-          class:list={['accent-dot', preset.id === 'mint' && 'is-active']}
+          class:list={['accent-dot', 'hit-area', preset.id === 'mint' && 'is-active']}
           data-set-accent={preset.id}
           style={`background:${preset.color}`}
           aria-label={`Aksen ${ACCENT_LABELS[preset.id]}`}
@@ -159,6 +159,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
     font-size: 1.05rem;
     letter-spacing: -0.02em;
     white-space: nowrap;
+    padding-block: 0.6rem;
   }
 
   .nav-links {
@@ -173,14 +174,14 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
     font-size: 0.82rem;
     font-weight: 700;
     position: relative;
-    padding: 0.2rem 0;
+    padding: 0.7rem 0;
   }
 
   .nav-links a::after {
     content: '';
     position: absolute;
     left: 0;
-    bottom: -2px;
+    bottom: calc(0.5rem - 2px);
     width: 100%;
     height: 2px;
     background: var(--ink);
@@ -197,7 +198,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
   .nav-right {
     display: none;
     align-items: center;
-    gap: 0.55rem;
+    gap: 10px;
   }
 
   @media (min-width: 1024px) {
@@ -209,19 +210,36 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
     }
   }
 
+  /* --hit = jarak antar-pusat titik sekaligus area kliknya */
   .accent-dots {
+    --dot: 14px;
+    --hit: 24px;
     display: inline-flex;
     align-items: center;
-    gap: 0.32rem;
-    padding: 0.28rem 0.48rem;
+    gap: calc(var(--hit) - var(--dot));
+    padding: 0.28rem 0.6rem;
     background: var(--surface);
     border: 2px solid var(--ink);
     border-radius: 999px;
   }
 
+  .mobile-drawer .accent-dots {
+    --dot: 24px;
+    --hit: 44px;
+    padding: 0.5rem 0.75rem;
+  }
+
+  @media (pointer: coarse) {
+    .nav-right .accent-dots {
+      --dot: 20px;
+      --hit: 44px;
+      padding-inline: 0.75rem;
+    }
+  }
+
   .accent-dot {
-    width: 14px;
-    height: 14px;
+    width: var(--dot);
+    height: var(--dot);
     border-radius: 50%;
     border: 1.8px solid var(--ink);
     transition:
@@ -382,7 +400,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
   .nav-mobile-actions {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 10px;
   }
 
   @media (min-width: 1024px) {
@@ -443,7 +461,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
     font-family: var(--font-mono);
     font-size: 0.95rem;
     font-weight: 700;
-    padding: 0.42rem 0;
+    padding: 0.65rem 0;
     border-bottom: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent);
   }
 

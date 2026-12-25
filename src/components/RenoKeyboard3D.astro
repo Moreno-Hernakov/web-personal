@@ -5,10 +5,10 @@ import { CODE_SNIPPET, KEY_MEANINGS, UI_COPY } from '../data/portfolio';
 <div class="reno-stage">
   <div class="meaning-badge" id="meaningBadge" aria-live="polite">{KEY_MEANINGS.R}</div>
 
-  <div class="code-popover" id="codePopover" role="status" aria-live="polite">
+  <div class="code-popover" id="codePopover" role="status" aria-live="polite" inert>
     <button
       type="button"
-      class="code-popover-close"
+      class="code-popover-close hit-area"
       id="closePopover"
       aria-label={UI_COPY.hero.closePopoverAria}
     >

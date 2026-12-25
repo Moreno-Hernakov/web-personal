@@ -192,7 +192,7 @@ export interface ProjectItem {
 | `activeIndex` (`number`) | Memori (turunan dari `Math.round(eased)`) | Toggle `.is-active` kartu & step pill, live readout, serta `disabled`/`aria-disabled` tombol `←` dan `→` |
 
 ### Aturan Prioritas Keyboard (`src/lib/interactions.ts`)
-1. **`Escape`:** Menutup popover `{ }` dan *mobile drawer*.
+1. **`Escape`:** Menutup popover `{ }` dan *mobile drawer*. Panel yang tertutup diberi `inert` agar isinya tidak bisa difokuskan, dan fokus di dalamnya kembali ke tombol pemicu (`setPanelOpen()`).
 2. **`R`, `E`, `N`, `O`:** Memicu keycap 3D dan suara hanya jika tidak sedang mengetik dan tanpa modifier (`Ctrl`/`Cmd`/`Alt`).
 
 ---
