@@ -6,6 +6,7 @@ Portofolio satu halaman milik Moreno Hernakov, Software Engineer.
 
 ## Fitur
 
+- Mode terang dan gelap, awalnya mengikuti pengaturan perangkat
 - Empat pilihan warna aksen yang tersimpan di browser
 - Keycap 3D `R` `E` `N` `O` yang bisa diklik atau ditekan lewat keyboard
 - Kartu pengalaman kerja bertumpuk yang bergerak mengikuti scroll

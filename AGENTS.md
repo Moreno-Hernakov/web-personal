@@ -15,7 +15,7 @@ Portofolio satu halaman pribadi untuk Moreno Hernakov (Software Engineer), diban
 - **Jangan** menambahkan library animasi/scroll berat (`gsap`, `lenis`, `framer-motion`).
 - **Jangan** menambahkan section **Projects**, **FAQ**, atau **About Me terpisah** di Fase 1 (narasi About berada di Beat 2 kolom kiri Hero).
 - Gunakan `overflow-x: clip` (bukan `hidden`) pada `html` dan `body` agar `position: sticky` tetap bekerja.
-- Warna sukses tombol `Copied!` wajib mengikuti `var(--accent)` (bukan hardcoded `#4ADE80 !important`).
+- Warna wajib lewat token di `src/styles/tokens.css` agar mode terang dan gelap sinkron. Teks di atas `var(--accent)` selalu `var(--on-accent)`.
 - **Jangan** mengarang data pribadi, pengalaman kerja, tautan, atau metrik baru — gunakan data awal dari `reference/prototype.html` di `src/data/portfolio.ts`.
 - Hormati `@media (prefers-reduced-motion: reduce)` di CSS maupun JS (marquee, konfeti, lerp cascade Experience).
 
@@ -31,9 +31,9 @@ pnpm check    # pengecekan tipe TypeScript (tsc --noEmit)
 - [ ] `pnpm check` dan `pnpm build` lulus tanpa error; `reference/prototype.html` tidak masuk `dist/`.
 - [ ] Viewport dicek: `390×844`, `768×1024`, `1366×768`, `1440×900`, `1920×1080`.
 - [ ] Saat scroll hero mentok bawah di desktop, paragraf Beat 2 center vertikal (ruang atas = ruang bawah) dan kolom kanan tetap sticky.
-- [ ] Keempat accent preset (`mint`, `amber`, `blue`, `lavender`) termasuk tombol `Tersalin!` dan `--accent-text` di Beat 2 sinkron.
+- [ ] Keempat accent preset (`mint`, `amber`, `blue`, `lavender`) termasuk `--accent-text` di Beat 2 sinkron dan terbaca di mode terang maupun gelap.
 - [ ] Shortcut aktif sesuai fungsi: `Esc` menutup popover/drawer dan `R-E-N-O` mengaktifkan keycap; tidak ada shortcut Command Palette/CV.
-- [ ] `localStorage` (`portfolio_accent`, `portfolio_sound`) dan `audioCtx.resume()` berfungsi aman.
+- [ ] `localStorage` (`portfolio_accent`, `portfolio_theme`, `portfolio_sound`) dan `audioCtx.resume()` berfungsi aman.
 - [ ] `prefers-reduced-motion: reduce` menonaktifkan marquee, konfeti, dan lerp cascade Experience dengan rapi.
 - [ ] Cascade Experience: kartu aktif lurus `0deg` + hard shadow `8px 8px 0`, kartu belakang miring tipis tanpa shadow, lapis ke-4 tidak terpotong, dan tidak ada wheel lock/`preventDefault`.
 

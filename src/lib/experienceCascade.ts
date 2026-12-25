@@ -18,7 +18,9 @@ type CascadeConfig = {
  * continuous value (never rounded), rounding is only used for labels/pills.
  */
 
-const LAYER_COLORS = ['#FFFFFF', '#F3EFE6', '#E8E1D2', '#DDD4C2', '#D2C8B3'];
+// Nilainya di tokens.css, jadi ikut berganti bersama night mode
+const LAYER_COLORS = [0, 1, 2, 3, 4].map((layer) => `var(--layer-${layer})`);
+const CARD_SHADOW = 'var(--card-shadow)';
 const SCALE_STEP = 0.03;
 const PLATEAU = 0.28;
 const LERP = 0.1;
@@ -34,13 +36,13 @@ const getConfig = (): CascadeConfig => {
 
   if (width >= 1024) {
     return short
-      ? { offsetX: 36, offsetY: 14, maxVisible: 3, tiltDeg: 0.9, tiltTotalDeg: 2.4, stepVh: 0.8 }
-      : { offsetX: 36, offsetY: 23, maxVisible: 4, tiltDeg: 1, tiltTotalDeg: 2.4, stepVh: 0.8 };
+      ? { offsetX: 36, offsetY: 14, maxVisible: 3, tiltDeg: 0.9, tiltTotalDeg: 2.4, stepVh: 0.55 }
+      : { offsetX: 36, offsetY: 23, maxVisible: 4, tiltDeg: 1, tiltTotalDeg: 2.4, stepVh: 0.55 };
   }
   if (width >= 860) {
     return short
-      ? { offsetX: 26, offsetY: 12, maxVisible: 3, tiltDeg: 0.8, tiltTotalDeg: 2, stepVh: 0.78 }
-      : { offsetX: 26, offsetY: 18, maxVisible: 3, tiltDeg: 0.9, tiltTotalDeg: 2.2, stepVh: 0.78 };
+      ? { offsetX: 26, offsetY: 12, maxVisible: 3, tiltDeg: 0.8, tiltTotalDeg: 2, stepVh: 0.55 }
+      : { offsetX: 26, offsetY: 18, maxVisible: 3, tiltDeg: 0.9, tiltTotalDeg: 2.2, stepVh: 0.55 };
   }
   return { offsetX: 12, offsetY: 12, maxVisible: 2, tiltDeg: 0, tiltTotalDeg: 0, stepVh: 0.7 };
 };
@@ -66,7 +68,6 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
   const maxProgress = Math.max(0, total - 1);
   const totalFormatted = String(total).padStart(2, '0');
 
-  const contents = expCards.map((card) => card.querySelector<HTMLElement>('.exp-card-content'));
   // Cache paint-only props so the rAF loop only touches layout-affecting styles each frame
   const cardPaint = expCards.map(() => ({ background: '', boxShadow: '', visibility: '', pointerEvents: '', ariaHidden: '' }));
 
@@ -87,6 +88,8 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
   let lastReadoutIndex = -1;
   let lastProgressRendered = -1;
   let idleTimer = 0;
+  let lastScrollY = window.scrollY;
+  let scrollingDown = true;
 
   const clampProgress = (value: number): number =>
     Math.max(0, Math.min(maxProgress, Number.isFinite(value) ? value : 0));
@@ -162,7 +165,7 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
           paint.background = LAYER_COLORS[0];
           card.style.background = LAYER_COLORS[0];
         }
-        const shadow = peel < 0.15 ? '8px 8px 0px #171715' : 'none';
+        const shadow = peel < 0.15 ? CARD_SHADOW : 'none';
         if (shadow !== paint.boxShadow) {
           paint.boxShadow = shadow;
           card.style.boxShadow = shadow;
@@ -200,7 +203,7 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
           paint.background = background;
           card.style.background = background;
         }
-        const shadow = depth < 0.18 ? '8px 8px 0px #171715' : 'none';
+        const shadow = depth < 0.18 ? CARD_SHADOW : 'none';
         if (shadow !== paint.boxShadow) {
           paint.boxShadow = shadow;
           card.style.boxShadow = shadow;
@@ -214,12 +217,6 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
         if (ariaHidden !== paint.ariaHidden) {
           paint.ariaHidden = ariaHidden;
           card.setAttribute('aria-hidden', ariaHidden);
-        }
-
-        // Redupkan isi kartu belakang secara kontinu (tanpa lompatan opacity)
-        const content = contents[i];
-        if (content) {
-          content.style.opacity = String(Math.max(0.18, 1 - depth * 0.3));
         }
       }
     });
@@ -289,20 +286,16 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     });
   };
 
-  /** Snap ke tengah plateau kartu terdekat bila berhenti di luar plateau. */
+  /** Bila berhenti di luar plateau, lanjutkan ke kartu berikutnya searah scroll terakhir. */
   const snapToPlateau = (): void => {
     idleTimer = 0;
     if (reducedMotionMQ.matches) return;
     if (Math.abs(targetProgress - currentProgress) > 0.02) return;
 
-    const nearest = clampProgress(Math.round(targetProgress));
-    // Kartu terakhir sudah lurus di mana pun progress >= maxProgress
-    if (nearest >= lastIndex) return;
+    const current = Math.floor(targetProgress);
+    if (targetProgress - current <= PLATEAU) return;
 
-    const local = targetProgress - nearest;
-    if (local >= 0 && local <= PLATEAU) return;
-
-    const desired = clampProgress(nearest + PLATEAU / 2);
+    const desired = clampProgress(current + (scrollingDown ? 1 : 0) + PLATEAU / 2);
     targetProgress = desired;
     window.scrollTo({ top: Math.max(0, scrollYForProgress(desired)), behavior: 'smooth' });
   };
@@ -343,6 +336,11 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
   };
 
   const onScroll = (): void => {
+    const scrollY = window.scrollY;
+    if (scrollY !== lastScrollY) {
+      scrollingDown = scrollY > lastScrollY;
+      lastScrollY = scrollY;
+    }
     targetProgress = progressFromScroll();
 
     if (reducedMotionMQ.matches) {

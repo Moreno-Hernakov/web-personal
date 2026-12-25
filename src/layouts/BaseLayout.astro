@@ -1,18 +1,33 @@
 ---
 import '../styles/tokens.css';
 import { BGM, SITE_META } from '../data/portfolio';
+import { THEME_STORAGE_KEY } from '../lib/theme';
 
 const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
 ---
 
 <!doctype html>
-<html lang={SITE_META.lang} data-accent="mint">
+<html lang={SITE_META.lang} data-accent="mint" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{SITE_META.title}</title>
     <meta name="description" content={SITE_META.description} />
-    <meta name="theme-color" content={SITE_META.themeColor} />
+    <meta name="theme-color" content={SITE_META.themeColors.light} />
+    <!-- Pasang tema sebelum halaman tampil agar tidak berkedip putih -->
+    <script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY, darkColor: SITE_META.themeColors.dark }}>
+      let theme = null;
+      try {
+        theme = localStorage.getItem(storageKey);
+      } catch {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      if (theme === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+        document.querySelector('meta[name="theme-color"]').content = darkColor;
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
 

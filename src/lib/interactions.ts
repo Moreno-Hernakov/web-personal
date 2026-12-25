@@ -1,11 +1,9 @@
 import {
   ACCENT_LABELS,
-  EMAIL,
   KEY_MEANINGS,
   UI_COPY,
   type AccentPreset,
 } from '../data/portfolio';
-import { copyText } from './clipboard';
 import { showToast } from './toast';
 
 const ACCENT_STORAGE_KEY = 'portfolio_accent';
@@ -111,28 +109,7 @@ export function initInteractions(deps: InteractionDeps): void {
   });
 
   /* =========================================================================
-     3. MORPHING COPY EMAIL BUTTONS
-     ========================================================================= */
-  document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((btn) => {
-    let timer: number | null = null;
-    btn.addEventListener('click', () => {
-      const targetEmail = btn.dataset.copyEmail || EMAIL;
-      void copyText(targetEmail).then(() => {
-        playSwitchClick();
-        btn.classList.add('is-copied');
-        if (timer !== null) {
-          window.clearTimeout(timer);
-        }
-        timer = window.setTimeout(() => {
-          btn.classList.remove('is-copied');
-          timer = null;
-        }, 2100);
-      });
-    });
-  });
-
-  /* =========================================================================
-     4. INTERACTIVE 3D R-E-N-O KEYCAPS & { } CODE POPOVER
+     3. INTERACTIVE 3D R-E-N-O KEYCAPS & { } CODE POPOVER
      ========================================================================= */
   const hitKeys = new Set<string>();
   const meaningBadge = document.getElementById('meaningBadge');
@@ -202,7 +179,7 @@ export function initInteractions(deps: InteractionDeps): void {
   closePopover?.addEventListener('click', () => setPopoverOpen(false));
 
   /* =========================================================================
-     5. UNIFIED KEYDOWN ROUTER
+     4. UNIFIED KEYDOWN ROUTER
      ========================================================================= */
   document.addEventListener('keydown', (e: KeyboardEvent) => {
     const isTyping = isTypingTarget(e.target);

@@ -2,6 +2,8 @@
    1. DESIGN TOKENS, ACCENT PRESETS & BASE RESET
    ========================================================================= */
 :root {
+  color-scheme: light;
+
   --bg: #FAF8F2;
   --surface: #FFFFFF;
   --bg-muted: #EFECE3;
@@ -9,6 +11,23 @@
   --ink-display: #171715;
   --muted: #4A4A45;
   --grid-color: rgba(59, 130, 246, 0.22);
+  --shadow-color: #0E0E0E;
+
+  /* Teks di atas --accent, dan panel gelap (footer, marquee, toast, popover):
+     sama di mode terang maupun gelap */
+  --on-accent: #0E0E0E;
+  --panel: #0E0E0E;
+  --on-panel: #FAF8F2;
+
+  /* Kartu Experience: lapisan kertas dari depan ke belakang */
+  --layer-0: #FFFFFF;
+  --layer-1: #F3EFE6;
+  --layer-2: #E8E1D2;
+  --layer-3: #DDD4C2;
+  --layer-4: #D2C8B3;
+  --card-bar: #D6D1C4;
+  --card-shadow: 8px 8px 0px #171715;
+  --status-soft: #DCFCE7;
 
   /* Default Accent: Mint */
   --accent: #4ADE80;
@@ -18,9 +37,9 @@
   --nav-h: 64px;
   --border: 2px solid var(--ink);
   --border-thick: 3px solid var(--ink);
-  --shadow-sm: 3px 3px 0px var(--ink);
-  --shadow-md: 4px 4px 0px var(--ink);
-  --shadow-lg: 8px 8px 0px var(--ink);
+  --shadow-sm: 3px 3px 0px var(--shadow-color);
+  --shadow-md: 4px 4px 0px var(--shadow-color);
+  --shadow-lg: 8px 8px 0px var(--shadow-color);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.64, 0, 0.78, 0);
@@ -36,6 +55,34 @@ html[data-accent="mint"]     { --accent: #4ADE80; --accent-soft: #DCFCE7; --acce
 html[data-accent="amber"]    { --accent: #FACC15; --accent-soft: #FEF9C3; --accent-text: #854D0E; --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpolygon points='5,5 24,15 15,18 11,26' fill='%230E0E0E'/%3E%3Cpolygon points='2,2 21,12 12,15 8,23' fill='%23FACC15' stroke='%230E0E0E' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2; }
 html[data-accent="blue"]     { --accent: #60A5FA; --accent-soft: #DBEAFE; --accent-text: #1D4ED8; --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpolygon points='5,5 24,15 15,18 11,26' fill='%230E0E0E'/%3E%3Cpolygon points='2,2 21,12 12,15 8,23' fill='%2360A5FA' stroke='%230E0E0E' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2; }
 html[data-accent="lavender"] { --accent: #C084FC; --accent-soft: #F3E8FF; --accent-text: #7E22CE; --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpolygon points='5,5 24,15 15,18 11,26' fill='%230E0E0E'/%3E%3Cpolygon points='2,2 21,12 12,15 8,23' fill='%23C084FC' stroke='%230E0E0E' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2; }
+
+/* Night mode: netral dan teks aksen diganti, warna --accent tetap */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #161614;
+  --surface: #242421;
+  --bg-muted: #34332E;
+  --ink: #F4F1E8;
+  --ink-display: #F4F1E8;
+  --muted: #B8B3A6;
+  --grid-color: rgba(96, 165, 250, 0.14);
+  --shadow-color: #5A564C;
+
+  --layer-0: #242421;
+  --layer-1: #201F1C;
+  --layer-2: #1D1C19;
+  --layer-3: #1A1917;
+  --layer-4: #181715;
+  --card-bar: #4A473F;
+  --card-shadow: 8px 8px 0px #5A564C;
+  --status-soft: #14432A;
+}
+
+html[data-theme="dark"][data-accent="mint"]     { --accent-soft: #14432A; --accent-text: #86EFAC; }
+html[data-theme="dark"][data-accent="amber"]    { --accent-soft: #4A3A0C; --accent-text: #FDE047; }
+html[data-theme="dark"][data-accent="blue"]     { --accent-soft: #1E3A5F; --accent-text: #93C5FD; }
+html[data-theme="dark"][data-accent="lavender"] { --accent-soft: #43285F; --accent-text: #D8B4FE; }
 
 /* Custom Soft-Neobrutalist Comic Arrow Cursor (desktop fine pointer only) */
 @media (pointer: fine) {
@@ -162,9 +209,17 @@ footer[id] {
   background: var(--surface);
   border: var(--border);
   border-radius: 999px;
-  box-shadow: 2.5px 2.5px 0px var(--ink);
+  box-shadow: 2.5px 2.5px 0px var(--shadow-color);
   line-height: 1.2;
   white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .section-tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.03em;
+    padding: 0.22rem 0.5rem;
+  }
 }
 
 .btn {
@@ -188,32 +243,33 @@ footer[id] {
 
 .btn:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0px var(--ink);
+  box-shadow: 5px 5px 0px var(--shadow-color);
 }
 
 .btn:active {
   transform: translate(2px, 2px);
-  box-shadow: 0px 0px 0px var(--ink);
+  box-shadow: 0px 0px 0px var(--shadow-color);
 }
 
 .btn-primary {
   background: var(--accent);
+  color: var(--on-accent);
 }
 
 .btn-sm {
   padding: 0.42rem 0.82rem;
   font-size: 0.74rem;
   border-radius: 8px;
-  box-shadow: 2.5px 2.5px 0px var(--ink);
+  box-shadow: 2.5px 2.5px 0px var(--shadow-color);
 }
 
 .btn-sm:hover {
-  box-shadow: 3.5px 3.5px 0px var(--ink);
+  box-shadow: 3.5px 3.5px 0px var(--shadow-color);
 }
 
 .btn-sm:active {
   transform: translate(2px, 2px);
-  box-shadow: 0px 0px 0px var(--ink);
+  box-shadow: 0px 0px 0px var(--shadow-color);
 }
 
 .pulse-dot {
@@ -242,82 +298,6 @@ footer[id] {
   100% { transform: scale(1.95); opacity: 0; }
 }
 
-/* Morph Copy Email Button (enter 240ms / exit 140ms) */
-.copy-btn {
-  position: relative;
-  overflow: hidden;
-  transition:
-    transform 110ms var(--ease-out),
-    box-shadow 110ms var(--ease-out),
-    background-color var(--dur-out) var(--ease-in);
-}
-
-.copy-btn.is-copied {
-  background-color: var(--accent);
-  color: var(--ink);
-  transition:
-    transform 110ms var(--ease-out),
-    box-shadow 110ms var(--ease-out),
-    background-color var(--dur-in) var(--ease-out);
-}
-
-.copy-icon-box {
-  position: relative;
-  width: 17px;
-  height: 17px;
-  flex-shrink: 0;
-}
-
-.copy-icon-box svg {
-  position: absolute;
-  inset: 0;
-  width: 17px;
-  height: 17px;
-  transition: opacity var(--dur-out) var(--ease-in), transform var(--dur-out) var(--ease-in);
-}
-
-.copy-icon-box .icon-check {
-  opacity: 0;
-  transform: scale(0.45) rotate(-20deg);
-}
-
-.copy-btn.is-copied .icon-copy {
-  opacity: 0;
-  transform: scale(0.45) rotate(18deg);
-}
-
-.copy-btn.is-copied .icon-check {
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
-  transition: opacity var(--dur-in) var(--ease-out), transform var(--dur-in) var(--ease-out);
-}
-
-.copy-label-box {
-  display: grid;
-  align-items: center;
-}
-
-.copy-label-box span {
-  grid-area: 1 / 1;
-  transition: opacity var(--dur-out) var(--ease-in), transform var(--dur-out) var(--ease-in);
-}
-
-.copy-label-box .label-done {
-  opacity: 0;
-  transform: translateY(8px);
-}
-
-.copy-btn.is-copied .label-default {
-  opacity: 0;
-  transform: translateY(-8px);
-}
-
-.copy-btn.is-copied .label-done {
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity var(--dur-in) var(--ease-out), transform var(--dur-in) var(--ease-out);
-}
-
 /* =========================================================================
    3. TOAST & CONFETTI OVERLAY
    ========================================================================= */
@@ -326,8 +306,8 @@ footer[id] {
   bottom: 22px;
   right: 22px;
   z-index: 150;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--panel);
+  color: var(--on-panel);
   border: 2px solid var(--ink);
   border-radius: 999px;
   box-shadow: 4px 4px 0px var(--accent);
@@ -357,7 +337,32 @@ footer[id] {
 }
 
 /* =========================================================================
-   4. REDUCED MOTION
+   4. THEME REVEAL (--reveal-* diisi src/lib/theme.ts dari posisi tombol)
+   ========================================================================= */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: themeReveal 620ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes themeReveal {
+  from { clip-path: circle(0px at var(--reveal-x) var(--reveal-y)); }
+  to { clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y)); }
+}
+
+/* Warna di balik lingkaran langsung final, tidak memudar sendiri-sendiri */
+.is-theme-switching *,
+.is-theme-switching *::before,
+.is-theme-switching *::after {
+  transition: none !important;
+}
+
+/* =========================================================================
+   5. REDUCED MOTION
    ========================================================================= */
 @media (prefers-reduced-motion: reduce) {
   html {

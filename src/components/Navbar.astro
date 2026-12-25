@@ -1,4 +1,5 @@
 ---
+import ThemeToggle from './ThemeToggle.astro';
 import { ACCENT_LABELS, BGM, PROFILE, UI_COPY, type AccentPreset } from '../data/portfolio';
 
 const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
@@ -23,13 +24,6 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
   </div>
 
   <div class="nav-right">
-    <span class="clock-pill" aria-label={UI_COPY.nav.clockAria}>
-      <span class="clock-tag">&lt;time&gt;</span>
-      <span id="wibClock" class="tabular">--:--:--</span>
-      <span>WIB</span>
-      <span class="clock-tag">&lt;/time&gt;</span>
-    </span>
-
     <div class="accent-dots" role="group" aria-label={UI_COPY.nav.accentAria}>
       {ACCENT_PRESETS.map((preset) => (
         <button
@@ -43,6 +37,8 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
         />
       ))}
     </div>
+
+    <ThemeToggle />
 
     <button
       type="button"
@@ -74,6 +70,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
   </div>
 
   <div class="nav-mobile-actions">
+    <ThemeToggle />
     <button
       type="button"
       class="nav-icon-btn bgm-toggle"
@@ -212,25 +209,6 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
     }
   }
 
-  .clock-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.3rem 0.65rem;
-    background: var(--surface);
-    border: 2px solid var(--ink);
-    border-radius: 999px;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .clock-tag {
-    color: var(--muted);
-    font-weight: 500;
-  }
-
   .accent-dots {
     display: inline-flex;
     align-items: center;
@@ -300,7 +278,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
 
   .bgm-toggle:hover {
     background: var(--accent);
-    box-shadow: 2px 2px 0px var(--ink);
+    box-shadow: 2px 2px 0px var(--shadow-color);
     transform: translateY(-1px);
   }
 
@@ -337,11 +315,12 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
 
   .bgm-toggle.is-on {
     background: var(--accent);
-    box-shadow: 2px 2px 0px var(--ink);
+    box-shadow: 2px 2px 0px var(--shadow-color);
   }
 
+  .bgm-toggle:hover .bgm-icon,
   .bgm-toggle.is-on .bgm-icon {
-    color: var(--ink);
+    color: var(--on-accent);
   }
 
   .bgm-toggle.is-on .bgm-icon .bgm-icon-off {
@@ -368,7 +347,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
     display: block;
     width: 1.5px;
     height: 4px;
-    background: var(--ink);
+    background: var(--on-accent);
     border-radius: 1px;
     transform-origin: bottom;
   }
@@ -420,7 +399,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
     background: var(--surface);
     border: 2px solid var(--ink);
     border-radius: 8px;
-    box-shadow: 2.5px 2.5px 0px var(--ink);
+    box-shadow: 2.5px 2.5px 0px var(--shadow-color);
     font-family: var(--font-mono);
     font-size: 0.76rem;
     font-weight: 700;
@@ -438,7 +417,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
     z-index: 95;
     background: var(--bg);
     border-bottom: 2px solid var(--ink);
-    box-shadow: 0 8px 0 rgba(14, 14, 14, 0.08);
+    box-shadow: 0 8px 0 color-mix(in srgb, var(--ink) 8%, transparent);
     padding: 1.25rem;
     display: flex;
     flex-direction: column;
@@ -465,7 +444,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
     font-size: 0.95rem;
     font-weight: 700;
     padding: 0.42rem 0;
-    border-bottom: 1.5px dashed rgba(14, 14, 14, 0.22);
+    border-bottom: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent);
   }
 
   .mobile-drawer-controls {

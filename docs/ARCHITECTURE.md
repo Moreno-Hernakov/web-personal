@@ -20,7 +20,7 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol undu
 ```text
 [Unified Sticky Navbar (64px)]
   ├── Brand (MORENO.DEV { }) + Nav (Pengalaman, Kontak)
-  └── WIB Clock + Accent Dots (4) + Sound Toggle
+  └── Accent Dots (4) + Theme Toggle + Sound Toggle
 
 [Seamless Sticky Split Hero (#hero)]
   ├── Left Column — Beat 1 Intro (MORENO/HERNAKOV Unbounded + subtitle + 2 meta baris + CTA Lihat Pengalaman ↗)
@@ -28,7 +28,7 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol undu
   └── Right Sticky Column (Frameless 3D Isometric R-E-N-O SVG + { } Code Popover + Arrow Cursor)
 
 [Tech Stack Marquee (Pita Hitam)]
-  ├── Infinite CSS Tech Stack Marquee (duplikasi otomatis dari TECH_STACK, bg var(--ink), teks var(--bg))
+  ├── Infinite CSS Tech Stack Marquee (duplikasi otomatis dari TECH_STACK, bg var(--panel), teks var(--on-panel))
   └── Ruang kosong #FAF8F2 (margin-bottom clamp) sebelum Experience
 
 [Cascade Stack Experience (#experience)]
@@ -37,7 +37,7 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol undu
   └── Footer Controls (Progress Bar + Step Pills 01–05 + Live Readout + Prev/Next)
 
 [Contact Footer (#contact)]
-  └── Dark CTA Card + Morph Copy Email + Social Links + Back to Top
+  └── Dark CTA Card + Social Links (Email sebagai tombol utama) + Back to Top
 
 [Global Overlays]
   ├── Toast Notification
@@ -75,6 +75,7 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol undu
     │   └── BaseLayout.astro    # <head> SEO/OG/Twitter/canonical/favicon/fonts, #confettiCanvas, #toast
     ├── components/
     │   ├── Navbar.astro
+    │   ├── ThemeToggle.astro
     │   ├── HeroSplit.astro
     │   ├── RenoKeyboard3D.astro
     │   ├── TechMarquee.astro
@@ -82,8 +83,7 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol undu
     │   ├── ContactFooter.astro
     ├── lib/
     │   ├── toast.ts            # Controller toast notification tunggal
-    │   ├── clipboard.ts        # copyText() dengan fallback <textarea>
-    │   ├── clock.ts            # Live clock Asia/Jakarta (WIB)
+    │   ├── theme.ts            # Mode terang/gelap: toggle, localStorage, ikut perangkat
     │   ├── audio.ts            # Procedural mechanical click + audioCtx.resume() + localStorage
     │   ├── confetti.ts         # Canvas confetti (patuh prefers-reduced-motion)
     │   ├── experienceCascade.ts # Cascade stack scroll-scrubbed + lerp rAF + reading plateau + tinggi section dinamis
@@ -111,7 +111,7 @@ export interface HeroMetaItem {
 // - headlineLine1 / headlineLine2 → judul bertumpuk Beat 1 (MORENO / HERNAKOV)
 // - heroSubtitle → subtitle Beat 1
 // - bioParagraphs (3 string) → paragraf Beat 2; index 1 memakai var(--accent-text)
-// Field UI_COPY.hero: sectionAria, ctaExperience, copiedLabel, keycapsAria, braceAria, closePopoverAria
+// Field UI_COPY.hero: sectionAria, ctaExperience, keycapsAria, braceAria, closePopoverAria
 
 export interface ExperienceImpact {
   metric: string;
@@ -135,6 +135,7 @@ export interface SocialLink {
   label: string;
   href: string;
   external: boolean;
+  primary?: boolean; // tombol beraksen di footer
 }
 
 ```
@@ -177,7 +178,8 @@ export interface ProjectItem {
 
 | State | Lokasi Penyimpanan | Efek Samping (Side Effect) |
 | :--- | :--- | :--- |
-| `accent` (`AccentPreset`) | `html[data-accent]` + `localStorage` (`portfolio_accent`, dibungkus `try/catch`) | Memperbarui `--accent`, `--accent-soft`, dan `--accent-text` di seluruh halaman termasuk warna sukses tombol `Tersalin!` dan paragraf tengah Beat 2 |
+| `accent` (`AccentPreset`) | `html[data-accent]` + `localStorage` (`portfolio_accent`, dibungkus `try/catch`) | Memperbarui `--accent`, `--accent-soft`, dan `--accent-text` di seluruh halaman termasuk paragraf tengah Beat 2 |
+| `theme` (`Theme`) | `html[data-theme]` + `localStorage` (`portfolio_theme`, hanya setelah pengunjung memilih) | Mengganti token netral, lapisan kartu, dan `meta[name="theme-color"]`. Tanpa pilihan tersimpan, mengikuti `prefers-color-scheme`. Skrip inline di `<head>` (`BaseLayout.astro`) memasangnya sebelum halaman tampil agar tidak berkedip |
 | `soundOn` (`boolean`) | Memori + `localStorage` (`portfolio_sound`, dibungkus `try/catch`) | Mengatur Web Audio click, ikon, dan `aria-pressed` pada `#soundToggle` & `#mobileSoundToggle` |
 | `hitKeys` (`Set<string>`) | Memori | Menandai keycap `[R][E][N][O]`; jika `size === 4` → konfeti + toast + reset |
 | `targetProgress` / `currentProgress` (`number`) | Memori (`src/lib/experienceCascade.ts`) | Progres hasil pemetaan scroll dan posisi lerp saat ini; menentukan `transform`/`opacity` tiap kartu, progress bar, dan kartu aktif |
@@ -194,10 +196,10 @@ export interface ProjectItem {
 ### 6.1 Cascade Stack Experience (`src/lib/experienceCascade.ts`)
 - **Hero 2-Beat (CSS-only):** Kolom kiri Hero memakai dua beat vertikal (Beat 1 Intro + Beat 2 About `#about`) dengan gap napas via padding/min-height; tidak ada JS hero progress/readout. Kolom kanan sticky di desktop (`>=1024px`). Kedua beat memakai `min-height: calc(100svh - var(--nav-h))`, `justify-content: center`, dan padding vertikal simetris `40px`, sehingga saat hero mentok bawah (hero bottom = viewport bottom) konten Beat 2 tepat di tengah vertikal (ruang atas = ruang bawah).
 - **Tinggi Navbar Dinamis:** Membaca tinggi aktual `.navbar` via `getBoundingClientRect().height` (tidak *hardcode* `64`) untuk menghitung `expStartY`.
-- **Geometri:** `stepPx = max(240, round(innerHeight * STEP_VH))` dengan `STEP_VH` `0.8 / 0.78 / 0.7` (desktop / tablet / mobile), `maxScroll = stepPx * (total - 1)`, `edgeBuffer = round(min(120, innerHeight * 0.12))`, dan tinggi section = `(innerHeight - navHeight) + maxScroll + 2 * edgeBuffer`.
+- **Geometri:** `stepPx = max(240, round(innerHeight * STEP_VH))` dengan `STEP_VH` `0.55 / 0.55 / 0.7` (desktop / tablet / mobile), `maxScroll = stepPx * (total - 1)`, `edgeBuffer = round(min(120, innerHeight * 0.12))`, dan tinggi section = `(innerHeight - navHeight) + maxScroll + 2 * edgeBuffer`.
 - **Pemetaan Progres:** `targetProgress = clamp((scrollY - expStartY - edgeBuffer) / stepPx, 0, total - 1)`. Tidak ada wheel lock maupun `preventDefault`; halaman keluar dari section secara normal di kedua ujung.
 - **Lerp rAF:** `currentProgress += (targetProgress - currentProgress) * (1 - (1 - 0.1)^(dt/16.67))`; loop berhenti saat selisih < `0.0005`. `render(progress)` memetakan tiap kartu lewat `computeEased()` (plateau `0.28` + ease-in-out) dan menulis `transform`/`opacity` tiap frame; properti paint (`visibility`, `background`, `box-shadow`, `pointer-events`, `aria-hidden`) di-cache agar hanya ditulis saat berubah. `.exp-card` wajib `transition: none`.
-- **Snap Plateau:** Setelah lerp diam, `snapToPlateau()` memeriksa posisi; jika berada di luar plateau (`local < 0` atau `> PLATEAU`), `window.scrollTo()` ke `nearest + PLATEAU / 2`. Tombol pill/panah langsung memakai titik tengah plateau kartu target. Kartu terakhir dikecualikan karena sudah lurus di semua progres `>= maxProgress`.
+- **Snap Plateau:** Setelah lerp diam, `snapToPlateau()` memeriksa posisi; jika berada di luar plateau, `window.scrollTo()` ke tengah plateau kartu berikutnya **searah scroll terakhir**, sehingga halaman tidak pernah ditarik balik melawan arah scroll. Tombol pill/panah langsung memakai titik tengah plateau kartu target.
 - **Guard Render:** `updateControls()` keluar lebih awal bila `Math.round(eased)` sama; hanya saat indeks berubah ia menyentuh kelas `.is-active`, step pill, readout, dan status tombol panah. Kartu yang tersembunyi diberi `aria-hidden="true"`.
 - **Kontrol:** Step pill dan tombol panah memanggil `goToCard()` → `scrollToProgress()`, yaitu `window.scrollTo({ top, behavior: smooth })` ke posisi progres target. Scroll handler tetap satu-satunya yang menggerakkan kartu.
 - **Reduced motion:** `currentProgress = targetProgress` dan `render()` langsung dipanggil pada setiap event scroll; tidak ada loop lerp. Rotasi kartu belakang tetap `0°`, sehingga tumpukan tampil lurus.
@@ -208,10 +210,12 @@ export interface ProjectItem {
 - Wajib memanggil `audioCtx.resume()` ketika `audioCtx.state === 'suspended'` sebelum memainkan bunyi.
 - Status disimpan di `localStorage` (`portfolio_sound`) dengan `try/catch`.
 
-### 6.3 Morph Copy Email (`src/styles/tokens.css`)
-- `clipboard.ts` menggunakan `navigator.clipboard.writeText()` dengan *fallback* `<textarea>` untuk konteks non-HTTPS.
-- Warna sukses tombol `Tersalin!` menggunakan `background-color: var(--accent)` agar konsisten dengan keempat preset aksen.
-- Paragraf aksen Beat 2 memakai `var(--accent-text)` agar kontras di atas kanvas cream untuk keempat preset.
+### 6.3 Peran Warna (`src/styles/tokens.css`)
+- `--ink` untuk teks dan border (berbalik di mode gelap); `--shadow-color` untuk hard shadow.
+- `--panel` / `--on-panel` untuk footer, marquee, toast, dan popover: gelap di kedua mode.
+- `--on-accent` untuk teks dan ikon di atas `--accent`: gelap di kedua mode.
+- `--layer-0…4` dan `--card-shadow` dipakai `experienceCascade.ts` lewat `var()`.
+- Paragraf aksen Beat 2 memakai `var(--accent-text)` agar kontras di atas kanvas untuk keempat preset di kedua mode.
 - Aksen di Experience hanya muncul pada bar kartu aktif, badge `AKTIF`, progress fill, dan highlight metric; lapisan kertas tetap netral di semua preset.
 
 ---

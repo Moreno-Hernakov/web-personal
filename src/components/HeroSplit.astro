@@ -178,11 +178,11 @@ import { HERO_META, PROFILE, UI_COPY } from '../data/portfolio';
     gap: 16px;
     align-items: baseline;
     padding: 10px 0;
-    border-bottom: 1.5px dashed rgba(14, 14, 14, 0.22);
+    border-bottom: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent);
   }
 
   .hero-meta-row:first-child {
-    border-top: 1.5px dashed rgba(14, 14, 14, 0.22);
+    border-top: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent);
   }
 
   .meta-key {
@@ -259,6 +259,20 @@ import { HERO_META, PROFILE, UI_COPY } from '../data/portfolio';
   }
 
   @media (max-width: 1023px) {
+    /* Satu kolom: Intro, keycap R-E-N-O, lalu About */
+    .hero-left {
+      display: contents;
+    }
+
+    .hero-right {
+      order: 1;
+      padding-bottom: 0;
+    }
+
+    .hero-beat--about {
+      order: 2;
+    }
+
     .hero-beat--intro,
     .hero-beat--about {
       min-height: auto;
@@ -270,7 +284,13 @@ import { HERO_META, PROFILE, UI_COPY } from '../data/portfolio';
       padding-inline: clamp(20px, 4.5vw, 64px) 24px;
     }
 
+    /* Rasio kedua baris menjaga MORENO dan HERNAKOV selebar satu sama lain */
+    .hero-title-top {
+      font-size: clamp(2.15rem, 11.5vw, 3.5rem);
+    }
+
     .hero-title-bottom {
+      font-size: clamp(1.75rem, 9.3vw, 2.85rem);
       white-space: normal;
     }
   }

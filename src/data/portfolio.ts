@@ -34,6 +34,7 @@ export interface SocialLink {
   label: string;
   href: string;
   external: boolean;
+  primary?: boolean;
 }
 export interface CodeSnippetConfig {
   filename: string;
@@ -57,7 +58,7 @@ export const SITE_META = {
   title: 'MORENO HERNAKOV — Software Engineer',
   description:
     'Portofolio pribadi Moreno Hernakov — Software Engineer yang membangun backend skalabel, antarmuka web tajam, dan developer tooling yang pragmatis.',
-  themeColor: '#FAF8F2',
+  themeColors: { light: '#FAF8F2', dark: '#161614' },
   locale: 'id_ID',
   lang: 'id',
 } as const;
@@ -85,7 +86,7 @@ export const UI_COPY = {
     primaryAria: 'Navigasi Utama',
     experience: 'Pengalaman',
     contact: 'Kontak',
-    clockAria: 'Waktu lokal WIB',
+    themeAria: 'Mode gelap',
     accentAria: 'Pemilih warna aksen',
     accentMobileAria: 'Pemilih warna aksen mobile',
     mobileMenuOpen: 'MENU',
@@ -94,7 +95,6 @@ export const UI_COPY = {
   hero: {
     sectionAria: 'Hero dan Perkenalan',
     ctaExperience: 'Lihat Pengalaman ↗',
-    copiedLabel: 'Tersalin!',
     keycapsAria: 'Keycap 3D isometrik interaktif R-E-N-O',
     braceAria: 'Tampilkan atau sembunyikan cuplikan kode engineer.config.ts',
     closePopoverAria: 'Tutup cuplikan kode',
@@ -124,7 +124,7 @@ export const UI_COPY = {
     backToTop: '↑ ATAS',
   },
   toast: {
-    themePrefix: 'Tema:',
+    themePrefix: 'Aksen:',
     renoUnlock: 'Terbuka: Mode RENO! 🚀',
   },
 } as const;
@@ -329,9 +329,9 @@ export const EXPERIENCES: ExperienceItem[] = [
 ];
 
 export const SOCIAL_LINKS: SocialLink[] = [
+  { label: 'Email [↗]', href: `mailto:${EMAIL}`, external: false, primary: true },
   { label: 'GitHub [↗]', href: 'https://github.com/Moreno-Hernakov', external: true },
   { label: 'LinkedIn [↗]', href: 'https://www.linkedin.com/in/moreno-hernakov/', external: true },
-  { label: 'Email [↗]', href: `mailto:${EMAIL}`, external: false },
 ];
 
 export const CODE_SNIPPET: CodeSnippetConfig = {

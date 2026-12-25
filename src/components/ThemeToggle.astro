@@ -1,0 +1,83 @@
+---
+import { UI_COPY } from '../data/portfolio';
+---
+
+<button
+  type="button"
+  class="theme-toggle"
+  data-theme-toggle
+  aria-label={UI_COPY.nav.themeAria}
+  aria-pressed="false"
+  title={UI_COPY.nav.themeAria}
+>
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"></path>
+  </svg>
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+  </svg>
+</button>
+
+<style>
+  .theme-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 32px;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    color: var(--muted);
+    transition:
+      background-color 140ms ease,
+      transform 100ms ease,
+      box-shadow 140ms ease;
+  }
+
+  /* Area sentuh lebih besar tanpa memperbesar tombol */
+  .theme-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -8px -5px;
+  }
+
+  .theme-toggle:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 2px 2px 0px var(--shadow-color);
+    transform: translateY(-1px);
+  }
+
+  .theme-toggle:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+
+  .theme-toggle svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .icon-sun,
+  :global(html[data-theme='dark']) .icon-moon {
+    display: none;
+  }
+
+  :global(html[data-theme='dark']) .icon-sun {
+    display: block;
+  }
+
+  :global(html.is-theme-switching) .theme-toggle svg {
+    animation: iconTurn 620ms var(--ease-out);
+  }
+
+  @keyframes iconTurn {
+    from {
+      transform: rotate(-120deg) scale(0.3);
+    }
+  }
+</style>

@@ -1,60 +1,27 @@
 ---
-import { BGM, EMAIL, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
+import { BGM, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
 ---
 
 <footer class="footer-wrap" id="contact">
   <div class="container">
     <div class="footer-card">
-      <span class="section-tag" style="color: var(--ink); width: fit-content;">
+      <span class="section-tag footer-status">
         {UI_COPY.contact.statusTag}
       </span>
       <h2 class="footer-heading">{PROFILE.footerHeading}</h2>
       <p class="footer-sub">{PROFILE.footerSub}</p>
 
       <div class="footer-actions">
-        <button type="button" class="btn btn-primary copy-btn" data-copy-email={EMAIL}>
-          <span class="copy-icon-box" aria-hidden="true">
-            <svg
-              class="icon-copy"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <svg
-              class="icon-check"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M20 6L9 17l-5-5"></path>
-            </svg>
-          </span>
-          <span class="copy-label-box">
-            <span class="label-default">{EMAIL}</span>
-            <span class="label-done">{UI_COPY.hero.copiedLabel}</span>
-          </span>
-        </button>
-
         {SOCIAL_LINKS.map((link) => (
           <a
             href={link.href}
-            class="btn"
+            class:list={['btn', link.primary && 'btn-primary']}
             target={link.external ? '_blank' : undefined}
             rel={link.external ? 'noopener noreferrer' : undefined}
           >
             {link.label}
           </a>
         ))}
-
       </div>
 
       <div class="footer-bottom">
@@ -76,8 +43,8 @@ import { BGM, EMAIL, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
   }
 
   .footer-card {
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--panel);
+    color: var(--on-panel);
     border: var(--border-thick);
     border-radius: 20px;
     box-shadow: 8px 8px 0px var(--accent);
@@ -85,6 +52,23 @@ import { BGM, EMAIL, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
     display: flex;
     flex-direction: column;
     gap: 1.4rem;
+  }
+
+  .footer-status {
+    width: fit-content;
+    max-width: 100%;
+    color: var(--ink);
+  }
+
+  @media (max-width: 480px) {
+    .footer-card {
+      padding-inline: 1.5rem;
+    }
+
+    /* Layar tersempit: turun baris, jangan keluar dari kartu */
+    .footer-status {
+      white-space: normal;
+    }
   }
 
   .footer-heading {

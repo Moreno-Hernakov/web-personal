@@ -234,10 +234,12 @@ const firstExp = EXPERIENCES[0];
     border-radius: 16px;
     background: var(--surface);
     box-shadow: none;
-    overflow: hidden;
+    /* Tanpa overflow: hidden. Clip bersudut bulat pada kartu yang bergerak memaksa
+       GPU membuat mask per kartu dan menjatuhkan frame di layar desktop HiDPI. */
     will-change: transform, opacity;
     transform-origin: center center;
-    /* Posisi ditulis tiap frame oleh rAF loop; transition apa pun membuat gerak patah */
+    /* Posisi ditulis tiap frame oleh rAF loop; transition di kartu maupun isinya
+       mengecat ulang kartu saat bergerak dan membuat gerak patah */
     transition: none;
   }
 
@@ -251,10 +253,11 @@ const firstExp = EXPERIENCES[0];
   .exp-card-bar {
     height: 8px;
     width: 100%;
-    background: #d6d1c4;
+    background: var(--card-bar);
     border-bottom: 2px solid var(--ink);
+    /* radius kartu 16px dikurangi border 2.5px */
+    border-radius: 13.5px 13.5px 0 0;
     flex-shrink: 0;
-    transition: background-color 220ms ease;
   }
 
   .exp-card.is-active .exp-card-bar {
@@ -290,12 +293,12 @@ const firstExp = EXPERIENCES[0];
     font-family: var(--font-mono);
     font-size: 0.84rem;
     font-weight: 700;
-    box-shadow: 2.5px 2.5px 0px var(--ink);
-    transition: background-color 200ms ease;
+    box-shadow: 2.5px 2.5px 0px var(--shadow-color);
   }
 
   .exp-card.is-active .exp-idx {
     background: var(--accent);
+    color: var(--on-accent);
   }
 
   .exp-period {
@@ -316,8 +319,7 @@ const firstExp = EXPERIENCES[0];
     font-size: 0.66rem;
     font-weight: 700;
     padding: 0.22rem 0.58rem;
-    background: #dcfce7;
-    color: #0e0e0e;
+    background: var(--status-soft);
     border: 1.8px solid var(--ink);
     border-radius: 999px;
   }
@@ -331,31 +333,31 @@ const firstExp = EXPERIENCES[0];
     font-weight: 700;
     padding: 0.22rem 0.62rem;
     background: var(--accent);
-    color: var(--ink);
+    color: var(--on-accent);
     border: 2px solid var(--ink);
     border-radius: 999px;
-    box-shadow: 2px 2px 0px var(--ink);
+    box-shadow: 2px 2px 0px var(--shadow-color);
     opacity: 0;
-    transform: translateY(-4px) scale(0.95);
-    transition:
-      opacity var(--dur-out) var(--ease-in),
-      transform var(--dur-out) var(--ease-in);
   }
 
   .exp-card.is-active .active-flag-badge {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    transition:
-      opacity var(--dur-in) var(--ease-out),
-      transform var(--dur-in) var(--ease-out);
   }
 
   .active-dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--ink);
+    background: var(--on-accent);
+  }
+
+  /* Animasi tak berujung memecah kartu menjadi beberapa layer GPU: cukup di kartu aktif */
+  .exp-card.is-active .active-dot {
     animation: blinkDot 1.3s ease-in-out infinite;
+  }
+
+  .exp-card:not(.is-active) .pulse-dot::after {
+    animation: none;
   }
 
   @keyframes blinkDot {
@@ -398,7 +400,7 @@ const firstExp = EXPERIENCES[0];
   @media (min-width: 860px) {
     .exp-col-left {
       padding-right: 18px;
-      border-right: 2px dashed rgba(14, 14, 14, 0.16);
+      border-right: 2px dashed color-mix(in srgb, var(--ink) 16%, transparent);
     }
   }
 
@@ -466,7 +468,7 @@ const firstExp = EXPERIENCES[0];
   }
 
   .exp-card.is-active .highlight-box {
-    box-shadow: 2px 2px 0px var(--ink);
+    box-shadow: 2px 2px 0px var(--shadow-color);
   }
 
   .highlight-metric {
@@ -479,7 +481,6 @@ const firstExp = EXPERIENCES[0];
     background: var(--bg-muted);
     border: 1.4px solid var(--ink);
     border-radius: 999px;
-    transition: background-color 200ms ease;
   }
 
   .exp-card.is-active .highlight-metric {
@@ -579,7 +580,8 @@ const firstExp = EXPERIENCES[0];
 
   .step-pill.is-active {
     background: var(--accent);
-    box-shadow: 2.5px 2.5px 0px var(--ink);
+    color: var(--on-accent);
+    box-shadow: 2.5px 2.5px 0px var(--shadow-color);
     transform: translateY(-2px);
   }
 
@@ -598,7 +600,7 @@ const firstExp = EXPERIENCES[0];
     background: var(--surface);
     border: 2px solid var(--ink);
     border-radius: 8px;
-    box-shadow: 2px 2px 0px var(--ink);
+    box-shadow: 2px 2px 0px var(--shadow-color);
   }
 
   .exp-arrow-btn {
@@ -610,7 +612,7 @@ const firstExp = EXPERIENCES[0];
     background: var(--surface);
     border: 2px solid var(--ink);
     border-radius: 8px;
-    box-shadow: 2.5px 2.5px 0px var(--ink);
+    box-shadow: 2.5px 2.5px 0px var(--shadow-color);
     font-family: var(--font-mono);
     font-size: 0.9rem;
     font-weight: 700;
@@ -623,19 +625,20 @@ const firstExp = EXPERIENCES[0];
 
   .exp-arrow-btn:hover:not(:disabled) {
     background: var(--accent);
+    color: var(--on-accent);
     transform: translate(-1px, -1px);
-    box-shadow: 3.5px 3.5px 0px var(--ink);
+    box-shadow: 3.5px 3.5px 0px var(--shadow-color);
   }
 
   .exp-arrow-btn:active:not(:disabled) {
     transform: translate(2px, 2px);
-    box-shadow: 0px 0px 0px var(--ink);
+    box-shadow: 0px 0px 0px var(--shadow-color);
   }
 
   .exp-arrow-btn:disabled {
     opacity: 0.42;
     cursor: not-allowed;
-    box-shadow: 1px 1px 0px var(--ink);
+    box-shadow: 1px 1px 0px var(--shadow-color);
   }
 
   @media (max-height: 780px) {
@@ -747,12 +750,6 @@ const firstExp = EXPERIENCES[0];
   }
 
   @media (max-width: 480px) {
-    .exp-header .section-tag {
-      font-size: 0.6rem;
-      letter-spacing: 0.03em;
-      padding: 0.22rem 0.5rem;
-    }
-
     .exp-live-readout {
       display: none;
     }

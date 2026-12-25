@@ -7,8 +7,8 @@ export interface AudioController {
 }
 
 /**
- * Bunyi klik mekanikal prosedural (Web Audio API) untuk keycap R-E-N-O
- * dan tombol salin email. Tidak memakai aset audio eksternal.
+ * Bunyi klik mekanikal prosedural (Web Audio API) untuk keycap R-E-N-O.
+ * Tidak memakai aset audio eksternal.
  */
 export function initAudio(): AudioController {
   let audioCtx: AudioContext | null = null;
