@@ -7,6 +7,7 @@ dist/
 
 # Agent scratch (has skill task logs, not source)
 .superpowers/
+docs/superpowers/
 
 # Environment variables
 .env

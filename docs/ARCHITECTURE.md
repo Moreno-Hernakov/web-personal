@@ -51,8 +51,11 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol undu
 ```text
 /
 ├── AGENTS.md                   # Guardrails ringkas (~45–60 baris) untuk AI agent
-├── DESIGN.md                   # Visual identity, tokens, tipografi, section spec, motion
-├── ARCHITECTURE.md             # Dokumen ini
+├── docs/
+│   ├── ARCHITECTURE.md         # Dokumen ini
+│   ├── DESIGN.md               # Visual identity, tokens, tipografi, section spec, motion
+│   ├── DEPLOY.md               # Panduan rilis, pemasangan server, dan rollback
+│   └── UI-UX-AUDIT.md          # Hasil audit tampilan
 ├── astro.config.mjs            # output: 'static', site config
 ├── package.json                # astro + typescript, skrip dev/build/preview/check
 ├── tsconfig.json               # extends astro/tsconfigs/strict

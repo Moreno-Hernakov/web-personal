@@ -4,8 +4,8 @@ Portofolio satu halaman pribadi untuk Moreno Hernakov (Software Engineer), diban
 **Stack terkunci:** Astro (`output: 'static'`) + TypeScript (`strict`) + Vanilla CSS + `pnpm`, output `dist/` dilayani dari root `/`, UI penuh **Bahasa Indonesia** (`<html lang="id">`).
 
 ## Source of Truth
-- Visual, token warna, tipografi, section, & motion: baca [DESIGN.md](./DESIGN.md).
-- Arsitektur Astro + TS, kontrak data, state, keyboard router, & ekstensi masa depan: baca [ARCHITECTURE.md](./ARCHITECTURE.md).
+- Visual, token warna, tipografi, section, & motion: baca [DESIGN.md](./docs/DESIGN.md).
+- Arsitektur Astro + TS, kontrak data, state, keyboard router, & ekstensi masa depan: baca [ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 - Arsip visual awal (jangan ikut di-build): `reference/prototype.html`.
 - Seluruh konten & label UI wajib berasal dari `src/data/portfolio.ts`.
 
@@ -37,7 +37,7 @@ pnpm check    # pengecekan tipe TypeScript (tsc --noEmit)
 - [ ] `prefers-reduced-motion: reduce` menonaktifkan marquee, konfeti, dan lerp cascade Experience dengan rapi.
 - [ ] Cascade Experience: kartu aktif lurus `0deg` + hard shadow `8px 8px 0`, kartu belakang miring tipis tanpa shadow, lapis ke-4 tidak terpotong, dan tidak ada wheel lock/`preventDefault`.
 
-- Panduan deploy: baca [DEPLOY.md](./DEPLOY.md).
+- Panduan deploy: baca [DEPLOY.md](./docs/DEPLOY.md).
 
 ## Deployment Contract
 - Situs statis: build menghasilkan `dist/`; runtime produksi cukup web server ringan, tanpa Node.js.
