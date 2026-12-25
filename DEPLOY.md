@@ -43,7 +43,7 @@ These files are not updated by a release. After changing them, copy the script a
 
 ```sh
 systemctl --user list-timers porto-deploy.timer
-journalctl --user -u porto-deploy.service -n 30
+journalctl _SYSTEMD_USER_UNIT=porto-deploy.service -n 30
 cat ~/moreno-portfolio/state/history.log
 ```
 
