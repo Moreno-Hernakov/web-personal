@@ -43,5 +43,5 @@ pnpm check    # pengecekan tipe TypeScript (tsc --noEmit)
 - Situs statis: build menghasilkan `dist/`; runtime produksi cukup web server ringan, tanpa Node.js.
 - Image ARM64 rilis dibangun GitHub Actions, bukan di server. Image hanya berisi aset statis dan konfigurasi web server.
 - Repo ini publik. Jangan memasukkan alamat IP, hostname, akun, kredensial, token, atau detail infrastruktur.
-- Deploy otomatis hanya lewat merge ke `main`, dan merge itu hanya atas perintah pemilik. Build atau verifikasi tidak boleh men-deploy.
+- Deploy otomatis hanya lewat tag versi `vX.Y.Z` pada commit di `main`, dan tag itu hanya dibuat serta di-push atas perintah pemilik. Build atau verifikasi tidak boleh men-deploy.
 - Perubahan deploy diverifikasi lokal dengan `pnpm check` dan `pnpm build`.

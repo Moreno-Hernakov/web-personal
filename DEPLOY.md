@@ -4,7 +4,8 @@ The site is static. A release builds a small nginx image for Linux ARM64, and th
 
 ```text
 push to development -> GitHub Actions: check + build (nothing published)
-merge into main     -> check + build + smoke test -> ARM64 image on GHCR
+merge into main     -> check + build (nothing published)
+tag vX.Y.Z on main  -> check + build + smoke test -> ARM64 image on GHCR
 server, every 5 min -> new image? -> test candidate -> swap -> verify, or keep the old one
 ```
 
@@ -12,7 +13,15 @@ Commands use placeholders. Keep real host details out of this repository.
 
 ## Release
 
-Merge `development` into `main` and push. The image goes live within about five minutes after the `publish` job finishes.
+Merge `development` into `main`, then tag the release:
+
+```sh
+git switch main && git merge --ff-only development && git push origin main
+git tag v1.0.0 && git push origin v1.0.0
+git switch development
+```
+
+Only a `vX.Y.Z` tag on a commit that is on `main` publishes. The image goes live within about five minutes after the `publish` job finishes. Use a new number for every release. The server follows the image tag `:main`, which means "latest release".
 
 ## Server installation (one-time)
 
@@ -51,7 +60,7 @@ A version that fails its checks is recorded in `~/moreno-portfolio/state/failed-
 
 ## Rollback
 
-Normal: `git revert` the change on `main`; the pipeline publishes a new release.
+Normal: `git revert` the change on `main`, then release it with a new version tag.
 
 Emergency, on the server. Disable the timer first, or it puts the bad version back:
 
