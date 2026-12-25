@@ -1,0 +1,525 @@
+---
+import { CODE_SNIPPET, KEY_MEANINGS, UI_COPY } from '../data/portfolio';
+---
+
+<div class="reno-stage">
+  <div class="meaning-badge" id="meaningBadge" aria-live="polite">{KEY_MEANINGS.R}</div>
+
+  <div class="code-popover" id="codePopover" role="status" aria-live="polite">
+    <button
+      type="button"
+      class="code-popover-close"
+      id="closePopover"
+      aria-label={UI_COPY.hero.closePopoverAria}
+    >
+      ×
+    </button>
+    <div>{CODE_SNIPPET.filename}</div>
+    {CODE_SNIPPET.lines.map((line) => (
+      <div class="code-line">{line}</div>
+    ))}
+  </div>
+
+  <svg
+    class="reno-stage-svg"
+    viewBox="0 0 600 620"
+    xmlns="http://www.w3.org/2000/svg"
+    role="group"
+    aria-label={UI_COPY.hero.keycapsAria}
+  >
+    <defs>
+      <linearGradient id="side-r" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38BDF8" />
+        <stop offset="60%" stop-color="#0EA5E9" />
+        <stop offset="100%" stop-color="#0F766E" />
+      </linearGradient>
+      <linearGradient id="side-e" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#6366F1" />
+        <stop offset="55%" stop-color="#EC4899" />
+        <stop offset="100%" stop-color="#FB7185" />
+      </linearGradient>
+      <linearGradient id="side-n" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FACC15" />
+        <stop offset="55%" stop-color="#F97316" />
+        <stop offset="100%" stop-color="#EF4444" />
+      </linearGradient>
+      <linearGradient id="side-o" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#4ADE80" />
+        <stop offset="55%" stop-color="#14B8A6" />
+        <stop offset="100%" stop-color="#0369A1" />
+      </linearGradient>
+      <linearGradient id="side-brace" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F9A8D4" />
+        <stop offset="55%" stop-color="#C084FC" />
+        <stop offset="100%" stop-color="#4ADE80" />
+      </linearGradient>
+      <linearGradient id="side-bubble" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#E879F9" />
+        <stop offset="100%" stop-color="#6366F1" />
+      </linearGradient>
+      <linearGradient id="side-pencil" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FDE68A" />
+        <stop offset="100%" stop-color="#F472B6" />
+      </linearGradient>
+    </defs>
+
+    <!-- Floating { } Keycap (Clickable!) -->
+    <g
+      class="iso-key"
+      data-key="BRACE"
+      tabindex="0"
+      role="button"
+      aria-expanded="false"
+      aria-controls="codePopover"
+      aria-label={UI_COPY.hero.braceAria}
+      transform="translate(22, 46) rotate(-10)"
+    >
+      <rect x="-10" y="22" width="114" height="106" rx="22" fill="#0E0E0E" />
+      <g class="key-top-group">
+        <rect
+          x="-5"
+          y="12"
+          width="114"
+          height="106"
+          rx="22"
+          fill="url(#side-brace)"
+          stroke="#0E0E0E"
+          stroke-width="2.6"
+        />
+        <rect
+          x="0"
+          y="0"
+          width="114"
+          height="106"
+          rx="22"
+          fill="#FAF8F2"
+          stroke="#0E0E0E"
+          stroke-width="2.6"
+        />
+        <text
+          x="57"
+          y="68"
+          text-anchor="middle"
+          font-family="'JetBrains Mono', monospace"
+          font-size="40"
+          font-weight="700"
+          fill="#0E0E0E"
+        >
+          {'{ }'}
+        </text>
+      </g>
+    </g>
+
+    <!-- Code Window Accent -->
+    <g transform="translate(302, 34) rotate(7)">
+      <rect
+        x="8"
+        y="14"
+        width="142"
+        height="84"
+        rx="12"
+        fill="url(#side-r)"
+        stroke="#0E0E0E"
+        stroke-width="2.6"
+      />
+      <rect
+        x="0"
+        y="0"
+        width="142"
+        height="84"
+        rx="12"
+        fill="#FAF8F2"
+        stroke="#0E0E0E"
+        stroke-width="2.6"
+      />
+      <path d="M0 12 Q0 0 12 0 H130 Q142 0 142 12 V22 H0 Z" fill="#0E0E0E" />
+      <circle cx="16" cy="11" r="3.5" fill="#FB923C" />
+      <circle cx="28" cy="11" r="3.5" fill="#FACC15" />
+      <circle cx="40" cy="11" r="3.5" fill="#4ADE80" />
+      <text
+        x="71"
+        y="60"
+        text-anchor="middle"
+        font-family="'JetBrains Mono', monospace"
+        font-size="28"
+        font-weight="700"
+        fill="#0E0E0E"
+      >
+        &lt;/&gt;
+      </text>
+    </g>
+
+    <!-- KEY: R -->
+    <g
+      class="iso-key"
+      data-key="R"
+      tabindex="0"
+      role="button"
+      aria-label={`Tombol ${KEY_MEANINGS.R}`}
+      transform="translate(94, 182) rotate(-10)"
+    >
+      <rect x="-12" y="30" width="150" height="142" rx="26" fill="#0E0E0E" />
+      <g class="key-top-group">
+        <rect
+          x="-7"
+          y="18"
+          width="150"
+          height="142"
+          rx="26"
+          fill="url(#side-r)"
+          stroke="#0E0E0E"
+          stroke-width="2.8"
+        />
+        <rect
+          x="0"
+          y="0"
+          width="150"
+          height="142"
+          rx="26"
+          fill="#4ADE80"
+          stroke="#0E0E0E"
+          stroke-width="2.8"
+        />
+        <text
+          x="75"
+          y="95"
+          text-anchor="middle"
+          font-family="'Space Grotesk', sans-serif"
+          font-size="78"
+          font-weight="700"
+          fill="#0E0E0E"
+        >
+          R
+        </text>
+      </g>
+    </g>
+
+    <!-- KEY: E -->
+    <g
+      class="iso-key"
+      data-key="E"
+      tabindex="0"
+      role="button"
+      aria-label={`Tombol ${KEY_MEANINGS.E}`}
+      transform="translate(320, 158) rotate(10)"
+    >
+      <rect x="-12" y="30" width="150" height="142" rx="26" fill="#0E0E0E" />
+      <g class="key-top-group">
+        <rect
+          x="-7"
+          y="18"
+          width="150"
+          height="142"
+          rx="26"
+          fill="url(#side-e)"
+          stroke="#0E0E0E"
+          stroke-width="2.8"
+        />
+        <rect
+          x="0"
+          y="0"
+          width="150"
+          height="142"
+          rx="26"
+          fill="#C084FC"
+          stroke="#0E0E0E"
+          stroke-width="2.8"
+        />
+        <text
+          x="75"
+          y="95"
+          text-anchor="middle"
+          font-family="'Space Grotesk', sans-serif"
+          font-size="78"
+          font-weight="700"
+          fill="#0E0E0E"
+        >
+          E
+        </text>
+      </g>
+    </g>
+
+    <!-- KEY: N -->
+    <g
+      class="iso-key"
+      data-key="N"
+      tabindex="0"
+      role="button"
+      aria-label={`Tombol ${KEY_MEANINGS.N}`}
+      transform="translate(124, 360) rotate(8)"
+    >
+      <rect x="-12" y="30" width="150" height="142" rx="26" fill="#0E0E0E" />
+      <g class="key-top-group">
+        <rect
+          x="-7"
+          y="18"
+          width="150"
+          height="142"
+          rx="26"
+          fill="url(#side-n)"
+          stroke="#0E0E0E"
+          stroke-width="2.8"
+        />
+        <rect
+          x="0"
+          y="0"
+          width="150"
+          height="142"
+          rx="26"
+          fill="#FB923C"
+          stroke="#0E0E0E"
+          stroke-width="2.8"
+        />
+        <text
+          x="75"
+          y="95"
+          text-anchor="middle"
+          font-family="'Space Grotesk', sans-serif"
+          font-size="78"
+          font-weight="700"
+          fill="#0E0E0E"
+        >
+          N
+        </text>
+      </g>
+    </g>
+
+    <!-- KEY: O -->
+    <g
+      class="iso-key"
+      data-key="O"
+      tabindex="0"
+      role="button"
+      aria-label={`Tombol ${KEY_MEANINGS.O}`}
+      transform="translate(342, 348) rotate(-9)"
+    >
+      <rect x="-12" y="30" width="150" height="142" rx="26" fill="#0E0E0E" />
+      <g class="key-top-group">
+        <rect
+          x="-7"
+          y="18"
+          width="150"
+          height="142"
+          rx="26"
+          fill="url(#side-o)"
+          stroke="#0E0E0E"
+          stroke-width="2.8"
+        />
+        <rect
+          x="0"
+          y="0"
+          width="150"
+          height="142"
+          rx="26"
+          fill="#60A5FA"
+          stroke="#0E0E0E"
+          stroke-width="2.8"
+        />
+        <text
+          x="75"
+          y="95"
+          text-anchor="middle"
+          font-family="'Space Grotesk', sans-serif"
+          font-size="78"
+          font-weight="700"
+          fill="#0E0E0E"
+        >
+          O
+        </text>
+      </g>
+    </g>
+
+    <!-- Speech Bubble -->
+    <g transform="translate(52, 520) rotate(-6)">
+      <path
+        d="M18 8 H134 Q158 8 158 32 Q158 56 134 56 H52 L28 76 L32 56 H18 Q-6 56 -6 32 Q-6 8 18 8 Z"
+        fill="url(#side-bubble)"
+        stroke="#0E0E0E"
+        stroke-width="2.6"
+        stroke-linejoin="round"
+        transform="translate(6, 10)"
+      />
+      <path
+        d="M18 0 H134 Q158 0 158 24 Q158 48 134 48 H52 L28 68 L32 48 H18 Q-6 48 -6 24 Q-6 0 18 0 Z"
+        fill="#FAF8F2"
+        stroke="#0E0E0E"
+        stroke-width="2.6"
+        stroke-linejoin="round"
+      />
+      <circle cx="46" cy="24" r="6.5" fill="none" stroke="#0E0E0E" stroke-width="2.3" />
+      <circle cx="76" cy="24" r="6.5" fill="none" stroke="#0E0E0E" stroke-width="2.3" />
+      <circle cx="106" cy="24" r="6.5" fill="none" stroke="#0E0E0E" stroke-width="2.3" />
+    </g>
+
+    <!-- Isometric Pencil -->
+    <g transform="translate(360, 530) rotate(-12)">
+      <polygon
+        points="0,10 132,10 154,23 132,36 0,36"
+        fill="url(#side-pencil)"
+        stroke="#0E0E0E"
+        stroke-width="2.6"
+        stroke-linejoin="round"
+        transform="translate(5, 8)"
+      />
+      <polygon
+        points="0,0 132,0 154,13 132,26 0,26"
+        fill="#FAF8F2"
+        stroke="#0E0E0E"
+        stroke-width="2.6"
+        stroke-linejoin="round"
+      />
+      <line x1="132" y1="0" x2="132" y2="26" stroke="#0E0E0E" stroke-width="2.6" />
+      <polygon points="145,8 154,13 145,18" fill="#0E0E0E" />
+    </g>
+
+    <!-- Comic White Arrow Cursor -->
+    <g class="cursor-float" transform="translate(-14, 290)" pointer-events="none">
+      <polygon points="6,8 56,38 30,46 18,72" fill="#0E0E0E" />
+      <polygon
+        points="0,0 50,30 24,38 12,64"
+        fill="#FFFFFF"
+        stroke="#0E0E0E"
+        stroke-width="2.8"
+        stroke-linejoin="round"
+      />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .reno-stage {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    transform: translateX(0);
+  }
+
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .reno-stage {
+      transform: translateX(-8px);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .reno-stage {
+      transform: translateX(-20px);
+    }
+  }
+
+  .reno-stage-svg {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+    overflow: visible;
+  }
+
+  .iso-key {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .iso-key .key-top-group {
+    transition: transform 110ms var(--ease-out);
+  }
+
+  .iso-key:hover .key-top-group,
+  .iso-key:focus-visible .key-top-group {
+    transform: translate(-4px, -5px);
+  }
+
+  .iso-key:active .key-top-group,
+  .iso-key.is-pressed .key-top-group {
+    transform: translate(-8px, 14px) !important;
+  }
+
+  .cursor-float {
+    animation: cursorFloat 2.8s ease-in-out infinite;
+  }
+
+  @keyframes cursorFloat {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    50% {
+      transform: translate(-5px, 7px);
+    }
+  }
+
+  .meaning-badge {
+    position: absolute;
+    top: 4px;
+    right: 12px;
+    z-index: 12;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: 999px;
+    box-shadow: 3px 3px 0px var(--ink);
+    padding: 0.34rem 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.95);
+    pointer-events: none;
+    transition:
+      opacity var(--dur-out) var(--ease-in),
+      transform var(--dur-out) var(--ease-in);
+  }
+
+  .meaning-badge.is-show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition:
+      opacity var(--dur-in) var(--ease-out),
+      transform var(--dur-in) var(--ease-out);
+  }
+
+  .code-popover {
+    position: absolute;
+    left: -14px;
+    top: 12px;
+    z-index: 15;
+    background: var(--ink);
+    color: var(--accent);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 4px 4px 0px var(--accent);
+    padding: 0.72rem 0.96rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.5;
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+    pointer-events: none;
+    transition:
+      opacity var(--dur-out) var(--ease-in),
+      transform var(--dur-out) var(--ease-in);
+    max-width: 300px;
+  }
+
+  .code-popover.is-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    transition:
+      opacity var(--dur-in) var(--ease-out),
+      transform var(--dur-in) var(--ease-out);
+  }
+
+  .code-line {
+    white-space: pre;
+  }
+
+  .code-popover-close {
+    float: right;
+    margin-left: 0.5rem;
+    color: #ffffff;
+    font-weight: 700;
+  }
+</style>

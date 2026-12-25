@@ -1,0 +1,10 @@
+[Unit]
+Description=Deploy the released site image if it changed
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/porto-deploy/env
+ExecStart=%h/moreno-portfolio/bin/porto-deploy.sh
+TimeoutStartSec=300
+MemoryMax=128M
+Nice=10

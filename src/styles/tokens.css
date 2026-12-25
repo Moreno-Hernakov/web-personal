@@ -1,0 +1,387 @@
+/* =========================================================================
+   1. DESIGN TOKENS, ACCENT PRESETS & BASE RESET
+   ========================================================================= */
+:root {
+  --bg: #FAF8F2;
+  --surface: #FFFFFF;
+  --bg-muted: #EFECE3;
+  --ink: #0E0E0E;
+  --ink-display: #171715;
+  --muted: #4A4A45;
+  --grid-color: rgba(59, 130, 246, 0.22);
+
+  /* Default Accent: Mint */
+  --accent: #4ADE80;
+  --accent-soft: #DCFCE7;
+  --accent-text: #166534;
+
+  --nav-h: 64px;
+  --border: 2px solid var(--ink);
+  --border-thick: 3px solid var(--ink);
+  --shadow-sm: 3px 3px 0px var(--ink);
+  --shadow-md: 4px 4px 0px var(--ink);
+  --shadow-lg: 8px 8px 0px var(--ink);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+  --dur-in: 240ms;
+  --dur-out: 140ms;
+
+  --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-display: 'Unbounded', 'Archivo Black', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+html[data-accent="mint"]     { --accent: #4ADE80; --accent-soft: #DCFCE7; --accent-text: #166534; --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpolygon points='5,5 24,15 15,18 11,26' fill='%230E0E0E'/%3E%3Cpolygon points='2,2 21,12 12,15 8,23' fill='%234ADE80' stroke='%230E0E0E' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2; }
+html[data-accent="amber"]    { --accent: #FACC15; --accent-soft: #FEF9C3; --accent-text: #854D0E; --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpolygon points='5,5 24,15 15,18 11,26' fill='%230E0E0E'/%3E%3Cpolygon points='2,2 21,12 12,15 8,23' fill='%23FACC15' stroke='%230E0E0E' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2; }
+html[data-accent="blue"]     { --accent: #60A5FA; --accent-soft: #DBEAFE; --accent-text: #1D4ED8; --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpolygon points='5,5 24,15 15,18 11,26' fill='%230E0E0E'/%3E%3Cpolygon points='2,2 21,12 12,15 8,23' fill='%2360A5FA' stroke='%230E0E0E' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2; }
+html[data-accent="lavender"] { --accent: #C084FC; --accent-soft: #F3E8FF; --accent-text: #7E22CE; --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpolygon points='5,5 24,15 15,18 11,26' fill='%230E0E0E'/%3E%3Cpolygon points='2,2 21,12 12,15 8,23' fill='%23C084FC' stroke='%230E0E0E' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2; }
+
+/* Custom Soft-Neobrutalist Comic Arrow Cursor (desktop fine pointer only) */
+@media (pointer: fine) {
+  :root {
+    --cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpolygon points='5,5 24,15 15,18 11,26' fill='%230E0E0E'/%3E%3Cpolygon points='2,2 21,12 12,15 8,23' fill='%23FAF8F2' stroke='%230E0E0E' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2;
+  }
+
+  html,
+  body {
+    cursor: var(--cursor-default), auto;
+  }
+
+  a,
+  button,
+  [role="button"],
+  .iso-key {
+    cursor: var(--cursor-pointer), pointer;
+  }
+
+  input[type="text"],
+  input[type="search"],
+  input:not([type]),
+  textarea {
+    cursor: text;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* overflow-x: clip preserves position: sticky while preventing horizontal scrollbars */
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  line-height: 1.56;
+  overflow-x: clip;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+section[id],
+footer[id] {
+  scroll-margin-top: var(--nav-h);
+}
+
+/* =========================================================================
+   2. SHARED UTILITIES, STAGGER ENTRANCE & TACTILE BUTTONS
+   ========================================================================= */
+.container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 56px);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.stagger {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: staggerIn 460ms var(--ease-out) forwards;
+  animation-delay: calc(var(--stagger, 0) * 50ms);
+}
+
+@keyframes staggerIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.section-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.28rem 0.72rem;
+  background: var(--surface);
+  border: var(--border);
+  border-radius: 999px;
+  box-shadow: 2.5px 2.5px 0px var(--ink);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  padding: 0.72rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-md);
+  transition: transform 110ms var(--ease-out), box-shadow 110ms var(--ease-out), background-color 180ms ease;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px var(--ink);
+}
+
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px var(--ink);
+}
+
+.btn-primary {
+  background: var(--accent);
+}
+
+.btn-sm {
+  padding: 0.42rem 0.82rem;
+  font-size: 0.74rem;
+  border-radius: 8px;
+  box-shadow: 2.5px 2.5px 0px var(--ink);
+}
+
+.btn-sm:hover {
+  box-shadow: 3.5px 3.5px 0px var(--ink);
+}
+
+.btn-sm:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px var(--ink);
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16A34A;
+  border: 1.5px solid var(--ink);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3.5px;
+  border-radius: 50%;
+  background: #16A34A;
+  opacity: 0.65;
+  animation: pulseRing 1.9s var(--ease-out) infinite;
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.8); opacity: 0.75; }
+  75% { transform: scale(1.95); opacity: 0; }
+  100% { transform: scale(1.95); opacity: 0; }
+}
+
+/* Morph Copy Email Button (enter 240ms / exit 140ms) */
+.copy-btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 110ms var(--ease-out),
+    box-shadow 110ms var(--ease-out),
+    background-color var(--dur-out) var(--ease-in);
+}
+
+.copy-btn.is-copied {
+  background-color: var(--accent);
+  color: var(--ink);
+  transition:
+    transform 110ms var(--ease-out),
+    box-shadow 110ms var(--ease-out),
+    background-color var(--dur-in) var(--ease-out);
+}
+
+.copy-icon-box {
+  position: relative;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.copy-icon-box svg {
+  position: absolute;
+  inset: 0;
+  width: 17px;
+  height: 17px;
+  transition: opacity var(--dur-out) var(--ease-in), transform var(--dur-out) var(--ease-in);
+}
+
+.copy-icon-box .icon-check {
+  opacity: 0;
+  transform: scale(0.45) rotate(-20deg);
+}
+
+.copy-btn.is-copied .icon-copy {
+  opacity: 0;
+  transform: scale(0.45) rotate(18deg);
+}
+
+.copy-btn.is-copied .icon-check {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  transition: opacity var(--dur-in) var(--ease-out), transform var(--dur-in) var(--ease-out);
+}
+
+.copy-label-box {
+  display: grid;
+  align-items: center;
+}
+
+.copy-label-box span {
+  grid-area: 1 / 1;
+  transition: opacity var(--dur-out) var(--ease-in), transform var(--dur-out) var(--ease-in);
+}
+
+.copy-label-box .label-done {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.copy-btn.is-copied .label-default {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.copy-btn.is-copied .label-done {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--dur-in) var(--ease-out), transform var(--dur-in) var(--ease-out);
+}
+
+/* =========================================================================
+   3. TOAST & CONFETTI OVERLAY
+   ========================================================================= */
+.toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 150;
+  background: var(--ink);
+  color: var(--bg);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0px var(--accent);
+  padding: 0.62rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity var(--dur-out) var(--ease-in), transform var(--dur-out) var(--ease-in);
+}
+
+.toast.is-show {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--dur-in) var(--ease-out), transform var(--dur-in) var(--ease-out);
+}
+
+#confettiCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 160;
+}
+
+/* =========================================================================
+   4. REDUCED MOTION
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .stagger {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .marquee-track {
+    animation: none !important;
+  }
+
+  .pulse-dot::after,
+  .cursor-float,
+  .active-dot {
+    animation: none !important;
+  }
+
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+

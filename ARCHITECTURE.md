@@ -1,0 +1,219 @@
+# ARCHITECTURE.md — Moreno Hernakov Portfolio
+
+> **Single Source of Truth (Teknis)** yang berpasangan dengan `DESIGN.md` dan arsip visual `reference/prototype.html`. Proyek ini menggunakan **Astro (`output: 'static'`) + TypeScript (`strict`) + Vanilla CSS + `pnpm`** dan di-build menjadi situs statis `dist/` untuk di-hosting mandiri (*self-hosted*) di root `/`.
+
+---
+
+## 1. Prinsip Arsitektur
+
+1. **Zero-Bloat & Native-First:** Output Astro statis menghasilkan **0 KB framework JS** di browser. Dilarang menambahkan `react`, `vue`, `svelte`, Tailwind CSS, `gsap`, `lenis`, `framer-motion`, atau aset audio/ikon eksternal tanpa instruksi eksplisit.
+2. **Single Source of Truth untuk Konten:** Seluruh teks UI (`<html lang="id">`), profil, pengalaman, pendidikan, stack, tautan, dan snippet kode dipusatkan di `src/data/portfolio.ts` — tidak di-*hardcode* tersebar di markup.
+3. **Graceful Degradation:** Fitur interaktif (*cascade stack scroll*, audio mekanikal, konfeti) memiliki *fallback* otomatis untuk perangkat tanpa audio context dan `prefers-reduced-motion: reduce` (lerp dimatikan, progres langsung mengikuti scroll).
+4. **Sticky Preservation:** Root `html` dan `body` wajib memakai `overflow-x: clip` (bukan `hidden`) agar `position: sticky` di *hero* kanan dan *experience* berfungsi normal.
+
+---
+
+## 2. Peta Halaman & Scope Fase 1
+
+Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol unduh CV baru ditambahkan setelah file PDF tersedia dan akan mengunduhnya secara langsung. Bagian **Projects**, **FAQ**, dan **About Me terpisah** tidak termasuk di Fase 1.
+
+```text
+[Unified Sticky Navbar (64px)]
+  ├── Brand (MORENO.DEV { }) + Nav (Pengalaman, Kontak)
+  └── WIB Clock + Accent Dots (4) + Sound Toggle
+
+[Seamless Sticky Split Hero (#hero)]
+  ├── Left Column — Beat 1 Intro (MORENO/HERNAKOV Unbounded + subtitle + 2 meta baris + CTA Lihat Pengalaman ↗)
+  ├── Gap Napas (~45–55vh) → Beat 2 About (#about, 3 paragraf, paragraf tengah var(--accent-text))
+  └── Right Sticky Column (Frameless 3D Isometric R-E-N-O SVG + { } Code Popover + Arrow Cursor)
+
+[Tech Stack Marquee (Pita Hitam)]
+  ├── Infinite CSS Tech Stack Marquee (duplikasi otomatis dari TECH_STACK, bg var(--ink), teks var(--bg))
+  └── Ruang kosong #FAF8F2 (margin-bottom clamp) sebelum Experience
+
+[Cascade Stack Experience (#experience)]
+  ├── Header (<experience> 01 / JOURNEY </experience>)
+  ├── Deck Viewport + Stage (5 exp-card bertumpuk absolute, cascade kanan-bawah)
+  └── Footer Controls (Progress Bar + Step Pills 01–05 + Live Readout + Prev/Next)
+
+[Contact Footer (#contact)]
+  └── Dark CTA Card + Morph Copy Email + Social Links + Back to Top
+
+[Global Overlays]
+  ├── Toast Notification
+  └── Confetti Canvas Overlay
+```
+
+---
+
+## 3. Struktur Direktori Proyek
+
+```text
+/
+├── AGENTS.md                   # Guardrails ringkas (~45–60 baris) untuk AI agent
+├── DESIGN.md                   # Visual identity, tokens, tipografi, section spec, motion
+├── ARCHITECTURE.md             # Dokumen ini
+├── astro.config.mjs            # output: 'static', site config
+├── package.json                # astro + typescript, skrip dev/build/preview/check
+├── tsconfig.json               # extends astro/tsconfigs/strict
+├── .gitignore                  # node_modules/, dist/, .astro/, .env*
+├── public/
+│   └── assets/
+│       └── favicon.svg         # Favicon vektor Soft Neobrutalism (opsional cv.pdf nanti)
+├── reference/
+│   └── prototype.html          # Arsip prototipe HTML lama (di luar src/ & public/, tidak masuk dist/)
+└── src/
+    ├── assets/                 # Gambar yang dioptimasi otomatis oleh astro:assets
+    ├── data/
+    │   └── portfolio.ts        # Single Source of Truth seluruh teks UI & data
+    ├── styles/
+    │   └── tokens.css          # Reset, :root, [data-accent], utilities, reduced-motion
+    ├── layouts/
+    │   └── BaseLayout.astro    # <head> SEO/OG/Twitter/canonical/favicon/fonts, #confettiCanvas, #toast
+    ├── components/
+    │   ├── Navbar.astro
+    │   ├── HeroSplit.astro
+    │   ├── RenoKeyboard3D.astro
+    │   ├── TechMarquee.astro
+    │   ├── ExperienceTimeline.astro
+    │   ├── ContactFooter.astro
+    ├── lib/
+    │   ├── toast.ts            # Controller toast notification tunggal
+    │   ├── clipboard.ts        # copyText() dengan fallback <textarea>
+    │   ├── clock.ts            # Live clock Asia/Jakarta (WIB)
+    │   ├── audio.ts            # Procedural mechanical click + audioCtx.resume() + localStorage
+    │   ├── confetti.ts         # Canvas confetti (patuh prefers-reduced-motion)
+    │   ├── experienceCascade.ts # Cascade stack scroll-scrubbed + lerp rAF + reading plateau + tinggi section dinamis
+    │   └── interactions.ts     # Accent switcher, drawer, popover, dan RENO
+    ├── scripts/
+    │   └── main.ts             # Entrypoint tipis pengorkestrasi semua modul src/lib/*
+    └── pages/
+        └── index.astro         # Perakitan semua komponen dan memuat src/scripts/main.ts
+```
+
+---
+
+## 4. Kontrak Data (`src/data/portfolio.ts`)
+
+### Tipe Utama (Fase 1)
+```ts
+export type AccentPreset = 'mint' | 'amber' | 'blue' | 'lavender';
+
+export interface HeroMetaItem {
+  label: string;
+  value: string;
+}
+
+// Field PROFILE yang dipakai Hero:
+// - headlineLine1 / headlineLine2 → judul bertumpuk Beat 1 (MORENO / HERNAKOV)
+// - heroSubtitle → subtitle Beat 1
+// - bioParagraphs (3 string) → paragraf Beat 2; index 1 memakai var(--accent-text)
+// Field UI_COPY.hero: sectionAria, ctaExperience, copiedLabel, keycapsAria, braceAria, closePopoverAria
+
+export interface ExperienceImpact {
+  metric: string;
+  text: string;
+}
+
+export interface ExperienceItem {
+  id: string;
+  current: boolean;
+  period: string;
+  role: string;
+  company: string;
+  location: string;
+  type: string;
+  summary: string;
+  impacts: ExperienceImpact[]; // 4 item untuk grid 2×2
+  stack: string[];
+}
+
+export interface SocialLink {
+  label: string;
+  href: string;
+  external: boolean;
+}
+
+```
+
+### Konstanta Data Wajib
+Seluruh konstanta berikut diekspor dari `src/data/portfolio.ts`:
+- `EMAIL`
+- `SITE_META`
+- `PROFILE`
+- `UI_COPY`
+- `ACCENT_LABELS`
+- `HERO_META`
+- `KEY_MEANINGS`
+- `TECH_STACK`
+- `EXPERIENCES`
+- `SOCIAL_LINKS`
+
+### Ekstensi Masa Depan: `ProjectItem` *(Tidak Dirender di Fase 1)*
+Saat section **Projects** dibutuhkan nanti, tambahkan interface berikut di `src/data/portfolio.ts` dan array `PROJECTS: ProjectItem[]` tanpa mengubah komponen Fase 1:
+```ts
+export interface ProjectItem {
+  id: string;
+  slug: string;
+  title: string;
+  period: string;
+  summary: string;
+  role: string;
+  stack: string[];
+  coverImage?: string; // atau ImageMetadata dari astro:assets (src/assets/projects/*)
+  liveUrl?: string;
+  repoUrl?: string;
+  pdfAttachment?: string; // mis. /assets/projects/case-study.pdf
+  highlights: string[];
+}
+```
+
+---
+
+## 5. Manajemen State & Event Global
+
+| State | Lokasi Penyimpanan | Efek Samping (Side Effect) |
+| :--- | :--- | :--- |
+| `accent` (`AccentPreset`) | `html[data-accent]` + `localStorage` (`portfolio_accent`, dibungkus `try/catch`) | Memperbarui `--accent`, `--accent-soft`, dan `--accent-text` di seluruh halaman termasuk warna sukses tombol `Tersalin!` dan paragraf tengah Beat 2 |
+| `soundOn` (`boolean`) | Memori + `localStorage` (`portfolio_sound`, dibungkus `try/catch`) | Mengatur Web Audio click, ikon, dan `aria-pressed` pada `#soundToggle` & `#mobileSoundToggle` |
+| `hitKeys` (`Set<string>`) | Memori | Menandai keycap `[R][E][N][O]`; jika `size === 4` → konfeti + toast + reset |
+| `targetProgress` / `currentProgress` (`number`) | Memori (`src/lib/experienceCascade.ts`) | Progres hasil pemetaan scroll dan posisi lerp saat ini; menentukan `transform`/`opacity` tiap kartu, progress bar, dan kartu aktif |
+| `activeIndex` (`number`) | Memori (turunan dari `Math.round(eased)`) | Toggle `.is-active` kartu & step pill, live readout, serta `disabled`/`aria-disabled` tombol `←` dan `→` |
+
+### Aturan Prioritas Keyboard (`src/lib/interactions.ts`)
+1. **`Escape`:** Menutup popover `{ }` dan *mobile drawer*.
+2. **`R`, `E`, `N`, `O`:** Memicu keycap 3D dan suara hanya jika tidak sedang mengetik dan tanpa modifier (`Ctrl`/`Cmd`/`Alt`).
+
+---
+
+## 6. Mekanisme Teknis Utama
+
+### 6.1 Cascade Stack Experience (`src/lib/experienceCascade.ts`)
+- **Hero 2-Beat (CSS-only):** Kolom kiri Hero memakai dua beat vertikal (Beat 1 Intro + Beat 2 About `#about`) dengan gap napas via padding/min-height; tidak ada JS hero progress/readout. Kolom kanan sticky di desktop (`>=1024px`). Kedua beat memakai `min-height: calc(100svh - var(--nav-h))`, `justify-content: center`, dan padding vertikal simetris `40px`, sehingga saat hero mentok bawah (hero bottom = viewport bottom) konten Beat 2 tepat di tengah vertikal (ruang atas = ruang bawah).
+- **Tinggi Navbar Dinamis:** Membaca tinggi aktual `.navbar` via `getBoundingClientRect().height` (tidak *hardcode* `64`) untuk menghitung `expStartY`.
+- **Geometri:** `stepPx = max(240, round(innerHeight * STEP_VH))` dengan `STEP_VH` `0.8 / 0.78 / 0.7` (desktop / tablet / mobile), `maxScroll = stepPx * (total - 1)`, `edgeBuffer = round(min(120, innerHeight * 0.12))`, dan tinggi section = `(innerHeight - navHeight) + maxScroll + 2 * edgeBuffer`.
+- **Pemetaan Progres:** `targetProgress = clamp((scrollY - expStartY - edgeBuffer) / stepPx, 0, total - 1)`. Tidak ada wheel lock maupun `preventDefault`; halaman keluar dari section secara normal di kedua ujung.
+- **Lerp rAF:** `currentProgress += (targetProgress - currentProgress) * (1 - (1 - 0.1)^(dt/16.67))`; loop berhenti saat selisih < `0.0005`. `render(progress)` memetakan tiap kartu lewat `computeEased()` (plateau `0.28` + ease-in-out) dan menulis `transform`/`opacity` tiap frame; properti paint (`visibility`, `background`, `box-shadow`, `pointer-events`, `aria-hidden`) di-cache agar hanya ditulis saat berubah. `.exp-card` wajib `transition: none`.
+- **Snap Plateau:** Setelah lerp diam, `snapToPlateau()` memeriksa posisi; jika berada di luar plateau (`local < 0` atau `> PLATEAU`), `window.scrollTo()` ke `nearest + PLATEAU / 2`. Tombol pill/panah langsung memakai titik tengah plateau kartu target. Kartu terakhir dikecualikan karena sudah lurus di semua progres `>= maxProgress`.
+- **Guard Render:** `updateControls()` keluar lebih awal bila `Math.round(eased)` sama; hanya saat indeks berubah ia menyentuh kelas `.is-active`, step pill, readout, dan status tombol panah. Kartu yang tersembunyi diberi `aria-hidden="true"`.
+- **Kontrol:** Step pill dan tombol panah memanggil `goToCard()` → `scrollToProgress()`, yaitu `window.scrollTo({ top, behavior: smooth })` ke posisi progres target. Scroll handler tetap satu-satunya yang menggerakkan kartu.
+- **Reduced motion:** `currentProgress = targetProgress` dan `render()` langsung dipanggil pada setiap event scroll; tidak ada loop lerp. Rotasi kartu belakang tetap `0°`, sehingga tumpukan tampil lurus.
+- **Clearance Footer:** `.exp-sticky` = flex kolom (header / deck / footer). `.exp-footer` `position: relative; z-index: 20; background: var(--bg)`. `.deck-viewport` punya `padding-bottom: clamp(88px, 11vh, 116px)` (layar pendek `72–92px`, mobile `42–48px`) sehingga sudut tumpukan + shadow + drop rotasi tidak pernah menyentuh footer. Rotasi total dibatasi `2.4°`.
+
+### 6.2 Procedural Mechanical Audio (`src/lib/audio.ts`)
+- Dibangkitkan dengan `OscillatorNode` (`triangle`, `220Hz → 65Hz`, `~55ms`) + `GainNode` — 0 KB aset audio eksternal.
+- Wajib memanggil `audioCtx.resume()` ketika `audioCtx.state === 'suspended'` sebelum memainkan bunyi.
+- Status disimpan di `localStorage` (`portfolio_sound`) dengan `try/catch`.
+
+### 6.3 Morph Copy Email (`src/styles/tokens.css`)
+- `clipboard.ts` menggunakan `navigator.clipboard.writeText()` dengan *fallback* `<textarea>` untuk konteks non-HTTPS.
+- Warna sukses tombol `Tersalin!` menggunakan `background-color: var(--accent)` agar konsisten dengan keempat preset aksen.
+- Paragraf aksen Beat 2 memakai `var(--accent-text)` agar kontras di atas kanvas cream untuk keempat preset.
+- Aksen di Experience hanya muncul pada bar kartu aktif, badge `AKTIF`, progress fill, dan highlight metric; lapisan kertas tetap netral di semua preset.
+
+---
+
+## 7. Deployment Self-Hosted
+- Jalankan `pnpm build` untuk menghasilkan folder statis `dist/`.
+- Layani isi `dist/` dari root path `/` di mini server pribadi (Nginx / Caddy / static file server). Tidak diperlukan runtime Node.js di produksi.
+- Ganti `site` di `astro.config.mjs` dari `https://moreno.local` ke domain produksi asli sebelum rilis publik.

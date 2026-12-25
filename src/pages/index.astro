@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import HeroSplit from '../components/HeroSplit.astro';
+import TechMarquee from '../components/TechMarquee.astro';
+import ExperienceTimeline from '../components/ExperienceTimeline.astro';
+import ContactFooter from '../components/ContactFooter.astro';
+---
+
+<BaseLayout>
+  <Navbar />
+  <main>
+    <HeroSplit />
+    <TechMarquee />
+    <ExperienceTimeline />
+    <ContactFooter />
+  </main>
+  <script src="../scripts/main.ts"></script>
+</BaseLayout>

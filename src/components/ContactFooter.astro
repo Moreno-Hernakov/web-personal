@@ -1,0 +1,148 @@
+---
+import { BGM, EMAIL, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
+---
+
+<footer class="footer-wrap" id="contact">
+  <div class="container">
+    <div class="footer-card">
+      <span class="section-tag" style="color: var(--ink); width: fit-content;">
+        {UI_COPY.contact.statusTag}
+      </span>
+      <h2 class="footer-heading">{PROFILE.footerHeading}</h2>
+      <p class="footer-sub">{PROFILE.footerSub}</p>
+
+      <div class="footer-actions">
+        <button type="button" class="btn btn-primary copy-btn" data-copy-email={EMAIL}>
+          <span class="copy-icon-box" aria-hidden="true">
+            <svg
+              class="icon-copy"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <svg
+              class="icon-check"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 6L9 17l-5-5"></path>
+            </svg>
+          </span>
+          <span class="copy-label-box">
+            <span class="label-default">{EMAIL}</span>
+            <span class="label-done">{UI_COPY.hero.copiedLabel}</span>
+          </span>
+        </button>
+
+        {SOCIAL_LINKS.map((link) => (
+          <a
+            href={link.href}
+            class="btn"
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener noreferrer' : undefined}
+          >
+            {link.label}
+          </a>
+        ))}
+
+      </div>
+
+      <div class="footer-bottom">
+        <div>{PROFILE.copyright}</div>
+        <div class="footer-bottom-links">
+          <span class="footer-bgm-credit" title={BGM.title}>{BGM.credit}</span>
+          <button type="button" class="footer-link-btn" id="backToTopBtn">
+            {UI_COPY.contact.backToTop}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-wrap {
+    padding: clamp(3rem, 6vw, 4.5rem) 0 3.75rem;
+  }
+
+  .footer-card {
+    background: var(--ink);
+    color: var(--bg);
+    border: var(--border-thick);
+    border-radius: 20px;
+    box-shadow: 8px 8px 0px var(--accent);
+    padding: clamp(2rem, 5vw, 3.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+  }
+
+  .footer-heading {
+    font-size: clamp(2.1rem, 4.6vw, 3.4rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    max-width: 20ch;
+  }
+
+  .footer-sub {
+    color: rgba(250, 248, 242, 0.78);
+    font-size: 1rem;
+    max-width: 56ch;
+  }
+
+  .footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    padding-top: 0.25rem;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 1.4rem;
+    margin-top: 0.35rem;
+    border-top: 1.5px solid rgba(250, 248, 242, 0.22);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .footer-bottom-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    align-items: center;
+  }
+
+  .footer-bgm-credit {
+    color: rgba(250, 248, 242, 0.72);
+    white-space: nowrap;
+  }
+
+  .footer-link-btn {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .footer-link-btn:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

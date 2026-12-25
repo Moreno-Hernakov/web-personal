@@ -1,0 +1,405 @@
+import { UI_COPY, type ExperienceItem } from '../data/portfolio';
+
+type CascadeConfig = {
+  offsetX: number;
+  offsetY: number;
+  maxVisible: number;
+  tiltDeg: number;
+  tiltTotalDeg: number;
+  stepVh: number;
+};
+
+/**
+ * Cascade right-down stack, scrub-linked to native page scroll.
+ * No wheel lock, no preventDefault, no scroll-snap: window.scrollY is the only driver.
+ *
+ * Scroll mapping: progress 0..TOTAL-1 over stepPx = innerHeight * STEP_VH.
+ * A rAF loop lerps currentProgress toward targetProgress; transforms use the
+ * continuous value (never rounded), rounding is only used for labels/pills.
+ */
+
+const LAYER_COLORS = ['#FFFFFF', '#F3EFE6', '#E8E1D2', '#DDD4C2', '#D2C8B3'];
+const SCALE_STEP = 0.03;
+const PLATEAU = 0.28;
+const LERP = 0.1;
+const FRAME_MS = 1000 / 60;
+const SETTLE_EPS = 0.0005;
+const EDGE_BUFFER_MAX = 120;
+const SNAP_IDLE_MS = 170;
+
+const getConfig = (): CascadeConfig => {
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const short = height <= 780;
+
+  if (width >= 1024) {
+    return short
+      ? { offsetX: 36, offsetY: 14, maxVisible: 3, tiltDeg: 0.9, tiltTotalDeg: 2.4, stepVh: 0.8 }
+      : { offsetX: 36, offsetY: 23, maxVisible: 4, tiltDeg: 1, tiltTotalDeg: 2.4, stepVh: 0.8 };
+  }
+  if (width >= 860) {
+    return short
+      ? { offsetX: 26, offsetY: 12, maxVisible: 3, tiltDeg: 0.8, tiltTotalDeg: 2, stepVh: 0.78 }
+      : { offsetX: 26, offsetY: 18, maxVisible: 3, tiltDeg: 0.9, tiltTotalDeg: 2.2, stepVh: 0.78 };
+  }
+  return { offsetX: 12, offsetY: 12, maxVisible: 2, tiltDeg: 0, tiltTotalDeg: 0, stepVh: 0.7 };
+};
+
+export function initExperienceCascade(experiences: ExperienceItem[]): void {
+  const reducedMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const navbar = document.querySelector<HTMLElement>('.navbar');
+
+  const expSection = document.getElementById('experience');
+  const expSticky = document.getElementById('expSticky');
+  const expStage = document.getElementById('expStage');
+  const expProgressFill = document.getElementById('expProgressFill');
+  const expLiveReadout = document.getElementById('expLiveReadout');
+  const expPrevBtn = document.getElementById('expPrevBtn') as HTMLButtonElement | null;
+  const expNextBtn = document.getElementById('expNextBtn') as HTMLButtonElement | null;
+  const expCards = Array.from(document.querySelectorAll<HTMLElement>('.exp-card'))
+    .filter((card) => expStage?.contains(card))
+    .sort((a, b) => Number(a.dataset.expIdx ?? 0) - Number(b.dataset.expIdx ?? 0));
+  const stepPills = Array.from(document.querySelectorAll<HTMLButtonElement>('.step-pill'));
+
+  const total = experiences.length;
+  const lastIndex = Math.max(0, total - 1);
+  const maxProgress = Math.max(0, total - 1);
+  const totalFormatted = String(total).padStart(2, '0');
+
+  const contents = expCards.map((card) => card.querySelector<HTMLElement>('.exp-card-content'));
+  // Cache paint-only props so the rAF loop only touches layout-affecting styles each frame
+  const cardPaint = expCards.map(() => ({ background: '', boxShadow: '', visibility: '', pointerEvents: '', ariaHidden: '' }));
+
+  let config = getConfig();
+  let sectionHeight = 0;
+  let stepPx = 0;
+  let edgeBuffer = 0;
+  let expStartY = 0;
+  let lastNavHeight = -1;
+  let lastWinHeight = -1;
+  let lastWinWidth = -1;
+
+  let targetProgress = 0;
+  let currentProgress = 0;
+  let rafId: number | null = null;
+  let lastFrameTs = 0;
+  let activeIndex = -1;
+  let lastReadoutIndex = -1;
+  let lastProgressRendered = -1;
+  let idleTimer = 0;
+
+  const clampProgress = (value: number): number =>
+    Math.max(0, Math.min(maxProgress, Number.isFinite(value) ? value : 0));
+
+  /** 28% awal tiap segmen diam (plateau baca), lalu ease-in-out pada 72% sisanya. */
+  const computeEased = (progress: number): number => {
+    const clamped = clampProgress(progress);
+    if (maxProgress === 0) return 0;
+    if (clamped >= maxProgress - 0.005) return maxProgress;
+
+    const stepIdx = Math.floor(clamped);
+    const localT = clamped - stepIdx;
+    if (localT <= PLATEAU) return stepIdx;
+
+    const u = (localT - PLATEAU) / (1 - PLATEAU);
+    const moveT = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    return stepIdx + moveT;
+  };
+
+  const updateControls = (idx: number): void => {
+    if (idx === activeIndex) return;
+    activeIndex = idx;
+
+    expCards.forEach((card, i) => {
+      card.classList.toggle('is-active', i === idx);
+    });
+    stepPills.forEach((pill, i) => {
+      const isActive = i === idx;
+      pill.classList.toggle('is-active', isActive);
+      pill.setAttribute('aria-selected', String(isActive));
+    });
+
+    if (expPrevBtn) {
+      const isDisabled = idx <= 0;
+      expPrevBtn.disabled = isDisabled;
+      expPrevBtn.setAttribute('aria-disabled', String(isDisabled));
+    }
+    if (expNextBtn) {
+      const isDisabled = idx >= lastIndex;
+      expNextBtn.disabled = isDisabled;
+      expNextBtn.setAttribute('aria-disabled', String(isDisabled));
+    }
+
+    if (lastReadoutIndex !== idx && expLiveReadout && experiences[idx]) {
+      lastReadoutIndex = idx;
+      const cur = experiences[idx];
+      expLiveReadout.textContent = `${cur.id} / ${totalFormatted} · ${UI_COPY.experience.readoutActivePrefix}: ${cur.company}`;
+    }
+  };
+
+  const render = (progress: number): void => {
+    const eased = computeEased(progress);
+    const { offsetX, offsetY, maxVisible, tiltDeg, tiltTotalDeg } = config;
+
+    expCards.forEach((card, i) => {
+      const rel = i - eased;
+      const paint = cardPaint[i];
+      card.style.zIndex = String(total - i);
+
+      if (rel < 0) {
+        // Kartu yang sudah dilewati terkelupas keluar satu arah ke kiri
+        const peel = -rel;
+        card.style.transform = `translate3d(${-peel * 116}%, 0, 0) scale(${Math.max(0, 1 - peel * SCALE_STEP)}) rotate(0deg)`;
+        card.style.opacity = String(Math.max(0, 1 - peel * 1.18));
+
+        const hidden = peel >= 1.02;
+        const visibility = hidden ? 'hidden' : 'visible';
+        if (visibility !== paint.visibility) {
+          paint.visibility = visibility;
+          card.style.visibility = visibility;
+        }
+        if (paint.background !== LAYER_COLORS[0]) {
+          paint.background = LAYER_COLORS[0];
+          card.style.background = LAYER_COLORS[0];
+        }
+        const shadow = peel < 0.15 ? '8px 8px 0px #171715' : 'none';
+        if (shadow !== paint.boxShadow) {
+          paint.boxShadow = shadow;
+          card.style.boxShadow = shadow;
+        }
+        if (paint.pointerEvents !== 'none') {
+          paint.pointerEvents = 'none';
+          card.style.pointerEvents = 'none';
+        }
+        const ariaHidden = String(hidden);
+        if (ariaHidden !== paint.ariaHidden) {
+          paint.ariaHidden = ariaHidden;
+          card.setAttribute('aria-hidden', ariaHidden);
+        }
+      } else {
+        // Tumpukan menunggu di kanan-bawah; depth 0 = kartu aktif lurus sempurna
+        const depth = rel;
+        const layerIdx = Math.min(LAYER_COLORS.length - 1, Math.floor(depth + 0.05));
+        const tx = depth * offsetX;
+        const ty = depth * offsetY;
+        const scale = Math.max(0.75, 1 - depth * SCALE_STEP);
+        const rotation = Math.min(depth * tiltDeg, tiltTotalDeg);
+        const opacity = depth > maxVisible ? Math.max(0, 1 - (depth - maxVisible) * 4) : 1;
+        const hidden = !(depth <= maxVisible + 0.1 && opacity > 0.01);
+
+        card.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale}) rotate(${rotation}deg)`;
+        card.style.opacity = String(opacity);
+
+        const visibility = hidden ? 'hidden' : 'visible';
+        if (visibility !== paint.visibility) {
+          paint.visibility = visibility;
+          card.style.visibility = visibility;
+        }
+        const background = LAYER_COLORS[layerIdx];
+        if (background !== paint.background) {
+          paint.background = background;
+          card.style.background = background;
+        }
+        const shadow = depth < 0.18 ? '8px 8px 0px #171715' : 'none';
+        if (shadow !== paint.boxShadow) {
+          paint.boxShadow = shadow;
+          card.style.boxShadow = shadow;
+        }
+        const pointerEvents = depth < 0.25 ? 'auto' : 'none';
+        if (pointerEvents !== paint.pointerEvents) {
+          paint.pointerEvents = pointerEvents;
+          card.style.pointerEvents = pointerEvents;
+        }
+        const ariaHidden = String(hidden);
+        if (ariaHidden !== paint.ariaHidden) {
+          paint.ariaHidden = ariaHidden;
+          card.setAttribute('aria-hidden', ariaHidden);
+        }
+
+        // Redupkan isi kartu belakang secara kontinu (tanpa lompatan opacity)
+        const content = contents[i];
+        if (content) {
+          content.style.opacity = String(Math.max(0.18, 1 - depth * 0.3));
+        }
+      }
+    });
+
+    if (expProgressFill && Math.abs(eased - lastProgressRendered) > 0.0001) {
+      lastProgressRendered = eased;
+      // Eased: kontinu saat bergerak, tapi tepat di indeks saat kartu diam di plateau
+      const ratio = maxProgress > 0 ? clampProgress(eased) / maxProgress : 0;
+      expProgressFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
+
+    updateControls(Math.min(lastIndex, Math.max(0, Math.round(eased))));
+  };
+
+  const tick = (timestamp: number): void => {
+    rafId = null;
+    const dt = lastFrameTs > 0 ? Math.min(64, timestamp - lastFrameTs) : FRAME_MS;
+    lastFrameTs = timestamp;
+
+    // Normalisasi lerp 60fps agar feel sama di 120Hz; nilai mentah tidak pernah di-reset
+    const alpha = 1 - Math.pow(1 - LERP, dt / FRAME_MS);
+    currentProgress += (targetProgress - currentProgress) * alpha;
+
+    const settled = Math.abs(targetProgress - currentProgress) < SETTLE_EPS;
+    if (settled) currentProgress = targetProgress;
+
+    render(currentProgress);
+
+    if (!settled) {
+      rafId = window.requestAnimationFrame(tick);
+    } else {
+      lastFrameTs = 0;
+      // Setelah lerp benar-benar diam, tarik scroll ke plateau kartu terdekat
+      scheduleSnap();
+    }
+  };
+
+  let scheduleSnap = (): void => {};
+
+  const requestRender = (): void => {
+    if (reducedMotionMQ.matches) {
+      currentProgress = targetProgress;
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      lastFrameTs = 0;
+      render(currentProgress);
+      return;
+    }
+    if (rafId === null) rafId = window.requestAnimationFrame(tick);
+  };
+
+  const progressFromScroll = (): number => {
+    if (stepPx <= 0) return 0;
+    return clampProgress((window.scrollY - expStartY - edgeBuffer) / stepPx);
+  };
+
+  const scrollYForProgress = (progress: number): number =>
+    expStartY + edgeBuffer + clampProgress(progress) * stepPx;
+
+  const scrollToCard = (idx: number): void => {
+    // Tengah plateau: kartu sudah lurus dan masih punya margin sebelum mulai bergerak
+    window.scrollTo({
+      top: Math.max(0, scrollYForProgress(Math.max(0, Math.min(lastIndex, idx)) + PLATEAU / 2)),
+      behavior: reducedMotionMQ.matches ? 'auto' : 'smooth',
+    });
+  };
+
+  /** Snap ke tengah plateau kartu terdekat bila berhenti di luar plateau. */
+  const snapToPlateau = (): void => {
+    idleTimer = 0;
+    if (reducedMotionMQ.matches) return;
+    if (Math.abs(targetProgress - currentProgress) > 0.02) return;
+
+    const nearest = clampProgress(Math.round(targetProgress));
+    // Kartu terakhir sudah lurus di mana pun progress >= maxProgress
+    if (nearest >= lastIndex) return;
+
+    const local = targetProgress - nearest;
+    if (local >= 0 && local <= PLATEAU) return;
+
+    const desired = clampProgress(nearest + PLATEAU / 2);
+    targetProgress = desired;
+    window.scrollTo({ top: Math.max(0, scrollYForProgress(desired)), behavior: 'smooth' });
+  };
+
+  scheduleSnap = (): void => {
+    if (idleTimer !== 0) window.clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(snapToPlateau, SNAP_IDLE_MS);
+  };
+
+  const recalcGeometry = (): void => {
+    if (!expSection || !expSticky || !expStage) return;
+
+    const navHeight = navbar?.getBoundingClientRect().height || 64;
+    const winHeight = window.innerHeight;
+    const winWidth = window.innerWidth;
+    config = getConfig();
+
+    if (navHeight === lastNavHeight && winHeight === lastWinHeight && winWidth === lastWinWidth && sectionHeight > 0) {
+      expStartY = expSection.getBoundingClientRect().top + window.scrollY - navHeight;
+      return;
+    }
+
+    lastNavHeight = navHeight;
+    lastWinHeight = winHeight;
+    lastWinWidth = winWidth;
+
+    const stickyHeight = winHeight - navHeight;
+    stepPx = Math.max(240, Math.round(winHeight * config.stepVh));
+    edgeBuffer = Math.round(Math.min(EDGE_BUFFER_MAX, winHeight * 0.12));
+    sectionHeight = Math.round(stickyHeight + stepPx * maxProgress + edgeBuffer * 2);
+
+    expSection.style.height = `${sectionHeight}px`;
+    expStartY = expSection.getBoundingClientRect().top + window.scrollY - navHeight;
+
+    targetProgress = progressFromScroll();
+    if (reducedMotionMQ.matches) currentProgress = targetProgress;
+    render(currentProgress);
+  };
+
+  const onScroll = (): void => {
+    targetProgress = progressFromScroll();
+
+    if (reducedMotionMQ.matches) {
+      currentProgress = targetProgress;
+      render(currentProgress);
+      scheduleSnap();
+      return;
+    }
+
+    requestRender();
+    scheduleSnap();
+  };
+
+  const goToCard = (idx: number): void => {
+    const target = Math.max(0, Math.min(lastIndex, idx));
+    if (idleTimer !== 0) {
+      window.clearTimeout(idleTimer);
+      idleTimer = 0;
+    }
+    scrollToCard(target);
+  };
+
+  let resizeRafId: number | null = null;
+  const onResize = (): void => {
+    if (resizeRafId !== null) return;
+    resizeRafId = window.requestAnimationFrame(() => {
+      resizeRafId = null;
+      recalcGeometry();
+      onScroll();
+    });
+  };
+
+  stepPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const idx = Number(pill.dataset.stepIdx ?? '0');
+      goToCard(Number.isNaN(idx) ? 0 : idx);
+    });
+  });
+
+  expPrevBtn?.addEventListener('click', () => goToCard(activeIndex - 1));
+  expNextBtn?.addEventListener('click', () => goToCard(activeIndex + 1));
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onResize);
+  window.addEventListener('load', () => {
+    recalcGeometry();
+    onScroll();
+  });
+  reducedMotionMQ.addEventListener('change', () => {
+    recalcGeometry();
+    onScroll();
+  });
+
+  if (document.fonts?.ready) {
+    void document.fonts.ready.then(() => recalcGeometry());
+  }
+
+  recalcGeometry();
+  onScroll();
+}

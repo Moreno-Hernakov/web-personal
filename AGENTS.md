@@ -1,0 +1,47 @@
+# AGENTS.md — Moreno Hernakov Portfolio
+
+Portofolio satu halaman pribadi untuk Moreno Hernakov (Software Engineer), dibangun ulang dari prototipe HTML menjadi proyek statis yang ringan, rapi, dan siap di-host mandiri.
+**Stack terkunci:** Astro (`output: 'static'`) + TypeScript (`strict`) + Vanilla CSS + `pnpm`, output `dist/` dilayani dari root `/`, UI penuh **Bahasa Indonesia** (`<html lang="id">`).
+
+## Source of Truth
+- Visual, token warna, tipografi, section, & motion: baca [DESIGN.md](./DESIGN.md).
+- Arsitektur Astro + TS, kontrak data, state, keyboard router, & ekstensi masa depan: baca [ARCHITECTURE.md](./ARCHITECTURE.md).
+- Arsip visual awal (jangan ikut di-build): `reference/prototype.html`.
+- Seluruh konten & label UI wajib berasal dari `src/data/portfolio.ts`.
+
+## Hard Constraints
+- **Jangan** menambahkan framework UI (`react`, `vue`, `svelte`, `solid`).
+- **Jangan** menambahkan Tailwind CSS.
+- **Jangan** menambahkan library animasi/scroll berat (`gsap`, `lenis`, `framer-motion`).
+- **Jangan** menambahkan section **Projects**, **FAQ**, atau **About Me terpisah** di Fase 1 (narasi About berada di Beat 2 kolom kiri Hero).
+- Gunakan `overflow-x: clip` (bukan `hidden`) pada `html` dan `body` agar `position: sticky` tetap bekerja.
+- Warna sukses tombol `Copied!` wajib mengikuti `var(--accent)` (bukan hardcoded `#4ADE80 !important`).
+- **Jangan** mengarang data pribadi, pengalaman kerja, tautan, atau metrik baru — gunakan data awal dari `reference/prototype.html` di `src/data/portfolio.ts`.
+- Hormati `@media (prefers-reduced-motion: reduce)` di CSS maupun JS (marquee, konfeti, lerp cascade Experience).
+
+## Commands
+```bash
+pnpm dev      # server pengembangan lokal
+pnpm build    # build statis ke dist/
+pnpm preview  # preview hasil dist/
+pnpm check    # pengecekan tipe TypeScript (tsc --noEmit)
+```
+
+## Verification Checklist
+- [ ] `pnpm check` dan `pnpm build` lulus tanpa error; `reference/prototype.html` tidak masuk `dist/`.
+- [ ] Viewport dicek: `390×844`, `768×1024`, `1366×768`, `1440×900`, `1920×1080`.
+- [ ] Saat scroll hero mentok bawah di desktop, paragraf Beat 2 center vertikal (ruang atas = ruang bawah) dan kolom kanan tetap sticky.
+- [ ] Keempat accent preset (`mint`, `amber`, `blue`, `lavender`) termasuk tombol `Tersalin!` dan `--accent-text` di Beat 2 sinkron.
+- [ ] Shortcut aktif sesuai fungsi: `Esc` menutup popover/drawer dan `R-E-N-O` mengaktifkan keycap; tidak ada shortcut Command Palette/CV.
+- [ ] `localStorage` (`portfolio_accent`, `portfolio_sound`) dan `audioCtx.resume()` berfungsi aman.
+- [ ] `prefers-reduced-motion: reduce` menonaktifkan marquee, konfeti, dan lerp cascade Experience dengan rapi.
+- [ ] Cascade Experience: kartu aktif lurus `0deg` + hard shadow `8px 8px 0`, kartu belakang miring tipis tanpa shadow, lapis ke-4 tidak terpotong, dan tidak ada wheel lock/`preventDefault`.
+
+- Panduan deploy: baca [DEPLOY.md](./DEPLOY.md).
+
+## Deployment Contract
+- Situs statis: build menghasilkan `dist/`; runtime produksi cukup web server ringan, tanpa Node.js.
+- Image ARM64 rilis dibangun GitHub Actions, bukan di server. Image hanya berisi aset statis dan konfigurasi web server.
+- Repo ini publik. Jangan memasukkan alamat IP, hostname, akun, kredensial, token, atau detail infrastruktur.
+- Deploy otomatis hanya lewat merge ke `main`, dan merge itu hanya atas perintah pemilik. Build atau verifikasi tidak boleh men-deploy.
+- Perubahan deploy diverifikasi lokal dengan `pnpm check` dan `pnpm build`.

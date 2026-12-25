@@ -1,0 +1,75 @@
+---
+import { TECH_STACK, UI_COPY } from '../data/portfolio';
+---
+
+<div class="marquee-band" aria-label={UI_COPY.marquee.bandAria}>
+  <div class="marquee-track">
+    <div class="marquee-group">
+      {TECH_STACK.map((item) => (
+        <>
+          <span>{item}</span>
+          <span class="marquee-sep" aria-hidden="true">•</span>
+        </>
+      ))}
+    </div>
+    <div class="marquee-group" aria-hidden="true">
+      {TECH_STACK.map((item) => (
+        <>
+          <span>{item}</span>
+          <span class="marquee-sep">•</span>
+        </>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .marquee-band {
+    width: 100%;
+    background: var(--ink);
+    color: var(--bg);
+    border-top: var(--border);
+    border-bottom: var(--border);
+    overflow: hidden;
+    padding: 0.9rem 0;
+    /* Ruang napas #FAF8F2 sebelum section berikutnya */
+    margin-bottom: clamp(2.25rem, 5vw, 4rem);
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marqueeScroll 32s linear infinite;
+  }
+
+  .marquee-band:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes marqueeScroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .marquee-group {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding-right: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .marquee-sep {
+    font-size: 1rem;
+    opacity: 0.7;
+  }
+</style>

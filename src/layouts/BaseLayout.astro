@@ -1,0 +1,42 @@
+---
+import '../styles/tokens.css';
+import { BGM, SITE_META } from '../data/portfolio';
+
+const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
+---
+
+<!doctype html>
+<html lang={SITE_META.lang} data-accent="mint">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{SITE_META.title}</title>
+    <meta name="description" content={SITE_META.description} />
+    <meta name="theme-color" content={SITE_META.themeColor} />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:title" content={SITE_META.title} />
+    <meta property="og:description" content={SITE_META.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={SITE_META.locale} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={SITE_META.title} />
+    <meta name="twitter:description" content={SITE_META.description} />
+
+    <!-- Google Fonts: Unbounded, Space Grotesk & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Unbounded:wght@900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+    <slot />
+    <audio id={BGM.elementId} src={BGM.src} preload="none" loop></audio>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

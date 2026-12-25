@@ -1,0 +1,84 @@
+name: deploy
+
+on:
+  push:
+    branches: [development, main]
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build
+      - run: bash deploy/server/tests/porto-deploy.test.sh
+      - run: shellcheck -S warning deploy/server/porto-deploy.sh deploy/server/tests/porto-deploy.test.sh
+
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      - name: Set image name
+        id: image
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "repo=ghcr.io/$owner/moreno-portfolio" >>"$GITHUB_OUTPUT"
+          echo "tag=$(TZ=Asia/Jakarta date +%Y%m%d-%H%M)-${GITHUB_SHA::7}" >>"$GITHUB_OUTPUT"
+
+      - name: Smoke test the image
+        run: |
+          docker build -f Containerfile -t smoke .
+          docker run -d --name smoke -p 127.0.0.1:18080:8080 smoke
+          curl -fsS --retry 10 --retry-delay 1 --retry-all-errors -o page.html http://127.0.0.1:18080/
+          grep -q 'MORENO HERNAKOV' page.html
+          code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/tidak-ada)"
+          test "$code" = 404
+          docker rm -f smoke
+
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Containerfile
+          platforms: linux/arm64
+          push: true
+          provenance: false
+          tags: |
+            ${{ steps.image.outputs.repo }}:main
+            ${{ steps.image.outputs.repo }}:${{ steps.image.outputs.tag }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
