@@ -3,9 +3,9 @@
 The site is static. A release builds a small nginx image for Linux ARM64, and the server pulls it. The server never builds anything.
 
 ```text
-push to development -> GitHub Actions: check + build (nothing published)
-merge into main     -> check + build (nothing published)
-tag vX.Y.Z on main  -> check + build + smoke test -> ARM64 image on GHCR
+push to development -> nothing runs
+merge into main     -> nothing runs
+tag vX.Y.Z on main  -> GitHub Actions: check + build + smoke test -> ARM64 image on GHCR
 server, every 5 min -> new image? -> test candidate -> swap -> verify, or keep the old one
 ```
 
@@ -13,9 +13,10 @@ Commands use placeholders. Keep real host details out of this repository.
 
 ## Release
 
-Merge `development` into `main`, then tag the release:
+Branches are not checked by GitHub Actions, so run the checks locally first. Then merge `development` into `main` and tag the release:
 
 ```sh
+pnpm check && pnpm build
 git switch main && git merge --ff-only development && git push origin main
 git tag v1.0.0 && git push origin v1.0.0
 git switch development
