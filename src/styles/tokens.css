@@ -222,6 +222,16 @@ footer[id] {
   }
 }
 
+/* Hanya untuk pembaca layar */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Area sentuh minimal 44px (atau --hit) tanpa memperbesar tampilan kontrol.
    Jarak antar-pusat kontrol harus >= ukuran ini supaya tidak saling menutupi. */
 .hit-area {

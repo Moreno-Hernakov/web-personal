@@ -45,7 +45,7 @@
    - **Mobile/Tablet (`<1024px`):** grid menumpuk 1 kolom dengan urutan Beat 1 → keycap R-E-N-O → Beat 2, kolom kanan `position: relative`, `min-height: auto`, gap napas dinonaktifkan. Judul `clamp(2.15rem, 11.5vw, 3.5rem)` / `clamp(1.75rem, 9.3vw, 2.85rem)` agar kedua baris selebar satu sama lain.
    - **Right Sticky Column:** Frameless 3D isometric SVG **R-E-N-O** keycaps (`overflow: visible`, `role="group"`), `{ }` clickable code popover (di-render dari `CODE_SNIPPET` di `src/data/portfolio.ts`), comic arrow cursor, Web Audio API mechanical switch click, dan confetti easter egg saat keempat tombol ditekan.
 3. **Infinite Tech Stack Marquee (Pita Hitam):**
-   - CSS-only marquee berlatar `var(--panel)` dengan teks `var(--on-panel)` (pause on hover), diduplikasi otomatis dari `TECH_STACK` di `src/data/portfolio.ts`.
+   - CSS-only marquee berlatar `var(--panel)` dengan teks `var(--on-panel)` (berhenti saat hover atau lewat tombol jeda di ujung kanan; tombol disembunyikan saat reduced motion), diduplikasi otomatis dari `TECH_STACK` di `src/data/portfolio.ts`.
    - Berfungsi sebagai garis pemisah tegas antara Hero dan Experience. Setelah pita, ada ruang kosong `var(--bg)` (`margin-bottom: clamp(2.25rem, 5vw, 4rem)`) sebelum header `<experience> 01 / PERJALANAN </experience>` — memberi mata istirahat dan transisi cepat.
    - **Tidak ada stat cards** (4 kartu metrik dihapus; `STATS`/`StatItem` sudah tidak ada di `src/data/portfolio.ts`).
 4. **Experience — Cascade Stack (`#experience`):**

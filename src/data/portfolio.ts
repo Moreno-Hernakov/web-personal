@@ -101,6 +101,8 @@ export const UI_COPY = {
   },
   marquee: {
     bandAria: 'Daftar teknologi',
+    pauseAria: 'Jeda gerakan daftar teknologi',
+    playAria: 'Jalankan gerakan daftar teknologi',
   },
   experience: {
     sectionAria: 'Pengalaman Kerja',
@@ -116,6 +118,8 @@ export const UI_COPY = {
     stepsAria: 'Langkah pengalaman kerja',
     stepJumpPrefix: 'Lompat ke',
     readoutActivePrefix: 'AKTIF',
+    announceCard: 'Kartu',
+    announceOf: 'dari',
     prevAria: 'Kartu pengalaman sebelumnya',
     nextAria: 'Kartu pengalaman berikutnya',
   },

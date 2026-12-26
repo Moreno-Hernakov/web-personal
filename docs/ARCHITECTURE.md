@@ -193,7 +193,8 @@ export interface ProjectItem {
 
 ### Aturan Prioritas Keyboard (`src/lib/interactions.ts`)
 1. **`Escape`:** Menutup popover `{ }` dan *mobile drawer*. Panel yang tertutup diberi `inert` agar isinya tidak bisa difokuskan, dan fokus di dalamnya kembali ke tombol pemicu (`setPanelOpen()`).
-2. **`R`, `E`, `N`, `O`:** Memicu keycap 3D dan suara hanya jika tidak sedang mengetik dan tanpa modifier (`Ctrl`/`Cmd`/`Alt`).
+2. **`←`, `→`, `Home`, `End`:** Berpindah kartu saat fokus ada di step pill Experience (`src/lib/experienceCascade.ts`).
+3. **`R`, `E`, `N`, `O`:** Memicu keycap 3D dan suara hanya jika tidak sedang mengetik dan tanpa modifier (`Ctrl`/`Cmd`/`Alt`).
 
 ---
 
@@ -204,9 +205,10 @@ export interface ProjectItem {
 - **Tinggi Navbar Dinamis:** Membaca tinggi aktual `.navbar` via `getBoundingClientRect().height` (tidak *hardcode* `64`) untuk menghitung `expStartY`.
 - **Geometri:** `stepPx = max(240, round(innerHeight * STEP_VH))` dengan `STEP_VH` `0.55 / 0.55 / 0.7` (desktop / tablet / mobile), `maxScroll = stepPx * (total - 1)`, `edgeBuffer = round(min(120, innerHeight * 0.12))`, dan tinggi section = `(innerHeight - navHeight) + maxScroll + 2 * edgeBuffer`.
 - **Pemetaan Progres:** `targetProgress = clamp((scrollY - expStartY - edgeBuffer) / stepPx, 0, total - 1)`. Tidak ada wheel lock maupun `preventDefault`; halaman keluar dari section secara normal di kedua ujung.
-- **Lerp rAF:** `currentProgress += (targetProgress - currentProgress) * (1 - (1 - 0.1)^(dt/16.67))`; loop berhenti saat selisih < `0.0005`. `render(progress)` memetakan tiap kartu lewat `computeEased()` (plateau `0.28` + ease-in-out) dan menulis `transform`/`opacity` tiap frame; properti paint (`visibility`, `background`, `box-shadow`, `pointer-events`, `aria-hidden`) di-cache agar hanya ditulis saat berubah. `.exp-card` dan seluruh isinya wajib tanpa `transition`.
+- **Lerp rAF:** `currentProgress += (targetProgress - currentProgress) * (1 - (1 - 0.1)^(dt/16.67))`; loop berhenti saat selisih < `0.0005`. `render(progress)` memetakan tiap kartu lewat `computeEased()` (plateau `0.28` + ease-in-out) dan menulis `transform`/`opacity` tiap frame; properti paint (`visibility`, `background`, `box-shadow`, `pointer-events`) di-cache agar hanya ditulis saat berubah. `.exp-card` dan seluruh isinya wajib tanpa `transition`.
 - **Snap Plateau:** Setelah lerp diam, `snapToPlateau()` memeriksa posisi; jika berada di luar plateau, `window.scrollTo()` ke tengah plateau kartu berikutnya **searah scroll terakhir**, sehingga halaman tidak pernah ditarik balik melawan arah scroll. Tombol pill/panah langsung memakai titik tengah plateau kartu target.
-- **Guard Render:** `updateControls()` keluar lebih awal bila `Math.round(eased)` sama; hanya saat indeks berubah ia menyentuh kelas `.is-active`, step pill, readout, dan status tombol panah. Kartu yang tersembunyi diberi `aria-hidden="true"`.
+- **Guard Render:** `updateControls()` keluar lebih awal bila `Math.round(eased)` sama; hanya saat indeks berubah ia menyentuh kelas `.is-active`, step pill, readout, dan status tombol panah. Kalau tombol panah yang sedang fokus dinonaktifkan di ujung, fokus pindah ke step pill aktif.
+- **Semantik:** Step pill = `tablist`/`tab` dengan roving `tabindex`, kartu = `tabpanel`; hanya kartu aktif yang tidak `aria-hidden`. `#expAnnouncer` (`role="status"`) diisi sekali setelah kartu diam di plateau dan hanya saat section terlihat, bukan di setiap perubahan scroll.
 - **Kontrol:** Step pill dan tombol panah memanggil `goToCard()` → `scrollToCard()`, yaitu `window.scrollTo({ top, behavior: smooth })` ke posisi progres target. Scroll handler tetap satu-satunya yang menggerakkan kartu.
 - **Reduced motion:** `currentProgress = targetProgress` dan `render()` langsung dipanggil pada setiap event scroll; tidak ada loop lerp maupun snap. Susunan dan kemiringan tumpukan tetap sama.
 - **Isi kartu tidak boleh butuh scroll sendiri:** `.exp-card-body` memang `overflow-y: auto`, tetapi hanya sebagai jaring pengaman. Ukuran teks per layar dan batas panjang isi ada di `DESIGN.md` bagian Experience. Terukur muat di 15 ukuran layar dari `360×640` sampai `1920×1080`; belum muat di `320×568` dan jendela desktop setinggi `600px`.

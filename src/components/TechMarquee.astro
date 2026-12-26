@@ -2,7 +2,7 @@
 import { TECH_STACK, UI_COPY } from '../data/portfolio';
 ---
 
-<div class="marquee-band" aria-label={UI_COPY.marquee.bandAria}>
+<div class="marquee-band" id="marqueeBand" role="group" aria-label={UI_COPY.marquee.bandAria}>
   <div class="marquee-track">
     <div class="marquee-group">
       {TECH_STACK.map((item) => (
@@ -21,10 +21,27 @@ import { TECH_STACK, UI_COPY } from '../data/portfolio';
       ))}
     </div>
   </div>
+
+  <div class="marquee-control">
+    <button
+      type="button"
+      class="marquee-toggle hit-area"
+      id="marqueeToggle"
+      aria-label={UI_COPY.marquee.pauseAria}
+    >
+      <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M6 4h4v16H6zM14 4h4v16h-4z"></path>
+      </svg>
+      <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M7 4v16l13-8z"></path>
+      </svg>
+    </button>
+  </div>
 </div>
 
 <style>
   .marquee-band {
+    position: relative;
     width: 100%;
     background: var(--panel);
     color: var(--on-panel);
@@ -42,8 +59,60 @@ import { TECH_STACK, UI_COPY } from '../data/portfolio';
     animation: marqueeScroll 32s linear infinite;
   }
 
-  .marquee-band:hover .marquee-track {
+  .marquee-track:hover,
+  .marquee-band.is-paused .marquee-track {
     animation-play-state: paused;
+  }
+
+  .marquee-control {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: flex;
+    align-items: center;
+    padding-inline: 10px clamp(1rem, 3vw, 2.5rem);
+    background: var(--panel);
+    box-shadow: -14px 0 14px var(--panel);
+  }
+
+  .marquee-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--on-panel);
+    border-radius: 8px;
+    color: var(--on-panel);
+  }
+
+  .marquee-toggle:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .marquee-toggle:focus-visible {
+    outline-color: var(--on-panel);
+  }
+
+  .marquee-toggle svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .icon-play,
+  .marquee-band.is-paused .icon-pause {
+    display: none;
+  }
+
+  .marquee-band.is-paused .icon-play {
+    display: block;
+  }
+
+  /* Pita sudah diam, jadi tombolnya tidak diperlukan */
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-control {
+      display: none;
+    }
   }
 
   @keyframes marqueeScroll {

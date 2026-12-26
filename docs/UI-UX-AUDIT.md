@@ -13,9 +13,9 @@ Temuan di bawah adalah catatan saat audit; nomor baris dan ukurannya mengikuti k
 | P1 — Drawer mobile tertutup masih bisa difokuskan | **Selesai:** `inert` saat tertutup, fokus kembali ke tombol menu; popover `{ }` ikut diperbaiki |
 | P1 — Teks kartu Experience terlalu kecil | **Selesai:** teks dampak minimal `12px`, teks terkecil di kartu `11px` |
 | P1 — Hit area kontrol terlalu kecil | **Selesai:** 44px untuk sentuhan; titik aksen 24px untuk mouse |
-| P2 — Marquee tanpa kontrol pause | Terbuka |
-| P2 — Pola keyboard tab Experience | Terbuka |
-| P2 — Live update kartu aktif | Terbuka |
+| P2 — Marquee tanpa kontrol pause | **Selesai:** tombol jeda di ujung pita, bisa disentuh dan dipakai lewat keyboard |
+| P2 — Pola keyboard tab Experience | **Selesai:** satu tab dalam urutan fokus, `←`/`→`/`Home`/`End`, dan `tabpanel` terhubung |
+| P2 — Live update kartu aktif | **Selesai:** diumumkan sekali setelah kartu diam; belum diuji dengan pembaca layar sungguhan |
 | P2 — Label status footer keluar dari kartu | **Selesai:** muat di `320–1920px` |
 | P3 — Nama brand berbeda dari nama hero | **Ditutup:** `RENO.DEV` memang disengaja |
 
@@ -113,7 +113,7 @@ Risiko terbesar ada pada aksesibilitas keyboard dan keterbacaan di mobile: drawe
 - Audit ini belum mencakup uji pembaca layar, zoom 200%, mode kontras tinggi, atau pengujian manual seluruh kontrol dengan pembesaran target.
 - Panduan rujukan skill UI/UX untuk fokus, ukuran target, dan jarak sentuh digunakan sebagai rekomendasi; temuan yang tidak diuji langsung diberi batasan di atas.
 
-## Urutan perbaikan yang tersisa
+## Yang tersisa
 
-1. Sediakan pause marquee yang dapat diakses atau hilangkan gerak otomatis.
-2. Lengkapi semantik dan keyboard Experience, lalu putuskan live announcement setelah pengujian assistive technology.
+- Uji dengan pembaca layar sungguhan (NVDA, VoiceOver, atau TalkBack), terutama pengumuman kartu Experience.
+- Uji zoom 200% dan mode kontras tinggi.

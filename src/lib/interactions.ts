@@ -80,7 +80,7 @@ export function initInteractions(deps: InteractionDeps): void {
   });
 
   /* =========================================================================
-     2. MOBILE DRAWER & BACK TO TOP
+     2. MOBILE DRAWER, MARQUEE PAUSE & BACK TO TOP
      ========================================================================= */
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const mobileDrawer = document.getElementById('mobileDrawer');
@@ -105,6 +105,16 @@ export function initInteractions(deps: InteractionDeps): void {
 
   mobileDrawer?.querySelectorAll('a').forEach((link) => {
     link.addEventListener('click', () => setDrawerOpen(false));
+  });
+
+  const marqueeBand = document.getElementById('marqueeBand');
+  const marqueeToggle = document.getElementById('marqueeToggle');
+  marqueeToggle?.addEventListener('click', () => {
+    const isPaused = marqueeBand?.classList.toggle('is-paused');
+    marqueeToggle.setAttribute(
+      'aria-label',
+      isPaused ? UI_COPY.marquee.playAria : UI_COPY.marquee.pauseAria,
+    );
   });
 
   document.getElementById('backToTopBtn')?.addEventListener('click', () => {

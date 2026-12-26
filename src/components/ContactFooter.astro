@@ -54,6 +54,11 @@ import { BGM, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
     gap: 1.4rem;
   }
 
+  /* Outline fokus bawaan segelap panel ini */
+  .footer-card :is(a, button):focus-visible {
+    outline-color: var(--on-panel);
+  }
+
   .footer-status {
     width: fit-content;
     max-width: 100%;

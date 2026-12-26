@@ -20,8 +20,11 @@ const firstExp = EXPERIENCES[0];
     <div class="deck-viewport">
       <div class="deck-stage" id="expStage">
         {EXPERIENCES.map((item, idx) => (
-          <article
+          <div
             class="exp-card"
+            id={`expCard${item.id}`}
+            role="tabpanel"
+            aria-labelledby={`expTab${item.id}`}
             data-exp-idx={idx}
             data-company={item.company}
             aria-hidden={idx === 0 ? 'false' : 'true'}
@@ -81,10 +84,12 @@ const firstExp = EXPERIENCES[0];
                 </div>
               </div>
             </div>
-          </article>
+          </div>
         ))}
       </div>
     </div>
+
+    <p class="sr-only" id="expAnnouncer" role="status"></p>
 
     <div class="exp-footer">
       <div class="exp-progress-track" aria-hidden="true">
@@ -96,8 +101,11 @@ const firstExp = EXPERIENCES[0];
             <button
               type="button"
               class:list={['step-pill', 'hit-area', idx === 0 && 'is-active']}
+              id={`expTab${item.id}`}
               data-step-idx={idx}
               role="tab"
+              tabindex={idx === 0 ? 0 : -1}
+              aria-controls={`expCard${item.id}`}
               aria-selected={idx === 0 ? 'true' : 'false'}
               aria-label={`${UI_COPY.experience.stepJumpPrefix} ${item.company}`}
             >

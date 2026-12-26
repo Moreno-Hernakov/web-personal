@@ -56,6 +56,7 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
   const expStage = document.getElementById('expStage');
   const expProgressFill = document.getElementById('expProgressFill');
   const expLiveReadout = document.getElementById('expLiveReadout');
+  const expAnnouncer = document.getElementById('expAnnouncer');
   const expPrevBtn = document.getElementById('expPrevBtn') as HTMLButtonElement | null;
   const expNextBtn = document.getElementById('expNextBtn') as HTMLButtonElement | null;
   const expCards = Array.from(document.querySelectorAll<HTMLElement>('.exp-card'))
@@ -69,7 +70,7 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
   const totalFormatted = String(total).padStart(2, '0');
 
   // Cache paint-only props so the rAF loop only touches layout-affecting styles each frame
-  const cardPaint = expCards.map(() => ({ background: '', boxShadow: '', visibility: '', pointerEvents: '', ariaHidden: '' }));
+  const cardPaint = expCards.map(() => ({ background: '', boxShadow: '', visibility: '', pointerEvents: '' }));
 
   let config = getConfig();
   let sectionHeight = 0;
@@ -85,6 +86,7 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
   let rafId: number | null = null;
   let lastFrameTs = 0;
   let activeIndex = -1;
+  let announcedIndex = 0;
   let lastReadoutIndex = -1;
   let lastProgressRendered = -1;
   let idleTimer = 0;
@@ -112,14 +114,17 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
   const updateControls = (idx: number): void => {
     if (idx === activeIndex) return;
     activeIndex = idx;
+    const focused = document.activeElement;
 
     expCards.forEach((card, i) => {
       card.classList.toggle('is-active', i === idx);
+      card.setAttribute('aria-hidden', String(i !== idx));
     });
     stepPills.forEach((pill, i) => {
       const isActive = i === idx;
       pill.classList.toggle('is-active', isActive);
       pill.setAttribute('aria-selected', String(isActive));
+      pill.tabIndex = isActive ? 0 : -1;
     });
 
     if (expPrevBtn) {
@@ -131,6 +136,10 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
       const isDisabled = idx >= lastIndex;
       expNextBtn.disabled = isDisabled;
       expNextBtn.setAttribute('aria-disabled', String(isDisabled));
+    }
+    // Tombol panah yang baru dinonaktifkan akan membuang fokus keyboard
+    if (focused instanceof HTMLButtonElement && focused.disabled) {
+      stepPills[idx]?.focus({ preventScroll: true });
     }
 
     if (lastReadoutIndex !== idx && expLiveReadout && experiences[idx]) {
@@ -174,11 +183,6 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
           paint.pointerEvents = 'none';
           card.style.pointerEvents = 'none';
         }
-        const ariaHidden = String(hidden);
-        if (ariaHidden !== paint.ariaHidden) {
-          paint.ariaHidden = ariaHidden;
-          card.setAttribute('aria-hidden', ariaHidden);
-        }
       } else {
         // Tumpukan menunggu di kanan-bawah; depth 0 = kartu aktif lurus sempurna
         const depth = rel;
@@ -212,11 +216,6 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
         if (pointerEvents !== paint.pointerEvents) {
           paint.pointerEvents = pointerEvents;
           card.style.pointerEvents = pointerEvents;
-        }
-        const ariaHidden = String(hidden);
-        if (ariaHidden !== paint.ariaHidden) {
-          paint.ariaHidden = ariaHidden;
-          card.setAttribute('aria-hidden', ariaHidden);
         }
       }
     });
@@ -286,14 +285,30 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     });
   };
 
+  /** Umumkan kartu ke pembaca layar sekali setelah diam, dan hanya saat section terlihat. */
+  const announceActiveCard = (): void => {
+    const cur = experiences[activeIndex];
+    if (activeIndex === announcedIndex || !cur || !expAnnouncer || !expSection) return;
+
+    const rect = expSection.getBoundingClientRect();
+    const middle = window.innerHeight / 2;
+    if (rect.top > middle || rect.bottom < middle) return;
+
+    announcedIndex = activeIndex;
+    const { announceCard, announceOf } = UI_COPY.experience;
+    expAnnouncer.textContent = `${announceCard} ${activeIndex + 1} ${announceOf} ${total}: ${cur.role}, ${cur.company}`;
+  };
+
   /** Bila berhenti di luar plateau, lanjutkan ke kartu berikutnya searah scroll terakhir. */
   const snapToPlateau = (): void => {
     idleTimer = 0;
-    if (reducedMotionMQ.matches) return;
     if (Math.abs(targetProgress - currentProgress) > 0.02) return;
 
     const current = Math.floor(targetProgress);
-    if (targetProgress - current <= PLATEAU) return;
+    if (reducedMotionMQ.matches || targetProgress - current <= PLATEAU) {
+      announceActiveCard();
+      return;
+    }
 
     const desired = clampProgress(current + (scrollingDown ? 1 : 0) + PLATEAU / 2);
     targetProgress = desired;
@@ -373,10 +388,20 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     });
   };
 
-  stepPills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      const idx = Number(pill.dataset.stepIdx ?? '0');
-      goToCard(Number.isNaN(idx) ? 0 : idx);
+  stepPills.forEach((pill, idx) => {
+    pill.addEventListener('click', () => goToCard(idx));
+    pill.addEventListener('keydown', (event) => {
+      const target = {
+        ArrowLeft: Math.max(0, idx - 1),
+        ArrowRight: Math.min(lastIndex, idx + 1),
+        Home: 0,
+        End: lastIndex,
+      }[event.key];
+      if (target === undefined || event.ctrlKey || event.metaKey || event.altKey) return;
+
+      event.preventDefault();
+      stepPills[target]?.focus({ preventScroll: true });
+      goToCard(target);
     });
   });
 
