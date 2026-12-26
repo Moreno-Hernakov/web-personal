@@ -59,6 +59,12 @@ export const SITE_META = {
   description:
     'Portofolio pribadi Moreno Hernakov — Software Engineer yang membangun backend skalabel, antarmuka web tajam, dan developer tooling yang pragmatis.',
   themeColors: { light: '#FAF8F2', dark: '#161614' },
+  ogImage: {
+    path: '/assets/og-image.png',
+    width: 1200,
+    height: 630,
+    alt: 'Moreno Hernakov, Software Engineer, di samping keycap 3D bertuliskan R-E-N-O',
+  },
   locale: 'id_ID',
   lang: 'id',
 } as const;

@@ -63,7 +63,8 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol undu
 ├── .gitignore                  # node_modules/, dist/, .astro/, .env*
 ├── public/
 │   ├── assets/
-│   │   └── favicon.svg         # Favicon vektor Soft Neobrutalism (opsional cv.pdf nanti)
+│   │   ├── favicon.svg         # Favicon vektor Soft Neobrutalism (opsional cv.pdf nanti)
+│   │   └── og-image.png        # Pratinjau link 1200×630 (statis; buat ulang jika nama atau peran berubah). Keycap di tengah agar aman saat dipotong kotak
 │   └── audio/
 │       └── 2-23-am.mp3         # Musik latar opsional (preload="none")
 ├── reference/

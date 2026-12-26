@@ -4,6 +4,7 @@ import { BGM, SITE_META } from '../data/portfolio';
 import { THEME_STORAGE_KEY } from '../lib/theme';
 
 const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
+const ogImageUrl = new URL(SITE_META.ogImage.path, Astro.site).toString();
 ---
 
 <!doctype html>
@@ -36,7 +37,13 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
     <meta property="og:description" content={SITE_META.description} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={SITE_META.locale} />
-    <meta name="twitter:card" content="summary" />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(SITE_META.ogImage.width)} />
+    <meta property="og:image:height" content={String(SITE_META.ogImage.height)} />
+    <meta property="og:image:alt" content={SITE_META.ogImage.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={SITE_META.title} />
     <meta name="twitter:description" content={SITE_META.description} />
 
