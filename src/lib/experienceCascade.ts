@@ -16,6 +16,9 @@ type CascadeConfig = {
  * Scroll mapping: progress 0..TOTAL-1 over stepPx = innerHeight * STEP_VH.
  * A rAF loop lerps currentProgress toward targetProgress; transforms use the
  * continuous value (never rounded), rounding is only used for labels/pills.
+ *
+ * When a card's content does not fit (high zoom, very short windows) the section
+ * switches to list mode: cards flow in the page and none of the above runs.
  */
 
 // Nilainya di tokens.css, jadi ikut berganti bersama night mode
@@ -63,6 +66,7 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     .filter((card) => expStage?.contains(card))
     .sort((a, b) => Number(a.dataset.expIdx ?? 0) - Number(b.dataset.expIdx ?? 0));
   const stepPills = Array.from(document.querySelectorAll<HTMLButtonElement>('.step-pill'));
+  const cardBodies = expCards.flatMap((card) => card.querySelector<HTMLElement>('.exp-card-body') ?? []);
 
   const total = experiences.length;
   const lastIndex = Math.max(0, total - 1);
@@ -80,6 +84,12 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
   let lastNavHeight = -1;
   let lastWinHeight = -1;
   let lastWinWidth = -1;
+  let listMode = false;
+  let listIndex = 0;
+  let listTop = 0;
+  let isInView = false;
+  let lastFitWidth = -1;
+  let lastFitHeight = -1;
 
   let targetProgress = 0;
   let currentProgress = 0;
@@ -320,8 +330,70 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     idleTimer = window.setTimeout(snapToPlateau, SNAP_IDLE_MS);
   };
 
-  const recalcGeometry = (): void => {
+  /** Kembalikan kartu ke gaya CSS murni, lalu pasang semantik mode yang baru. */
+  const applyMode = (): void => {
+    if (rafId !== null) window.cancelAnimationFrame(rafId);
+    if (idleTimer !== 0) window.clearTimeout(idleTimer);
+    rafId = null;
+    idleTimer = 0;
+    lastFrameTs = 0;
+    activeIndex = -1;
+    lastWinHeight = -1;
+
+    expCards.forEach((card, i) => {
+      card.removeAttribute('style');
+      Object.assign(cardPaint[i], { background: '', boxShadow: '', visibility: '', pointerEvents: '' });
+      if (listMode) {
+        card.classList.add('is-active');
+        card.removeAttribute('aria-hidden');
+        card.removeAttribute('role');
+        card.removeAttribute('aria-labelledby');
+      } else {
+        card.setAttribute('role', 'tabpanel');
+        card.setAttribute('aria-labelledby', stepPills[i].id);
+      }
+    });
+  };
+
+  /**
+   * Pilih tumpukan atau daftar berdasarkan muat tidaknya isi kartu.
+   * Mengembalikan indeks kartu yang posisinya perlu dipulihkan, atau -1.
+   */
+  const updateListMode = (section: HTMLElement, force: boolean): number => {
+    // Tinggi ini umumnya tidak ikut berubah saat bilah browser ponsel naik-turun
+    const { clientWidth, clientHeight } = document.documentElement;
+    if (!force && clientWidth === lastFitWidth && clientHeight === lastFitHeight) return -1;
+    lastFitWidth = clientWidth;
+    lastFitHeight = clientHeight;
+
+    let reading = -1;
+    if (isInView) reading = listMode ? listIndex : activeIndex;
+
+    // Tahan tinggi daftar agar posisi scroll tidak bergeser selama mengukur
+    if (listMode) section.style.height = `${section.offsetHeight}px`;
+    section.classList.remove('is-list');
+    const next = cardBodies.some((body) => body.scrollHeight > body.clientHeight + 1);
+    section.classList.toggle('is-list', next);
+    if (next) section.style.height = '';
+    if (next === listMode) return reading;
+
+    listMode = next;
+    listTop = (navbar?.offsetHeight ?? 64) + 12;
+    applyMode();
+    return reading;
+  };
+
+  const recalcGeometry = (forceFit = false): void => {
     if (!expSection || !expSticky || !expStage) return;
+
+    const reading = updateListMode(expSection, forceFit);
+    if (listMode) {
+      if (reading >= 0) {
+        const shift = expCards[reading].getBoundingClientRect().top - listTop;
+        window.scrollBy({ top: shift, behavior: 'instant' });
+      }
+      return;
+    }
 
     const navHeight = navbar?.getBoundingClientRect().height || 64;
     const winHeight = window.innerHeight;
@@ -345,12 +417,36 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     expSection.style.height = `${sectionHeight}px`;
     expStartY = expSection.getBoundingClientRect().top + window.scrollY - navHeight;
 
+    if (reading >= 0) {
+      window.scrollTo({ top: scrollYForProgress(reading + PLATEAU / 2), behavior: 'instant' });
+    }
     targetProgress = progressFromScroll();
-    if (reducedMotionMQ.matches) currentProgress = targetProgress;
+    if (reducedMotionMQ.matches || reading >= 0) currentProgress = targetProgress;
     render(currentProgress);
   };
 
+  /** Catat kartu yang sedang dibaca, supaya posisinya bisa dipulihkan saat mode berganti. */
+  const trackReading = (): void => {
+    // Layar baru berubah ukuran: tata letaknya sudah bergeser, jadi pakai catatan terakhir
+    const { clientWidth, clientHeight } = document.documentElement;
+    if (!expSection || clientWidth !== lastFitWidth || clientHeight !== lastFitHeight) return;
+    const middle = window.innerHeight / 2;
+    if (!listMode) {
+      const offset = window.scrollY + middle - expStartY - lastNavHeight;
+      isInView = offset >= 0 && offset <= sectionHeight;
+      return;
+    }
+    const rect = expSection.getBoundingClientRect();
+    isInView = rect.top <= middle && rect.bottom >= middle;
+    if (isInView) {
+      const tops = expCards.map((card) => card.getBoundingClientRect().top);
+      listIndex = Math.max(0, tops.filter((top) => top <= middle).length - 1);
+      listTop = tops[listIndex];
+    }
+  };
   const onScroll = (): void => {
+    trackReading();
+    if (listMode) return;
     const scrollY = window.scrollY;
     if (scrollY !== lastScrollY) {
       scrollingDown = scrollY > lastScrollY;
@@ -411,7 +507,7 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onResize);
   window.addEventListener('load', () => {
-    recalcGeometry();
+    recalcGeometry(true);
     onScroll();
   });
   reducedMotionMQ.addEventListener('change', () => {
@@ -420,7 +516,10 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
   });
 
   if (document.fonts?.ready) {
-    void document.fonts.ready.then(() => recalcGeometry());
+    void document.fonts.ready.then(() => {
+      recalcGeometry(true);
+      onScroll();
+    });
   }
 
   recalcGeometry();

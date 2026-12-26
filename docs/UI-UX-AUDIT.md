@@ -17,6 +17,7 @@ Temuan di bawah adalah catatan saat audit; nomor baris dan ukurannya mengikuti k
 | P2 — Pola keyboard tab Experience | **Selesai:** satu tab dalam urutan fokus, `←`/`→`/`Home`/`End`, dan `tabpanel` terhubung |
 | P2 — Live update kartu aktif | **Selesai:** diumumkan sekali setelah kartu diam; belum diuji dengan pembaca layar sungguhan |
 | P2 — Label status footer keluar dari kartu | **Selesai:** muat di `320–1920px` |
+| Tambahan — Kartu Experience tergulir di dalam saat zoom 200% | **Selesai:** kartu menjadi daftar biasa bila isinya tidak muat; hero, menu, dan footer aman di zoom 200% |
 | P3 — Nama brand berbeda dari nama hero | **Ditutup:** `RENO.DEV` memang disengaja |
 
 ## Ringkasan
@@ -116,4 +117,4 @@ Risiko terbesar ada pada aksesibilitas keyboard dan keterbacaan di mobile: drawe
 ## Yang tersisa
 
 - Uji dengan pembaca layar sungguhan (NVDA, VoiceOver, atau TalkBack), terutama pengumuman kartu Experience.
-- Uji zoom 200% dan mode kontras tinggi.
+- Uji mode kontras tinggi.

@@ -30,7 +30,7 @@ pnpm check    # pengecekan tipe TypeScript (tsc --noEmit)
 ## Verification Checklist
 - [ ] `pnpm check` dan `pnpm build` lulus tanpa error; `reference/prototype.html` tidak masuk `dist/`.
 - [ ] Viewport dicek: `390×664` (ponsel dengan bilah browser), `390×844`, `768×1024`, `1366×650` (laptop dengan bilah browser), `1366×768`, `1440×900`, `1920×1080`.
-- [ ] Isi semua kartu Experience muat tanpa scroll di dalam kartu, dan teksnya tidak di bawah `11px`.
+- [ ] Isi semua kartu Experience muat tanpa scroll di dalam kartu, dan teksnya tidak di bawah `11px`; pada zoom 200% (mis. `720×450`) section beralih ke mode daftar.
 - [ ] Saat scroll hero mentok bawah di desktop, paragraf Beat 2 center vertikal (ruang atas = ruang bawah) dan kolom kanan tetap sticky.
 - [ ] Keempat accent preset (`mint`, `amber`, `blue`, `lavender`) termasuk `--accent-text` di Beat 2 sinkron dan terbaca di mode terang maupun gelap.
 - [ ] Kontrol sentuh punya area minimal `44px` (`.hit-area`), dan isi drawer/popover yang tertutup tidak bisa difokuskan lewat Tab.

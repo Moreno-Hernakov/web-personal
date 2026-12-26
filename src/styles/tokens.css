@@ -412,7 +412,8 @@ footer[id] {
   }
 
   * {
-    transition-duration: 0.01ms !important;
+    /* Bukan durasi super singkat: itu membuat ukuran yang dibaca JS tertinggal satu frame */
+    transition: none !important;
   }
 }
 
