@@ -293,6 +293,34 @@ export const EXPERIENCES: ExperienceItem[] = [
   {
     id: '04',
     current: false,
+    period: 'Agu 2022 – Des 2022',
+    role: 'Backend Laravel Developer',
+    company: 'Inosoft Trans Sistem',
+    context: 'Pelatihan',
+    summary: 'Bootcamp berbasis proyek untuk mengembangkan backend dan REST API dengan Laravel.',
+    impacts: [
+      {
+        metric: 'Microservices',
+        text: 'Mengembangkan backend Laravel dengan arsitektur Service–Repository.',
+      },
+      {
+        metric: 'Autentikasi JWT',
+        text: 'Membangun REST API dengan akses yang diamankan token JWT.',
+      },
+      {
+        metric: 'MongoDB & MySQL',
+        text: 'Mengintegrasikan kedua database ke REST API.',
+      },
+      {
+        metric: 'Clean Code',
+        text: 'Menerapkan OOP dan best practice, dengan evaluasi kinerja sangat memuaskan.',
+      },
+    ],
+    stack: ['Laravel', 'REST API', 'JWT', 'MongoDB', 'MySQL'],
+  },
+  {
+    id: '05',
+    current: false,
     period: 'Okt 2021 – Apr 2022',
     role: 'Web Development Intern',
     company: 'ITPI Technology',

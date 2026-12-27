@@ -62,7 +62,7 @@
    - **Batas isi:** ringkasan ≤160 karakter, tiap dampak ≤80 karakter, maksimal 4 dampak per kartu. Isi yang lebih panjang membuat section beralih ke mode daftar di layar yang lebih pendek.
    - **Mode daftar (`.is-list`):** kalau isi salah satu kartu tidak muat (zoom besar, jendela sangat pendek), tumpukan diganti daftar kartu biasa yang digulir bersama halaman. Semua kartu tampil penuh, ringkasan dan label kembali muncul, dan kontrol section disembunyikan. Tidak boleh ada scroll di dalam kartu.
    - **Tidak ada kartu di belakang yang bisa diklik:** hanya kartu `depth < 0.25` yang `pointer-events: auto`.
-   - **Controls:** Progress bar (`scaleX` dari progres), step pills `01–04`, live readout, tombol panah `← / →` (`disabled` + `aria-disabled` di ujung). Pill/panah menggulir halaman ke progres kartu target, jadi mekanisme scroll tetap satu (native).
+   - **Controls:** Progress bar (`scaleX` dari progres), step pills `01–05`, live readout, tombol panah `← / →` (`disabled` + `aria-disabled` di ujung). Pill/panah menggulir halaman ke progres kartu target, jadi mekanisme scroll tetap satu (native).
    - **Reduced motion:** lerp dimatikan — progres langsung mengikuti scroll (`currentProgress = targetProgress`).
 5. **Contact Footer (`#contact`):**
    - Tag status mengecil di lebar `≤480px` dan boleh turun baris agar tidak keluar dari kartu.

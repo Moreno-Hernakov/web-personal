@@ -34,8 +34,8 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol undu
 
 [Cascade Stack Experience (#experience)]
   ├── Header (<experience> 01 / PERJALANAN </experience>)
-  ├── Deck Viewport + Stage (4 exp-card bertumpuk absolute, cascade kanan-bawah)
-  └── Footer Controls (Progress Bar + Step Pills 01–04 + Live Readout + Prev/Next)
+  ├── Deck Viewport + Stage (5 exp-card bertumpuk absolute, cascade kanan-bawah)
+  └── Footer Controls (Progress Bar + Step Pills 01–05 + Live Readout + Prev/Next)
 
 [Contact Footer (#contact)]
   └── Dark CTA Card + Social Links (Email sebagai tombol utama) + Back to Top
