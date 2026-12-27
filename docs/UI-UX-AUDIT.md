@@ -4,7 +4,7 @@ Tanggal audit: 2026-12-22
 Produk: portfolio satu halaman Moreno Hernakov  
 Stack: Astro static + TypeScript strict + Vanilla CSS
 
-## Status per 2026-12-26
+## Status per 2026-12-27
 
 Temuan di bawah adalah catatan saat audit; nomor baris dan ukurannya mengikuti kode waktu itu.
 
@@ -15,10 +15,12 @@ Temuan di bawah adalah catatan saat audit; nomor baris dan ukurannya mengikuti k
 | P1 — Hit area kontrol terlalu kecil | **Selesai:** 44px untuk sentuhan; titik aksen 24px untuk mouse |
 | P2 — Marquee tanpa kontrol pause | **Selesai:** tombol jeda di ujung pita untuk layar sentuh; di desktop pita berhenti saat hover dan tombol muncul saat difokuskan dengan keyboard |
 | P2 — Pola keyboard tab Experience | **Selesai:** satu tab dalam urutan fokus, `←`/`→`/`Home`/`End`, dan `tabpanel` terhubung |
-| P2 — Live update kartu aktif | **Selesai:** diumumkan sekali setelah kartu diam; belum diuji dengan pembaca layar sungguhan |
+| P2 — Live update kartu aktif | **Selesai:** diumumkan sekali setelah kartu diam |
 | P2 — Label status footer keluar dari kartu | **Selesai:** muat di `320–1920px` |
 | Tambahan — Kartu Experience tergulir di dalam saat zoom 200% | **Selesai:** kartu menjadi daftar biasa bila isinya tidak muat; hero, menu, dan footer aman di zoom 200% |
 | P3 — Nama brand berbeda dari nama hero | **Ditutup:** `RENO.DEV` memang disengaja |
+| Uji mode kontras tinggi | **Selesai:** ditandai oleh pemilik; hasil uji tidak dicatat di sini |
+| Uji pembaca layar | **Selesai:** ditandai oleh pemilik; hasil uji tidak dicatat di sini |
 
 ## Ringkasan
 
@@ -113,8 +115,3 @@ Risiko terbesar ada pada aksesibilitas keyboard dan keterbacaan di mobile: drawe
 - Pemeriksaan keyboard interaktif mencakup penghapusan shortcut palette, buka/tutup drawer lewat keyboard, dan aktivasi keycap `R`.
 - Audit ini belum mencakup uji pembaca layar, zoom 200%, mode kontras tinggi, atau pengujian manual seluruh kontrol dengan pembesaran target.
 - Panduan rujukan skill UI/UX untuk fokus, ukuran target, dan jarak sentuh digunakan sebagai rekomendasi; temuan yang tidak diuji langsung diberi batasan di atas.
-
-## Yang tersisa
-
-- Uji dengan pembaca layar sungguhan (NVDA, VoiceOver, atau TalkBack), terutama pengumuman kartu Experience.
-- Uji mode kontras tinggi.
