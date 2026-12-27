@@ -314,7 +314,8 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     idleTimer = 0;
     if (Math.abs(targetProgress - currentProgress) > 0.02) return;
 
-    const current = Math.floor(targetProgress);
+    // Browser membulatkan scrollY, jadi posisi kartu terakhir bisa terbaca sedikit di bawah indeksnya
+    const current = Math.floor(targetProgress + 0.01);
     if (reducedMotionMQ.matches || targetProgress - current <= PLATEAU) {
       announceActiveCard();
       return;

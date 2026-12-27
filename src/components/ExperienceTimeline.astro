@@ -54,32 +54,30 @@ const firstExp = EXPERIENCES[0];
                   <div>
                     <h3 class="exp-role">{item.role}</h3>
                     <div class="exp-company-line">
-                      <span>{item.company}</span><span class="exp-company-muted">{`\u00A0· ${item.location}\u00A0· `}<span class="exp-company-type">{item.type}</span></span>
+                      <span>{item.company}</span><span class="exp-company-muted">{`\u00A0· ${item.context}`}</span>
                     </div>
                   </div>
                   <p class="exp-summary">{item.summary}</p>
                 </div>
 
                 <div class="exp-col-right">
-                  <div>
-                    <div class="exp-sub-label">{UI_COPY.experience.impactLabel}</div>
-                    <div class="exp-highlights">
-                      {item.impacts.map((h) => (
-                        <div class="highlight-box">
-                          <span class="highlight-metric">{h.metric}</span>
-                          <p class="highlight-text">{h.text}</p>
-                        </div>
-                      ))}
-                    </div>
+                  <div class="exp-sub-label">{UI_COPY.experience.impactLabel}</div>
+                  <div class="exp-highlights">
+                    {item.impacts.map((h) => (
+                      <div class="highlight-box">
+                        <span class="highlight-metric">{h.metric}</span>
+                        <p class="highlight-text">{h.text}</p>
+                      </div>
+                    ))}
                   </div>
+                </div>
 
-                  <div>
-                    <div class="exp-sub-label">{UI_COPY.experience.stackLabel}</div>
-                    <div class="exp-tags">
-                      {item.stack.map((tech) => (
-                        <span class="exp-tag">{tech}</span>
-                      ))}
-                    </div>
+                <div class="exp-stack">
+                  <div class="exp-sub-label">{UI_COPY.experience.stackLabel}</div>
+                  <div class="exp-tags">
+                    {item.stack.map((tech) => (
+                      <span class="exp-tag">{tech}</span>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -107,7 +105,7 @@ const firstExp = EXPERIENCES[0];
               tabindex={idx === 0 ? 0 : -1}
               aria-controls={`expCard${item.id}`}
               aria-selected={idx === 0 ? 'true' : 'false'}
-              aria-label={`${UI_COPY.experience.stepJumpPrefix} ${item.company}`}
+              aria-label={`${UI_COPY.experience.stepJumpPrefix} ${item.role}, ${item.company}`}
             >
               {item.id}
             </button>
@@ -391,23 +389,25 @@ const firstExp = EXPERIENCES[0];
 
   @media (min-width: 860px) {
     .exp-card-body {
-      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
-      gap: clamp(20px, 2.6vw, 38px);
-      align-items: stretch;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+      grid-template-rows: 1fr auto;
+      gap: 0.8rem 18px;
     }
   }
 
   .exp-col-left {
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
     gap: 0.75rem;
   }
 
+  /* Desktop: tech stack mengisi bagian bawah kolom kiri, dampak memenuhi kolom kanan */
   @media (min-width: 860px) {
-    .exp-col-left {
-      padding-right: 18px;
-      border-right: 2px dashed color-mix(in srgb, var(--ink) 16%, transparent);
+    .exp-col-right {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      padding-left: clamp(18px, 2.4vw, 34px);
+      border-left: 2px dashed color-mix(in srgb, var(--ink) 16%, transparent);
     }
   }
 
@@ -426,10 +426,6 @@ const firstExp = EXPERIENCES[0];
     margin-top: 0.24rem;
   }
 
-  .exp-company-type {
-    white-space: nowrap;
-  }
-
   .exp-company-muted {
     color: var(--muted);
     font-weight: 600;
@@ -439,13 +435,6 @@ const firstExp = EXPERIENCES[0];
     font-size: 1rem;
     color: var(--muted);
     line-height: 1.52;
-  }
-
-  .exp-col-right {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0.8rem;
   }
 
   .exp-sub-label {
@@ -755,11 +744,6 @@ const firstExp = EXPERIENCES[0];
       align-content: start;
     }
 
-    .exp-col-left,
-    .exp-col-right {
-      justify-content: flex-start;
-    }
-
     .exp-role {
       font-size: 1.08rem;
     }
@@ -815,6 +799,14 @@ const firstExp = EXPERIENCES[0];
   @media (max-width: 480px) {
     .exp-subtitle,
     .exp-live-readout {
+      display: none;
+    }
+  }
+
+  /* Ponsel sempit: periode "Kini" sudah menandai peran saat ini */
+  @media (max-width: 374px) {
+    .exp-section:not(.is-list) .current-role-badge,
+    .exp-sub-label {
       display: none;
     }
   }

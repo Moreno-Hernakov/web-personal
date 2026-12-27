@@ -16,7 +16,7 @@ Portofolio satu halaman pribadi untuk Moreno Hernakov (Software Engineer), diban
 - **Jangan** menambahkan section **Projects**, **FAQ**, atau **About Me terpisah** di Fase 1 (narasi About berada di Beat 2 kolom kiri Hero).
 - Gunakan `overflow-x: clip` (bukan `hidden`) pada `html` dan `body` agar `position: sticky` tetap bekerja.
 - Warna wajib lewat token di `src/styles/tokens.css` agar mode terang dan gelap sinkron. Teks di atas `var(--accent)` selalu `var(--on-accent)`.
-- **Jangan** mengarang data pribadi, pengalaman kerja, tautan, atau metrik baru — gunakan data awal dari `reference/prototype.html` di `src/data/portfolio.ts`.
+- **Jangan** mengarang data pribadi, pengalaman kerja, tautan, atau metrik baru — isi `src/data/portfolio.ts` bersumber dari CV pemilik. Data di `reference/prototype.html` hanya contoh, jangan dipakai.
 - Hormati `@media (prefers-reduced-motion: reduce)` di CSS maupun JS (marquee, konfeti, lerp cascade Experience).
 
 ## Commands

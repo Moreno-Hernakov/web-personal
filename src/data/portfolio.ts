@@ -1,8 +1,7 @@
 /**
  * Single Source of Truth untuk seluruh konten, label UI, dan konfigurasi portofolio.
  *
- * CATATAN DATA AWAL (Placeholder dari reference/prototype.html):
- * Sebelum rilis publik, perbarui riwayat kerja awal di EXPERIENCES dengan informasi asli pemilik.
+ * Profil, riwayat kerja, dan daftar teknologi bersumber dari CV pemilik.
  */
 
 export type AccentPreset = 'mint' | 'amber' | 'blue' | 'lavender';
@@ -23,8 +22,8 @@ export interface ExperienceItem {
   period: string;
   role: string;
   company: string;
-  location: string;
-  type: string;
+  /** Produk, lokasi, atau jenis kerja yang tampil di samping nama perusahaan. */
+  context: string;
   summary: string;
   impacts: ExperienceImpact[];
   stack: string[];
@@ -57,7 +56,7 @@ export const EMAIL = 'mhadn29@gmail.com';
 export const SITE_META = {
   title: 'MORENO HERNAKOV — Software Engineer',
   description:
-    'Portofolio pribadi Moreno Hernakov — Software Engineer yang membangun backend skalabel, antarmuka web tajam, dan developer tooling yang pragmatis.',
+    'Portofolio Moreno Hernakov — Full-Stack Software Engineer dengan 4+ tahun pengalaman di core banking, internet banking, dan fintech.',
   themeColors: { light: '#FAF8F2', dark: '#161614' },
   ogImage: {
     path: '/assets/og-image.png',
@@ -74,11 +73,12 @@ export const PROFILE = {
   headlineLine1: 'MORENO',
   headlineLine2: 'HERNAKOV',
   brand: 'RENO.DEV',
-  heroSubtitle: 'Software Engineer · Backend & Web Systems',
+  // Spasi tak-putus: di layar sempit, baris berganti setelah "·"
+  heroSubtitle: 'Full-Stack Software Engineer · Core\u00A0Banking\u00A0&\u00A0Fintech',
   bioParagraphs: [
-    'Software Engineer yang membangun backend skalabel, antarmuka web tajam, dan developer tooling pragmatis untuk tim modern.',
-    'Berbasis di Jawa Timur, saya fokus menerjemahkan kebutuhan bisnis yang kompleks menjadi arsitektur yang bersih, stabil, dan cepat—mulai dari perancangan database PostgreSQL, caching Redis, hingga API REST/gRPC dengan latensi rendah.',
-    'Di sisi frontend, saya membangun antarmuka ringan dengan perhatian tinggi pada aksesibilitas, ergonomi keyboard, serta micro-interaction yang responsif tanpa bloat library yang tidak perlu.',
+    'Full-Stack Software Engineer dengan 4+ tahun pengalaman di core banking, internet banking, dan fintech.',
+    'Berbasis di Surabaya, saya mengembangkan platform core banking dengan sekitar 30 microservice berbasis Kotlin dan Spring Boot, aplikasi internet banking untuk 4 bank dengan lebih dari 10.000 pengguna aktif, serta integrasi QRIS untuk anak usaha PT PLN Tarakan.',
+    'Saya mengerjakan fitur dari ujung ke ujung: membangun layanan dan skema database, menyusun antarmuka dengan Vue dan TypeScript, menguji alur transaksi dengan Playwright, hingga mengotomatiskan deployment ke Kubernetes.',
   ],
   footerHeading: 'Mari bangun sesuatu yang andal & berkesan.',
   footerSub:
@@ -158,8 +158,8 @@ export const ACCENT_LABELS: Record<AccentPreset, string> = {
 };
 
 export const HERO_META: HeroMetaItem[] = [
-  { label: 'Peran Saat Ini', value: 'Senior Software Engineer' },
-  { label: 'Domisili & Status', value: 'Sidoarjo, Indonesia · Siap Kolaborasi' },
+  { label: 'Peran Saat Ini', value: 'Software Engineer' },
+  { label: 'Domisili & Status', value: 'Surabaya, Indonesia · Siap Kolaborasi' },
 ];
 
 export const KEY_MEANINGS: Record<'R' | 'E' | 'N' | 'O', string> = {
@@ -170,171 +170,145 @@ export const KEY_MEANINGS: Record<'R' | 'E' | 'N' | 'O', string> = {
 };
 
 export const TECH_STACK: string[] = [
-  'TypeScript',
-  'Go',
-  'React',
-  'Node.js',
+  'Kotlin',
+  'Java',
+  'Spring Boot',
+  'Laravel',
+  'Kafka',
   'PostgreSQL',
-  'Docker',
   'Redis',
-  'Tailwind CSS',
-  'Next.js',
-  'Astro',
-  'GraphQL',
-  'CI/CD',
+  'TypeScript',
+  'Vue 3',
+  'Quasar',
+  'React',
+  'Playwright',
+  'Docker',
+  'Kubernetes',
+  'GitLab CI/CD',
+  'AWS',
 ];
 
-/** Data pengalaman kerja awal dari reference/prototype.html. */
 export const EXPERIENCES: ExperienceItem[] = [
   {
     id: '01',
     current: true,
-    period: '2024 – Sekarang',
-    role: 'Senior Software Engineer',
-    company: 'Nusantara Cloud',
-    location: 'Jakarta / Remote',
-    type: 'Full-time',
+    period: 'Jun 2026 – Kini',
+    role: 'Software Engineer',
+    company: 'Dwidasa Samsara Indonesia',
+    context: 'Core\u00A0Banking',
     summary:
-      'Memimpin arsitektur API inti dan dashboard web ber-throughput tinggi untuk layanan cloud multi-tenant dengan target latensi dan keandalan yang ketat.',
+      'Mengembangkan fitur end-to-end platform core banking berbasis Kotlin dan Spring Boot, serta konfigurasi produk codeless dengan Frappe.',
     impacts: [
       {
-        metric: '-42% Latency',
-        text: 'Refaktor endpoint utama dengan caching Redis dan optimasi query.',
+        metric: '~30 Service',
+        text: 'Microservice dengan skema PostgreSQL terpisah, Kafka Outbox, dan Keycloak.',
       },
       {
-        metric: '120K+ MAU',
-        text: 'Menskalakan autentikasi multi-tenant dan pipeline dashboard realtime.',
+        metric: 'Point Reward',
+        text: 'Dibangun dari nol: poin idempoten dan integrasi General Ledger.',
       },
       {
-        metric: 'Zero Downtime',
-        text: 'Menjalankan migrasi PostgreSQL bertahap dengan rollback otomatis.',
+        metric: 'Maker-Checker',
+        text: 'Persetujuan transaksi SKN/RTGS dan valuta asing sebelum diproses.',
       },
       {
-        metric: '4x Build Speed',
-        text: 'Membangun ulang layer cache CI/CD dengan image Docker multi-stage yang ramping.',
+        metric: 'E2E Playwright',
+        text: 'Menguji alur transaksi secara end-to-end.',
       },
     ],
-    stack: ['TypeScript', 'Go', 'React', 'PostgreSQL', 'Redis', 'Docker'],
+    stack: [
+      'Kotlin',
+      'Spring Boot',
+      'Kafka',
+      'PostgreSQL',
+      'Keycloak',
+      'Vue 3/Quasar',
+      'Frappe (Python)',
+      'Playwright',
+      'Docker',
+      'Kubernetes',
+      'Rancher',
+      'Grafana',
+      'Linux Server',
+    ],
   },
   {
     id: '02',
     current: false,
-    period: '2023 – 2024',
-    role: 'Full-Stack Engineer',
-    company: 'PayFlow Systems',
-    location: 'Surabaya / Hybrid',
-    type: 'Full-time',
+    period: 'Agu 2023 – Mei 2026',
+    role: 'Web Developer',
+    company: 'Dwidasa Samsara Indonesia',
+    context: 'Internet\u00A0Banking\u00A0&\u00A0IBB',
     summary:
-      'Membangun alur settlement merchant end-to-end, gateway REST/GraphQL yang tangguh, serta tooling rekonsiliasi internal yang digunakan harian oleh tim keuangan.',
+      'Mengembangkan dan memelihara aplikasi Internet Banking & IBB, dari fitur antarmuka dan perbaikan keamanan hingga pipeline deployment.',
     impacts: [
       {
-        metric: '50K+ req/day',
-        text: 'Memperkuat API transaksi dengan idempotency key dan rate limit.',
+        metric: '4 Bank',
+        text: 'Mengembangkan 5+ fitur Vue.js dan memelihara aplikasi internet banking.',
       },
       {
-        metric: '99.9% Uptime',
-        text: 'Menambahkan structured tracing, health probe, dan playbook insiden.',
+        metric: '10K+ Pengguna',
+        text: 'Pengguna aktif aplikasi internet banking dari keempat bank.',
       },
       {
-        metric: '-35% DB Load',
-        text: 'Menerapkan composite index dan routing read-replica untuk ekspor data.',
+        metric: '15+ Isu OWASP',
+        text: 'Temuan uji keamanan diselesaikan hingga sistem lolos audit produksi.',
       },
       {
-        metric: '2x QA Speed',
-        text: 'Menstandarkan spesifikasi OpenAPI dan suite integration test otomatis.',
+        metric: 'GitLab CI/CD',
+        text: 'Otomatisasi build, pengujian, dan deployment aplikasi Docker ke Kubernetes.',
       },
     ],
-    stack: ['Node.js', 'TypeScript', 'Next.js', 'GraphQL', 'PostgreSQL', 'CI/CD'],
+    stack: ['Vue.js', 'GitLab CI/CD', 'Docker', 'Kubernetes', 'Rancher', 'Linux Server'],
   },
   {
     id: '03',
     current: false,
-    period: '2022 – 2023',
-    role: 'Backend Engineer',
-    company: 'Orbit Data Labs',
-    location: 'Remote',
-    type: 'Full-time',
+    period: 'Des 2022 – Jun 2023',
+    role: 'Full-Stack Laravel Developer',
+    company: 'LOKPRO MEDIA',
+    context: 'Remote',
     summary:
-      'Merancang worker ingestion asinkron, antrean pengiriman webhook, dan layanan mikro usage-billing untuk mendukung produk analitik B2B.',
+      'Membangun backend sistem pengelolaan BBM untuk anak usaha PT PLN Tarakan, lengkap dengan dompet digital.',
     impacts: [
       {
-        metric: '24ms API p95',
-        text: 'Memangkas overhead serialisasi dengan worker Go dan connection pooling.',
+        metric: 'Pembayaran QRIS',
+        text: 'Terintegrasi di sistem pengelolaan BBM anak usaha PT PLN Tarakan.',
       },
       {
-        metric: '3M+ events/day',
-        text: 'Memproses webhook tahan ulang dengan antrean exponential backoff.',
+        metric: 'Dompet Digital',
+        text: 'Mendukung isi saldo dan pemantauan pengeluaran secara real-time.',
       },
       {
-        metric: '-28% Infra Cost',
-        text: 'Menyesuaikan ukuran container dan interval batch flush.',
+        metric: 'REST API',
+        text: 'Merancang skema database dan membangun API untuk pengelolaan BBM.',
       },
       {
-        metric: 'Strict Audit',
-        text: 'Merilis log event immutable untuk kebutuhan kepatuhan enterprise.',
+        metric: 'Project Captain',
+        text: 'Mengoordinasikan developer baru, integrasi frontend, dan deployment produksi.',
       },
     ],
-    stack: ['Go', 'PostgreSQL', 'Redis', 'Docker', 'GraphQL', 'Linux'],
+    stack: ['Laravel', 'REST API', 'Xendit', 'Postman'],
   },
   {
     id: '04',
     current: false,
-    period: '2021 – 2022',
-    role: 'Frontend Engineer',
-    company: 'PixelCraft Studio',
-    location: 'Remote',
-    type: 'Full-time',
-    summary:
-      'Membangun situs pemasaran cepat dan aksesibel serta pustaka komponen React modular dengan interaksi taktil yang tajam dan animasi CSS ramping.',
+    period: 'Okt 2021 – Apr 2022',
+    role: 'Web Development Intern',
+    company: 'ITPI Technology',
+    context: 'Magang',
+    summary: 'Mengembangkan aplikasi web dan REST API, termasuk aplikasi chat real-time.',
     impacts: [
       {
-        metric: '98 Lighthouse',
-        text: 'Menghapus library scroll JS berat dan beralih ke CSS native.',
+        metric: 'Chat Real-time',
+        text: 'Membangun aplikasi chat menggunakan WebSocket.',
       },
       {
-        metric: '30+ Components',
-        text: 'Membangun primitif dialog, tabel, dan form yang reusable dan aksesibel.',
-      },
-      {
-        metric: '-26% Bounce',
-        text: 'Meningkatkan LCP dan area sentuh mobile di funnel utama.',
-      },
-      {
-        metric: 'AA Contrast',
-        text: 'Mengaudit focus ring, label ARIA, dan state reduced-motion.',
+        metric: 'Web & REST API',
+        text: 'Dikembangkan dengan AngularJS, Laravel, dan Slim Framework.',
       },
     ],
-    stack: ['React', 'TypeScript', 'Tailwind CSS', 'Astro', 'Next.js'],
-  },
-  {
-    id: '05',
-    current: false,
-    period: '2020 – 2021',
-    role: 'Software Engineering Intern',
-    company: 'Kinetik Labs',
-    location: 'Jawa Timur',
-    type: 'Magang',
-    summary:
-      'Mendukung dashboard operasional internal, menulis contract test API otomatis, dan merilis optimasi payload pada job pelaporan.',
-    impacts: [
-      {
-        metric: '-28% Payload',
-        text: 'Mengganti fetch tabel penuh yang berat dengan cursor pagination.',
-      },
-      {
-        metric: '12 Bugs Fixed',
-        text: 'Menyelesaikan race condition kasus tepi pada ekspor CSV latar belakang.',
-      },
-      {
-        metric: '3x Faster QA',
-        text: 'Menambahkan smoke test otomatis sebelum setiap deploy staging.',
-      },
-      {
-        metric: 'Docs Overhaul',
-        text: 'Memangkas waktu onboarding lokal hingga setengahnya dengan panduan README jelas.',
-      },
-    ],
-    stack: ['TypeScript', 'Node.js', 'React', 'PostgreSQL', 'Docker'],
+    stack: ['AngularJS', 'Laravel', 'Slim Framework', 'WebSocket'],
   },
 ];
 
@@ -349,7 +323,7 @@ export const CODE_SNIPPET: CodeSnippetConfig = {
   lines: [
     'export default {',
     "  name: 'Moreno Hernakov',",
-    "  stack: ['TS', 'Go', 'React'],",
+    "  stack: ['Kotlin', 'Vue', 'TS'],",
     "  shipMode: 'pragmatic',",
     '  remoteReady: true',
     '};',
