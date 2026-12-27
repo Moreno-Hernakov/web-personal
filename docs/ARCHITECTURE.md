@@ -242,6 +242,13 @@ export interface ProjectItem {
 - Browser mengabaikan klik selama View Transition berjalan (±620ms).
 - Perubahan tema dari perangkat, `prefers-reduced-motion: reduce`, dan browser tanpa dukungan langsung berganti tanpa animasi.
 
+### 6.5 SEO & Data Terstruktur
+- `sitemap-index.xml` hanya dibuat oleh `pnpm build`; di `pnpm dev` alamat itu memang 404. Halaman baru masuk otomatis.
+- Jika `SITE_META.title` diubah, pastikan teks yang dicari smoke test di `.github/workflows/deploy.yml` masih ada di HTML. Jika tidak, rilis gagal.
+- `jobTitle` dan `worksFor` di JSON-LD diambil dari item `EXPERIENCES` dengan `current: true`. Kota tidak otomatis: ubah `PROFILE.address`, `HERO_META`, title, dan bio bersamaan.
+- `BaseLayout` memasang title, description, dan JSON-LD `ProfilePage` yang sama di semua halaman. Sebelum menambah halaman kedua, jadikan title dan description props, dan pasang `ProfilePage` hanya di halaman utama.
+- `llms.txt` dan blok FAQ khusus AI sengaja tidak dipakai; Google Search mengabaikan `llms.txt`.
+
 ---
 
 ## 7. Deployment Self-Hosted
