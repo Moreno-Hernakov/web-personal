@@ -7,13 +7,17 @@ type CascadeConfig = {
   tiltDeg: number;
   tiltTotalDeg: number;
   stepVh: number;
+  /** Bagian awal tiap segmen yang menahan kartu diam agar nyaman dibaca. */
+  plateau: number;
+  /** 1 = ease-in-out penuh; makin kecil, makin langsung mengikuti jari. */
+  easing: number;
 };
 
 /**
  * Cascade right-down stack, scrub-linked to native page scroll.
  * No wheel lock, no preventDefault, no scroll-snap: window.scrollY is the only driver.
  *
- * Scroll mapping: progress 0..TOTAL-1 over stepPx = innerHeight * STEP_VH.
+ * Scroll mapping: progress 0..TOTAL-1 over stepPx = 100svh * stepVh.
  * A rAF loop lerps currentProgress toward targetProgress; transforms use the
  * continuous value (never rounded), rounding is only used for labels/pills.
  *
@@ -25,29 +29,29 @@ type CascadeConfig = {
 const LAYER_COLORS = [0, 1, 2, 3, 4].map((layer) => `var(--layer-${layer})`);
 const CARD_SHADOW = 'var(--card-shadow)';
 const SCALE_STEP = 0.03;
-const PLATEAU = 0.28;
 const LERP = 0.1;
 const FRAME_MS = 1000 / 60;
 const SETTLE_EPS = 0.0005;
 const EDGE_BUFFER_MAX = 120;
 const SNAP_IDLE_MS = 170;
+const HAS_SCROLL_END = 'onscrollend' in window;
 
-const getConfig = (): CascadeConfig => {
+const getConfig = (height: number): CascadeConfig => {
   const width = window.innerWidth;
-  const height = window.innerHeight;
   const short = height <= 780;
+  const desktop = { stepVh: 0.55, plateau: 0.28, easing: 1 };
 
   if (width >= 1024) {
     return short
-      ? { offsetX: 36, offsetY: 14, maxVisible: 3, tiltDeg: 0.9, tiltTotalDeg: 2.4, stepVh: 0.55 }
-      : { offsetX: 36, offsetY: 23, maxVisible: 4, tiltDeg: 1, tiltTotalDeg: 2.4, stepVh: 0.55 };
+      ? { ...desktop, offsetX: 36, offsetY: 14, maxVisible: 3, tiltDeg: 0.9, tiltTotalDeg: 2.4 }
+      : { ...desktop, offsetX: 36, offsetY: 23, maxVisible: 4, tiltDeg: 1, tiltTotalDeg: 2.4 };
   }
   if (width >= 860) {
     return short
-      ? { offsetX: 26, offsetY: 12, maxVisible: 3, tiltDeg: 0.8, tiltTotalDeg: 2, stepVh: 0.55 }
-      : { offsetX: 26, offsetY: 18, maxVisible: 3, tiltDeg: 0.9, tiltTotalDeg: 2.2, stepVh: 0.55 };
+      ? { ...desktop, offsetX: 26, offsetY: 12, maxVisible: 3, tiltDeg: 0.8, tiltTotalDeg: 2 }
+      : { ...desktop, offsetX: 26, offsetY: 18, maxVisible: 3, tiltDeg: 0.9, tiltTotalDeg: 2.2 };
   }
-  return { offsetX: 12, offsetY: 12, maxVisible: 2, tiltDeg: 0, tiltTotalDeg: 0, stepVh: 0.7 };
+  return { offsetX: 12, offsetY: 12, maxVisible: 2, tiltDeg: 0, tiltTotalDeg: 0, stepVh: 0.7, plateau: 0.14, easing: 0.5 };
 };
 
 export function initExperienceCascade(experiences: ExperienceItem[]): void {
@@ -76,7 +80,7 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
   // Cache paint-only props so the rAF loop only touches layout-affecting styles each frame
   const cardPaint = expCards.map(() => ({ background: '', boxShadow: '', visibility: '', pointerEvents: '' }));
 
-  let config = getConfig();
+  let config = getConfig(window.innerHeight);
   let sectionHeight = 0;
   let stepPx = 0;
   let edgeBuffer = 0;
@@ -100,13 +104,16 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
   let lastReadoutIndex = -1;
   let lastProgressRendered = -1;
   let idleTimer = 0;
+  let isTouching = false;
+  let isScrolling = false;
+  let isAutoScrolling = false;
   let lastScrollY = window.scrollY;
   let scrollingDown = true;
 
   const clampProgress = (value: number): number =>
     Math.max(0, Math.min(maxProgress, Number.isFinite(value) ? value : 0));
 
-  /** 28% awal tiap segmen diam (plateau baca), lalu ease-in-out pada 72% sisanya. */
+  /** Awal tiap segmen diam (plateau baca), lalu kartu bergerak pada sisanya. */
   const computeEased = (progress: number): number => {
     const clamped = clampProgress(progress);
     if (maxProgress === 0) return 0;
@@ -114,11 +121,12 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
 
     const stepIdx = Math.floor(clamped);
     const localT = clamped - stepIdx;
-    if (localT <= PLATEAU) return stepIdx;
+    const { plateau, easing } = config;
+    if (localT <= plateau) return stepIdx;
 
-    const u = (localT - PLATEAU) / (1 - PLATEAU);
-    const moveT = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-    return stepIdx + moveT;
+    const u = (localT - plateau) / (1 - plateau);
+    const eased = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    return stepIdx + u + (eased - u) * easing;
   };
 
   const updateControls = (idx: number): void => {
@@ -288,9 +296,10 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     expStartY + edgeBuffer + clampProgress(progress) * stepPx;
 
   const scrollToCard = (idx: number): void => {
+    isAutoScrolling = true;
     // Tengah plateau: kartu sudah lurus dan masih punya margin sebelum mulai bergerak
     window.scrollTo({
-      top: Math.max(0, scrollYForProgress(Math.max(0, Math.min(lastIndex, idx)) + PLATEAU / 2)),
+      top: Math.max(0, scrollYForProgress(Math.max(0, Math.min(lastIndex, idx)) + config.plateau / 2)),
       behavior: reducedMotionMQ.matches ? 'auto' : 'smooth',
     });
   };
@@ -309,20 +318,25 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     expAnnouncer.textContent = `${announceCard} ${activeIndex + 1} ${announceOf} ${total}: ${cur.role}, ${cur.company}`;
   };
 
-  /** Bila berhenti di luar plateau, lanjutkan ke kartu berikutnya searah scroll terakhir. */
+  /**
+   * Bila berhenti di luar plateau, lanjutkan ke kartu berikutnya searah scroll terakhir.
+   * Selama jari menempel atau halaman masih bergerak, scroll sepenuhnya milik pengunjung;
+   * touchend, scrollend, dan akhir lerp masing-masing menjadwalkan ulang.
+   */
   const snapToPlateau = (): void => {
     idleTimer = 0;
-    if (Math.abs(targetProgress - currentProgress) > 0.02) return;
+    if (isTouching || isScrolling || currentProgress !== targetProgress) return;
 
     // Browser membulatkan scrollY, jadi posisi kartu terakhir bisa terbaca sedikit di bawah indeksnya
     const current = Math.floor(targetProgress + 0.01);
-    if (reducedMotionMQ.matches || targetProgress - current <= PLATEAU) {
+    if (reducedMotionMQ.matches || targetProgress - current <= config.plateau) {
       announceActiveCard();
       return;
     }
 
-    const desired = clampProgress(current + (scrollingDown ? 1 : 0) + PLATEAU / 2);
+    const desired = clampProgress(current + (scrollingDown ? 1 : 0) + config.plateau / 2);
     targetProgress = desired;
+    isAutoScrolling = true;
     window.scrollTo({ top: Math.max(0, scrollYForProgress(desired)), behavior: 'smooth' });
   };
 
@@ -397,9 +411,11 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     }
 
     const navHeight = navbar?.getBoundingClientRect().height || 64;
-    const winHeight = window.innerHeight;
+    // Dari 100svh di CSS, bukan innerHeight: tidak berubah saat bilah alamat ponsel naik-turun
+    const stickyHeight = expSticky.offsetHeight;
+    const winHeight = stickyHeight + navHeight;
     const winWidth = window.innerWidth;
-    config = getConfig();
+    config = getConfig(winHeight);
 
     if (navHeight === lastNavHeight && winHeight === lastWinHeight && winWidth === lastWinWidth && sectionHeight > 0) {
       expStartY = expSection.getBoundingClientRect().top + window.scrollY - navHeight;
@@ -410,7 +426,6 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     lastWinHeight = winHeight;
     lastWinWidth = winWidth;
 
-    const stickyHeight = winHeight - navHeight;
     stepPx = Math.max(240, Math.round(winHeight * config.stepVh));
     edgeBuffer = Math.round(Math.min(EDGE_BUFFER_MAX, winHeight * 0.12));
     sectionHeight = Math.round(stickyHeight + stepPx * maxProgress + edgeBuffer * 2);
@@ -419,7 +434,7 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     expStartY = expSection.getBoundingClientRect().top + window.scrollY - navHeight;
 
     if (reading >= 0) {
-      window.scrollTo({ top: scrollYForProgress(reading + PLATEAU / 2), behavior: 'instant' });
+      window.scrollTo({ top: scrollYForProgress(reading + config.plateau / 2), behavior: 'instant' });
     }
     targetProgress = progressFromScroll();
     if (reducedMotionMQ.matches || reading >= 0) currentProgress = targetProgress;
@@ -450,6 +465,7 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     if (listMode) return;
     const scrollY = window.scrollY;
     if (scrollY !== lastScrollY) {
+      isScrolling = HAS_SCROLL_END;
       scrollingDown = scrollY > lastScrollY;
       lastScrollY = scrollY;
     }
@@ -505,7 +521,23 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
   expPrevBtn?.addEventListener('click', () => goToCard(activeIndex - 1));
   expNextBtn?.addEventListener('click', () => goToCard(activeIndex + 1));
 
+  const onTouch = (event: TouchEvent): void => {
+    isTouching = event.touches.length > 0;
+    // Browser tidak menghentikan scroll buatan skrip saat layar disentuh
+    if (isTouching && isAutoScrolling) window.scrollTo({ top: window.scrollY, behavior: 'instant' });
+    isAutoScrolling = false;
+    if (!listMode && !isTouching) scheduleSnap();
+  };
+
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('scrollend', () => {
+    isScrolling = false;
+    isAutoScrolling = false;
+    if (!listMode) scheduleSnap();
+  });
+  window.addEventListener('touchstart', onTouch, { passive: true });
+  window.addEventListener('touchend', onTouch, { passive: true });
+  window.addEventListener('touchcancel', onTouch, { passive: true });
   window.addEventListener('resize', onResize);
   window.addEventListener('load', () => {
     recalcGeometry(true);
