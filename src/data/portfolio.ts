@@ -180,16 +180,23 @@ export const TECH_STACK: string[] = [
   'Laravel',
   'Kafka',
   'PostgreSQL',
+  'MySQL',
+  'MongoDB',
   'Redis',
+  'Keycloak',
   'TypeScript',
   'Vue 3',
   'Quasar',
   'React',
+  'Frappe',
   'Playwright',
   'Docker',
   'Kubernetes',
+  'Rancher',
   'GitLab CI/CD',
+  'Grafana',
   'AWS',
+  'Xendit',
 ];
 
 export const EXPERIENCES: ExperienceItem[] = [
