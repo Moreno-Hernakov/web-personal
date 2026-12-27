@@ -97,7 +97,7 @@ Risiko terbesar ada pada aksesibilitas keyboard dan keterbacaan di mobile: drawe
 ## Catatan yang sudah ditangani
 
 - **Command Palette dan shortcut-nya:** sudah dihapus. `⌘K`/`Ctrl+K` serta `/` tidak lagi membuka UI.
-- **Preview CV/modal print:** sudah dihapus. CTA CV disembunyikan sementara sampai PDF tersedia; rencana saat PDF ada adalah unduhan langsung tanpa modal.
+- **Preview CV/modal print:** sudah dihapus. Tombol `Unduh CV ↓` di hero mengunduh PDF langsung tanpa modal.
 - **Focus ring dasar:** stylesheet memiliki `:focus-visible` global (`src/styles/tokens.css`), jadi temuan audit sebelumnya tentang hilangnya indikator fokus khusus input Command Palette sudah tidak relevan setelah palette dihapus.
 - **Kontras teks:** warna paragraf utama yang diperiksa pada cream memiliki kontras memadai. Token teks aksen gelap dipakai terpisah dari warna aksen mint/amber/blue/lavender; jangan gunakan warna aksen terang itu sendiri untuk teks biasa di atas cream tanpa pengukuran kontras per pasangan.
 

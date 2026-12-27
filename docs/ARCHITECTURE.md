@@ -15,7 +15,7 @@
 
 ## 2. Peta Halaman & Scope Fase 1
 
-Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol unduh CV baru ditambahkan setelah file PDF tersedia dan akan mengunduhnya secara langsung. Bagian **Projects**, **FAQ**, dan **About Me terpisah** tidak termasuk di Fase 1.
+Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol `Unduh CV ↓` di hero mengunduh PDF (`CV_PATH`) secara langsung. Bagian **Projects**, **FAQ**, dan **About Me terpisah** tidak termasuk di Fase 1.
 
 ```text
 [Unified Sticky Navbar (64px)]
@@ -63,7 +63,8 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol undu
 ├── .gitignore                  # node_modules/, dist/, .astro/, .env*
 ├── public/
 │   ├── assets/
-│   │   ├── favicon.svg         # Favicon vektor Soft Neobrutalism (opsional cv.pdf nanti)
+│   │   ├── favicon.svg         # Favicon vektor Soft Neobrutalism
+│   │   ├── CV-Moreno-Hernakov.pdf  # CV versi publik; hapus nomor HP sebelum mengganti file ini
 │   │   └── og-image.png        # Pratinjau link 1200×630 (statis; buat ulang jika nama atau peran berubah). Keycap di tengah agar aman saat dipotong kotak
 │   └── audio/
 │       └── 2-23-am.mp3         # Musik latar opsional (preload="none")
@@ -116,7 +117,7 @@ export interface HeroMetaItem {
 // - headlineLine1 / headlineLine2 → judul bertumpuk Beat 1 (MORENO / HERNAKOV)
 // - heroSubtitle → subtitle Beat 1
 // - bioParagraphs (3 string) → paragraf Beat 2; index 1 memakai var(--accent-text)
-// Field UI_COPY.hero: sectionAria, ctaExperience, keycapsAria, braceAria, closePopoverAria
+// Field UI_COPY.hero: sectionAria, ctaExperience, ctaCv, keycapsAria, braceAria, closePopoverAria
 
 export interface ExperienceImpact {
   metric: string;
@@ -147,6 +148,7 @@ export interface SocialLink {
 ### Konstanta Data Wajib
 Seluruh konstanta berikut diekspor dari `src/data/portfolio.ts`:
 - `EMAIL`
+- `CV_PATH`
 - `SITE_META`
 - `PROFILE`
 - `UI_COPY`

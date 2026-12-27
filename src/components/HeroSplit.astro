@@ -1,6 +1,6 @@
 ---
 import RenoKeyboard3D from './RenoKeyboard3D.astro';
-import { HERO_META, PROFILE, UI_COPY } from '../data/portfolio';
+import { CV_PATH, HERO_META, PROFILE, UI_COPY } from '../data/portfolio';
 ---
 
 <section class="hero-section" id="hero" aria-label={UI_COPY.hero.sectionAria}>
@@ -26,9 +26,10 @@ import { HERO_META, PROFILE, UI_COPY } from '../data/portfolio';
           ))}
         </dl>
 
-        <a href="#experience" class="btn btn-primary hero-cta-btn stagger" style="--stagger:3">
-          {UI_COPY.hero.ctaExperience}
-        </a>
+        <div class="hero-actions stagger" style="--stagger:3">
+          <a href="#experience" class="btn btn-primary hero-cta-btn">{UI_COPY.hero.ctaExperience}</a>
+          <a href={CV_PATH} class="btn hero-cta-btn" download>{UI_COPY.hero.ctaCv}</a>
+        </div>
       </div>
 
       <!-- BEAT 2: About -->
@@ -201,11 +202,23 @@ import { HERO_META, PROFILE, UI_COPY } from '../data/portfolio';
     color: var(--ink);
   }
 
-  .hero-cta-btn {
-    align-self: flex-start;
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
     margin-top: 6px;
+  }
+
+  .hero-cta-btn {
     padding: 0.82rem 1.4rem;
     font-size: 0.84rem;
+  }
+
+  /* Ponsel sempit: kedua tombol tetap sebaris */
+  @media (max-width: 389px) {
+    .hero-cta-btn {
+      padding-inline: 0.95rem;
+    }
   }
 
   /* Beat 2 — About + gap napas.

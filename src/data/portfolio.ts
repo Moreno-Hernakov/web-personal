@@ -53,6 +53,9 @@ export interface BgmConfig {
 
 export const EMAIL = 'mhadn29@gmail.com';
 
+/** Versi publik tanpa nomor HP. Nama file ini juga menjadi nama unduhan. */
+export const CV_PATH = '/assets/CV-Moreno-Hernakov.pdf';
+
 export const SITE_META = {
   title: 'MORENO HERNAKOV — Software Engineer',
   description:
@@ -101,6 +104,7 @@ export const UI_COPY = {
   hero: {
     sectionAria: 'Hero dan Perkenalan',
     ctaExperience: 'Lihat Pengalaman ↗',
+    ctaCv: 'Unduh CV ↓',
     keycapsAria: 'Keycap 3D isometrik interaktif R-E-N-O',
     braceAria: 'Tampilkan atau sembunyikan cuplikan kode engineer.config.ts',
     closePopoverAria: 'Tutup cuplikan kode',
