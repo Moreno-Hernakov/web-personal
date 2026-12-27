@@ -57,11 +57,12 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol `Und
 │   ├── DESIGN.md               # Visual identity, tokens, tipografi, section spec, motion
 │   ├── DEPLOY.md               # Panduan rilis, pemasangan server, dan rollback
 │   └── UI-UX-AUDIT.md          # Hasil audit tampilan
-├── astro.config.mjs            # output: 'static', site config
-├── package.json                # astro + typescript, skrip dev/build/preview/check
+├── astro.config.mjs            # output: 'static', site config, sitemap
+├── package.json                # astro + sitemap + typescript, skrip dev/build/preview/check
 ├── tsconfig.json               # extends astro/tsconfigs/strict
 ├── .gitignore                  # node_modules/, dist/, .astro/, .env*
 ├── public/
+│   ├── robots.txt              # Izin crawl + alamat sitemap
 │   ├── assets/
 │   │   ├── favicon.svg         # Favicon vektor Soft Neobrutalism
 │   │   ├── CV-Moreno-Hernakov.pdf  # CV versi publik; hapus nomor HP sebelum mengganti file ini
@@ -77,7 +78,7 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol `Und
     ├── styles/
     │   └── tokens.css          # Reset, :root, [data-accent], [data-theme], utilities, theme reveal, reduced-motion
     ├── layouts/
-    │   └── BaseLayout.astro    # <head> SEO/OG/Twitter/canonical/favicon/fonts, skrip tema inline, #confettiCanvas, #toast, <audio>
+    │   └── BaseLayout.astro    # <head> SEO/OG/Twitter/canonical/sitemap/JSON-LD/favicon/fonts, skrip tema inline, #confettiCanvas, #toast, <audio>
     ├── components/
     │   ├── Navbar.astro
     │   ├── ThemeToggle.astro
@@ -87,6 +88,7 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol `Und
     │   ├── ExperienceTimeline.astro
     │   └── ContactFooter.astro
     ├── lib/
+    │   ├── personSchema.ts     # JSON-LD ProfilePage/Person dari data portfolio.ts (saat build)
     │   ├── toast.ts            # Controller toast notification tunggal
     │   ├── theme.ts            # Mode terang/gelap: toggle, localStorage, ikut perangkat, transisi lingkaran
     │   ├── audio.ts            # Procedural mechanical click + audioCtx.resume()
@@ -114,6 +116,7 @@ export interface HeroMetaItem {
 }
 
 // Field PROFILE yang dipakai Hero:
+// - nickname / address → hanya untuk JSON-LD; samakan address dengan HERO_META dan bio
 // - headlineLine1 / headlineLine2 → judul bertumpuk Beat 1 (MORENO / HERNAKOV)
 // - heroSubtitle → subtitle Beat 1
 // - bioParagraphs (3 string) → paragraf Beat 2; index 1 memakai var(--accent-text)

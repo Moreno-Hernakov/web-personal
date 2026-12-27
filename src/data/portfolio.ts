@@ -57,7 +57,7 @@ export const EMAIL = 'mhadn29@gmail.com';
 export const CV_PATH = '/assets/CV-Moreno-Hernakov.pdf';
 
 export const SITE_META = {
-  title: 'MORENO HERNAKOV — Software Engineer',
+  title: 'Moreno Hernakov — Full-Stack Software Engineer di Surabaya',
   description:
     'Portofolio Moreno Hernakov — Full-Stack Software Engineer dengan 4+ tahun pengalaman di core banking, internet banking, dan fintech.',
   themeColors: { light: '#FAF8F2', dark: '#161614' },
@@ -73,14 +73,16 @@ export const SITE_META = {
 
 export const PROFILE = {
   name: 'Moreno Hernakov',
+  nickname: 'Reno',
+  address: { addressLocality: 'Surabaya', addressRegion: 'Jawa Timur', addressCountry: 'ID' },
   headlineLine1: 'MORENO',
   headlineLine2: 'HERNAKOV',
   brand: 'RENO.DEV',
   // Spasi tak-putus: di layar sempit, baris berganti setelah "·"
   heroSubtitle: 'Full-Stack Software Engineer · Core\u00A0Banking\u00A0&\u00A0Fintech',
   bioParagraphs: [
-    'Full-Stack Software Engineer dengan 4+ tahun pengalaman di core banking, internet banking, dan fintech.',
-    'Berbasis di Surabaya, saya mengembangkan platform core banking dengan sekitar 30 microservice berbasis Kotlin dan Spring Boot, aplikasi internet banking untuk 4 bank dengan lebih dari 10.000 pengguna aktif, serta integrasi QRIS untuk anak usaha PT PLN Tarakan.',
+    'Saya Moreno Hernakov, Full-Stack Software Engineer di Surabaya dengan 4+ tahun pengalaman di core banking, internet banking, dan fintech.',
+    'Pekerjaan saya mencakup platform core banking dengan sekitar 30 microservice berbasis Kotlin dan Spring Boot, aplikasi internet banking untuk 4 bank dengan lebih dari 10.000 pengguna aktif, serta integrasi QRIS untuk anak usaha PT PLN Tarakan.',
     'Saya mengerjakan fitur dari ujung ke ujung: membangun layanan dan skema database, menyusun antarmuka dengan Vue dan TypeScript, menguji alur transaksi dengan Playwright, hingga mengotomatiskan deployment ke Kubernetes.',
   ],
   footerHeading: 'Mari bangun sesuatu yang andal & berkesan.',
