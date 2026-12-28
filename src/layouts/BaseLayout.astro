@@ -1,12 +1,12 @@
 ---
 import '../styles/tokens.css';
 import { BGM, SITE_META } from '../data/portfolio';
-import { buildProfilePageSchema } from '../lib/personSchema';
+import { buildSiteSchema } from '../lib/personSchema';
 import { THEME_STORAGE_KEY } from '../lib/theme';
 
 const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
 const ogImageUrl = new URL(SITE_META.ogImage.path, Astro.site).toString();
-const profileSchema = buildProfilePageSchema(new URL('/', Astro.site).toString());
+const siteSchema = buildSiteSchema(new URL('/', Astro.site).toString());
 ---
 
 <!doctype html>
@@ -34,9 +34,10 @@ const profileSchema = buildProfilePageSchema(new URL('/', Astro.site).toString()
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(profileSchema)} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(siteSchema)} />
 
     <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content={SITE_META.siteName} />
     <meta property="og:title" content={SITE_META.title} />
     <meta property="og:description" content={SITE_META.description} />
     <meta property="og:type" content="website" />

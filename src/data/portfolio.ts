@@ -57,6 +57,8 @@ export const EMAIL = 'mhadn29@gmail.com';
 export const CV_PATH = '/assets/CV-Moreno-Hernakov.pdf';
 
 export const SITE_META = {
+  /** Nama situs untuk hasil pencarian dan pratinjau link, bukan judul halaman. */
+  siteName: 'Moreno Hernakov',
   title: 'Moreno Hernakov — Full-Stack Software Engineer di Surabaya',
   description:
     'Portofolio Moreno Hernakov — Full-Stack Software Engineer dengan 4+ tahun pengalaman di core banking, internet banking, dan fintech.',
