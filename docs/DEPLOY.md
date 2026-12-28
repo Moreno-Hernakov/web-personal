@@ -3,7 +3,7 @@
 The site is static. A release builds a small nginx image for Linux ARM64, and the server pulls it. The server never builds anything.
 
 ```text
-push to development -> nothing runs
+push to development -> GitHub Actions: check + build, nothing is published
 merge into main     -> nothing runs
 tag vX.Y.Z on main  -> GitHub Actions: check + build + smoke test -> ARM64 image on GHCR
 server, every 5 min -> new image? -> test candidate -> swap -> verify, or keep the old one
@@ -13,7 +13,7 @@ Commands use placeholders. Keep real host details out of this repository.
 
 ## Release
 
-Branches are not checked by GitHub Actions, so run the checks locally first. Set `version` in `package.json` to the new number without the `v` and commit it; the footer shows it, and the release fails if the tag does not match. Then merge `development` into `main` and tag the release:
+GitHub Actions checks every push to `development`, but not `main`. Run the checks locally first. Set `version` in `package.json` to the new number without the `v` and commit it; the footer shows it, and the release fails if the tag does not match. Then merge `development` into `main` and tag the release:
 
 ```sh
 pnpm check && pnpm build
