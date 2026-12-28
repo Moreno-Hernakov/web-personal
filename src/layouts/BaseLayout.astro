@@ -1,5 +1,9 @@
 ---
+import '../styles/fonts.css';
 import '../styles/tokens.css';
+import displayFont from '@fontsource/unbounded/files/unbounded-latin-900-normal.woff2?url';
+import sansFont from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import monoFont from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import { BGM, SITE_META } from '../data/portfolio';
 import { buildSiteSchema } from '../lib/personSchema';
 import { THEME_STORAGE_KEY } from '../lib/theme';
@@ -55,13 +59,10 @@ const siteSchema = buildSiteSchema(new URL('/', Astro.site).toString());
     <meta name="twitter:title" content={SITE_META.title} />
     <meta name="twitter:description" content={SITE_META.description} />
 
-    <!-- Google Fonts: Unbounded, Space Grotesk & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Unbounded:wght@900&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Font yang tampil di layar pertama; @font-face ada di styles/fonts.css -->
+    {[displayFont, sansFont, monoFont].map((href) => (
+      <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />
+    ))}
   </head>
   <body>
     <canvas id="confettiCanvas" aria-hidden="true"></canvas>

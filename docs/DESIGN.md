@@ -30,6 +30,7 @@
 - **Display (judul Hero):** `Unbounded` (900) — stacked uppercase, `line-height: 0.88`, `letter-spacing: -0.04em`, warna `--ink-display` (`#171715`).
 - **Body & UI:** `Space Grotesk` (400, 500, 600, 700)
 - **Monospace & UI Tags:** `JetBrains Mono` (400, 500, 600, 700) — wajib `font-variant-numeric: tabular-nums` untuk indeks.
+- **Sumber font:** disimpan di situs sendiri lewat paket `@fontsource`, bukan Google Fonts. `src/styles/fonts.css` hanya memuat subset latin; ketiga filenya di-preload di `BaseLayout`.
 
 ## 3. Section Architecture (Fase 1)
 1. **Unified Sticky Navbar (`64px`, `var(--bg)`):**

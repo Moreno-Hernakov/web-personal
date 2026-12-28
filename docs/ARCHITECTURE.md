@@ -79,6 +79,7 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol `Und
     ├── data/
     │   └── portfolio.ts        # Single Source of Truth seluruh teks UI & data
     ├── styles/
+    │   ├── fonts.css           # @font-face tiga font (subset latin, dari paket @fontsource)
     │   └── tokens.css          # Reset, :root, [data-accent], [data-theme], utilities, theme reveal, reduced-motion
     ├── layouts/
     │   └── BaseLayout.astro    # <head> SEO/OG/Twitter/canonical/sitemap/JSON-LD/favicon/fonts, skrip tema inline, #confettiCanvas, #toast, <audio>
