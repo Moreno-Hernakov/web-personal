@@ -63,8 +63,11 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol `Und
 ├── .gitignore                  # node_modules/, dist/, .astro/, .env*
 ├── public/
 │   ├── robots.txt              # Izin crawl + alamat sitemap
+│   ├── favicon.ico             # Ikon 16/32/48 px; versi 16 dan 32 disederhanakan agar terbaca
 │   ├── assets/
-│   │   ├── favicon.svg         # Favicon vektor Soft Neobrutalism
+│   │   ├── favicon.svg         # Ikon utama (vektor, tanpa font). Jika diubah, buat ulang favicon.ico, favicon-96.png, dan apple-touch-icon.png
+│   │   ├── favicon-96.png      # Cadangan PNG 96×96
+│   │   ├── apple-touch-icon.png  # Ikon layar utama iOS 180×180, latar penuh
 │   │   ├── CV-Moreno-Hernakov.pdf  # CV versi publik; hapus nomor HP sebelum mengganti file ini
 │   │   └── og-image.png        # Pratinjau link 1200×630 (statis; buat ulang jika nama atau peran berubah). Keycap di tengah agar aman saat dipotong kotak
 │   └── audio/
