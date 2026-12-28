@@ -6,7 +6,7 @@ import {
 } from '../data/portfolio';
 import { showToast } from './toast';
 
-const ACCENT_STORAGE_KEY = 'portfolio_accent';
+export const ACCENT_STORAGE_KEY = 'portfolio_accent';
 const VALID_ACCENTS: ReadonlySet<AccentPreset> = new Set(['mint', 'amber', 'blue', 'lavender']);
 
 export interface InteractionDeps {
@@ -80,7 +80,7 @@ export function initInteractions(deps: InteractionDeps): void {
   });
 
   /* =========================================================================
-     2. MOBILE DRAWER, MARQUEE PAUSE & BACK TO TOP
+     2. MOBILE DRAWER, MARQUEE PAUSE, COPY EMAIL & BACK TO TOP
      ========================================================================= */
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const mobileDrawer = document.getElementById('mobileDrawer');
@@ -115,6 +115,17 @@ export function initInteractions(deps: InteractionDeps): void {
       'aria-label',
       isPaused ? UI_COPY.marquee.playAria : UI_COPY.marquee.pauseAria,
     );
+  });
+
+  const copyEmailBtn = document.getElementById('copyEmailBtn');
+  copyEmailBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copyEmailBtn.dataset.email ?? '');
+      showToast(UI_COPY.toast.emailCopied);
+    } catch {
+      // Izin ditolak atau halaman tidak dibuka lewat HTTPS
+      showToast(UI_COPY.toast.emailCopyFailed);
+    }
   });
 
   document.getElementById('backToTopBtn')?.addEventListener('click', () => {

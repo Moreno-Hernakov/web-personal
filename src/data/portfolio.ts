@@ -140,10 +140,21 @@ export const UI_COPY = {
   contact: {
     statusTag: '<status> Terbuka untuk Peluang </status>',
     backToTop: '↑ ATAS',
+    copyEmail: 'Salin',
+    copyEmailAria: 'Salin alamat email',
+  },
+  notFound: {
+    title: 'Halaman tidak ditemukan — Moreno Hernakov',
+    code: '404',
+    heading: 'Halaman tidak ditemukan',
+    text: 'Alamat ini salah ketik atau halamannya sudah tidak ada.',
+    cta: '← Kembali ke beranda',
   },
   toast: {
     themePrefix: 'Aksen:',
     renoUnlock: 'Terbuka: Mode RENO! 🚀',
+    emailCopied: 'Email disalin',
+    emailCopyFailed: 'Gagal menyalin email',
   },
 } as const;
 

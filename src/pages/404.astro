@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ACCENT_LABELS, UI_COPY } from '../data/portfolio';
+import { ACCENT_STORAGE_KEY } from '../lib/interactions';
+
+const copy = UI_COPY.notFound;
+const accents = Object.keys(ACCENT_LABELS);
+---
+
+<BaseLayout title={copy.title} noindex>
+  <!-- Halaman ini tidak memuat main.ts, jadi aksen tersimpan dipasang di sini -->
+  <script is:inline define:vars={{ storageKey: ACCENT_STORAGE_KEY, accents }}>
+    try {
+      const accent = localStorage.getItem(storageKey);
+      if (accents.includes(accent)) document.documentElement.dataset.accent = accent;
+    } catch {}
+  </script>
+  <main class="not-found">
+    <p class="not-found-code" aria-hidden="true">{copy.code}</p>
+    <h1 class="not-found-heading">{copy.heading}</h1>
+    <p class="not-found-text">{copy.text}</p>
+    <a href="/" class="btn btn-primary">{copy.cta}</a>
+  </main>
+</BaseLayout>
+
+<style>
+  .not-found {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 2rem 20px;
+    text-align: center;
+  }
+
+  .not-found-code {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(5rem, 22vw, 11rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--ink-display);
+  }
+
+  .not-found-heading {
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .not-found-text {
+    max-width: 44ch;
+    color: var(--muted);
+  }
+</style>

@@ -1,6 +1,6 @@
 ---
 import { version } from '../../package.json';
-import { BGM, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
+import { BGM, EMAIL, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
 ---
 
 <footer class="footer-wrap" id="contact">
@@ -23,6 +23,19 @@ import { BGM, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
             {link.label}
           </a>
         ))}
+      </div>
+
+      <div class="footer-email">
+        <span class="footer-email-address">{EMAIL}</span>
+        <button
+          type="button"
+          class="footer-link-btn hit-area"
+          id="copyEmailBtn"
+          data-email={EMAIL}
+          aria-label={UI_COPY.contact.copyEmailAria}
+        >
+          {UI_COPY.contact.copyEmail}
+        </button>
       </div>
 
       <div class="footer-bottom">
@@ -97,6 +110,21 @@ import { BGM, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
     align-items: center;
     gap: 0.85rem;
     padding-top: 0.25rem;
+  }
+
+  .footer-email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  /* Satu klik memilih seluruh alamat, cadangan jika tombol salin gagal */
+  .footer-email-address {
+    overflow-wrap: anywhere;
+    user-select: all;
   }
 
   .footer-bottom {

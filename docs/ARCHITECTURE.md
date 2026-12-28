@@ -38,7 +38,7 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol `Und
   └── Footer Controls (Progress Bar + Step Pills 01–05 + Live Readout + Prev/Next)
 
 [Contact Footer (#contact)]
-  └── Dark CTA Card + Social Links (Email sebagai tombol utama) + Back to Top
+  └── Dark CTA Card + Social Links (Email sebagai tombol utama) + Alamat Email + Salin + Back to Top
 
 [Global Overlays]
   ├── Toast Notification
@@ -103,6 +103,7 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol `Und
     ├── scripts/
     │   └── main.ts             # Entrypoint tipis pengorkestrasi semua modul src/lib/*
     └── pages/
+        ├── 404.astro           # Halaman tidak ditemukan, dilayani nginx dengan status 404; tidak memuat main.ts
         └── index.astro         # Perakitan semua komponen dan memuat src/scripts/main.ts
 ```
 
@@ -251,7 +252,8 @@ export interface ProjectItem {
 - Jika `SITE_META.title` diubah, pastikan teks yang dicari smoke test di `.github/workflows/deploy.yml` masih ada di HTML. Jika tidak, rilis gagal.
 - Nama situs di Google dan pratinjau link berasal dari `SITE_META.siteName`, dipakai oleh `og:site_name` dan JSON-LD `WebSite`. Schema `WebSite` hanya untuk halaman utama.
 - `jobTitle` dan `worksFor` di JSON-LD diambil dari item `EXPERIENCES` dengan `current: true`. Kota tidak otomatis: ubah `PROFILE.address`, `HERO_META`, title, dan bio bersamaan.
-- `BaseLayout` memasang title, description, dan JSON-LD `ProfilePage` yang sama di semua halaman. Sebelum menambah halaman kedua, jadikan title dan description props, dan pasang `ProfilePage` hanya di halaman utama.
+- `BaseLayout` menerima prop `title` dan `noindex`. `noindex` (dipakai halaman 404) juga menghapus canonical dan JSON-LD.
+- Description dan JSON-LD `ProfilePage` masih sama di semua halaman yang diindeks. Sebelum menambah halaman seperti itu, jadikan description prop, dan pasang `ProfilePage` hanya di halaman utama.
 - `llms.txt` dan blok FAQ khusus AI sengaja tidak dipakai; Google Search mengabaikan `llms.txt`.
 
 ---
@@ -259,5 +261,6 @@ export interface ProjectItem {
 ## 7. Deployment Self-Hosted
 - Jalankan `pnpm build` untuk menghasilkan folder statis `dist/`.
 - Isi `dist/` dilayani dari root path `/` oleh image nginx. Tidak diperlukan runtime Node.js di produksi.
+- `deploy/nginx.conf` menyimpan `/_astro/` di cache selama 1 tahun karena nama filenya ber-hash; HTML selalu dicek ulang. Header keamanan dipasang di tingkat `server`.
 - `site` di `astro.config.mjs` berisi domain produksi dan dipakai untuk URL canonical.
 - Alur rilis, pemasangan server, dan rollback ada di `DEPLOY.md`.

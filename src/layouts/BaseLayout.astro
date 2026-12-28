@@ -8,7 +8,14 @@ import { BGM, SITE_META } from '../data/portfolio';
 import { buildSiteSchema } from '../lib/personSchema';
 import { THEME_STORAGE_KEY } from '../lib/theme';
 
-const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
+interface Props {
+  title?: string;
+  /** Untuk halaman seperti 404: tanpa canonical, JSON-LD, dan indeks Google. */
+  noindex?: boolean;
+}
+
+const { title = SITE_META.title, noindex = false } = Astro.props;
+const canonicalUrl = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
 const ogImageUrl = new URL(SITE_META.ogImage.path, Astro.site).toString();
 const siteSchema = buildSiteSchema(new URL('/', Astro.site).toString());
 ---
@@ -18,7 +25,8 @@ const siteSchema = buildSiteSchema(new URL('/', Astro.site).toString());
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{SITE_META.title}</title>
+    <title>{title}</title>
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="description" content={SITE_META.description} />
     <meta name="theme-color" content={SITE_META.themeColors.light} />
     <!-- Pasang tema sebelum halaman tampil agar tidak berkedip putih -->
@@ -41,11 +49,11 @@ const siteSchema = buildSiteSchema(new URL('/', Astro.site).toString());
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(siteSchema)} />
+    {!noindex && <script is:inline type="application/ld+json" set:html={JSON.stringify(siteSchema)} />}
 
     <!-- Open Graph / Twitter -->
     <meta property="og:site_name" content={SITE_META.siteName} />
-    <meta property="og:title" content={SITE_META.title} />
+    <meta property="og:title" content={title} />
     <meta property="og:description" content={SITE_META.description} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={SITE_META.locale} />
@@ -56,7 +64,7 @@ const siteSchema = buildSiteSchema(new URL('/', Astro.site).toString());
     <meta property="og:image:height" content={String(SITE_META.ogImage.height)} />
     <meta property="og:image:alt" content={SITE_META.ogImage.alt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={SITE_META.title} />
+    <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={SITE_META.description} />
 
     <!-- Font yang tampil di layar pertama; @font-face ada di styles/fonts.css -->
