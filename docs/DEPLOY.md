@@ -13,12 +13,12 @@ Commands use placeholders. Keep real host details out of this repository.
 
 ## Release
 
-Branches are not checked by GitHub Actions, so run the checks locally first. Then merge `development` into `main` and tag the release:
+Branches are not checked by GitHub Actions, so run the checks locally first. Set `version` in `package.json` to the new number without the `v` and commit it; the footer shows it, and the release fails if the tag does not match. Then merge `development` into `main` and tag the release:
 
 ```sh
 pnpm check && pnpm build
 git switch main && git merge --ff-only development && git push origin main
-git tag v1.0.0 && git push origin v1.0.0
+git tag vX.Y.Z && git push origin vX.Y.Z
 git switch development
 ```
 

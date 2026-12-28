@@ -1,4 +1,5 @@
 ---
+import { version } from '../../package.json';
 import { BGM, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
 ---
 
@@ -25,7 +26,7 @@ import { BGM, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
       </div>
 
       <div class="footer-bottom">
-        <div>{PROFILE.copyright}</div>
+        <div>{PROFILE.copyright} • <span class="footer-version">v{version}</span></div>
         <div class="footer-bottom-links">
           <span class="footer-bgm-credit" title={BGM.title}>{BGM.credit}</span>
           <button type="button" class="footer-link-btn hit-area" id="backToTopBtn">
@@ -120,6 +121,10 @@ import { BGM, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
 
   .footer-bgm-credit {
     color: rgba(250, 248, 242, 0.72);
+    white-space: nowrap;
+  }
+
+  .footer-version {
     white-space: nowrap;
   }
 

@@ -68,6 +68,7 @@
 5. **Contact Footer (`#contact`):**
    - Tag status mengecil di lebar `≤480px` dan boleh turun baris agar tidak keluar dari kartu.
    - Dark card `#0E0E0E` dengan shadow `8px 8px 0 var(--accent)`, tautan dari `SOCIAL_LINKS` (`Email` sebagai tombol beraksen, `GitHub`, `LinkedIn`), dan tombol kembali ke atas.
+   - Versi situs tampil di akhir baris copyright, dibaca dari `version` di `package.json` saat build.
 
 *Catatan: Section **Projects**, **FAQ**, dan **About Me terpisah** sengaja tidak dibangun di Fase 1 agar portofolio tetap fokus dan ringkas. Narasi About Me kini menjadi Beat 2 di dalam kolom kiri Hero (`#about`).*
 
