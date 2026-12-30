@@ -546,7 +546,7 @@ export const PROJECTS: ProjectItem[] = [
     badge: 'Untuk perusahaan',
     role: 'Web Developer',
     period: 'Agu 2023 – Mei 2026',
-    summary: 'Internet banking untuk perusahaan, tempat satu transaksi bisa butuh persetujuan lebih dari satu orang.',
+    summary: 'Tiga aplikasi web internet banking perusahaan—nasabah, sysadmin, dan admin bank—tempat transaksi besar butuh beberapa persetujuan.',
     lead: 'Transfer pribadi cukup disetujui satu orang. Transfer perusahaan sering butuh lebih dari itu.',
     stats: [
       { value: '3', label: 'aplikasi web' },
@@ -564,10 +564,10 @@ export const PROJECTS: ProjectItem[] = [
       ],
     },
     highlights: [
-      { title: 'Rekening Dana Nasabah.', text: 'Membangun modul transfer antara satu dan banyak rekening, lengkap dengan unggah file, mutasi, dan ekspor.' },
-      { title: 'Payroll.', text: 'Mengembangkan daftar tujuan transfer massal, termasuk unggah file dan otorisasinya.' },
-      { title: 'Grup perusahaan.', text: 'Mengembangkan fitur penghubung perusahaan induk dan anak beserta persetujuannya.' },
-      { title: 'CI/CD dan keamanan.', text: 'Memperbaiki temuan pentest dan hasil scan, serta menyiapkan pipeline yang memeriksa kode sebelum build.' },
+      { title: 'Rekening Dana Nasabah.', text: 'Membangun modul transfer satu-ke-banyak, banyak-ke-satu, dan banyak-ke-banyak; file CSV dibaca di browser lalu diverifikasi per kelompok sebelum konfirmasi, lengkap dengan mutasi dan ekspor PDF/CSV.' },
+      { title: 'Daftar tujuan & payroll.', text: 'Mengembangkan daftar tujuan transfer tunggal, batch, dan payroll (manual atau unggah file) dengan cek alias ganda serta halaman otorisasi yang membandingkan data lama dan baru.' },
+      { title: 'Grup perusahaan & admin.', text: 'Mengembangkan penghubung perusahaan induk dan anak beserta pilihan perusahaan saat login, juga registrasi perusahaan, pengaturan limit, dan audit trail sysadmin.' },
+      { title: 'CI/CD dan keamanan.', text: 'Memperbaiki temuan pentest dan scan—seperti cookie secure/httponly, header keamanan, captcha lupa password, dan celah XSS—serta menyiapkan pipeline Docker bersama tim yang memeriksa kode sebelum build.' },
     ],
     aside: {
       title: 'Siapa memakai apa',
@@ -579,6 +579,7 @@ export const PROJECTS: ProjectItem[] = [
       ],
       note: 'Sysadmin dipegang perusahaan nasabah, sedangkan web admin dipegang staf bank.',
     },
+    hardest: 'Transaksi massal RDN lewat CSV tidak boleh langsung dikirim begitu saja. File harus dibaca di browser, dipecah menjadi kelompok kecil, dan diverifikasi ke server satu per satu agar kesalahan tertangkap di halaman konfirmasi sebelum uang bergerak.',
     stack: ['Vue.js', 'TypeScript', 'Vuex', 'BootstrapVue', 'GitLab CI/CD', 'Docker', 'Kubernetes', 'Rancher'],
     cardStack: ['Vue.js', 'TypeScript', 'Docker'],
   },
