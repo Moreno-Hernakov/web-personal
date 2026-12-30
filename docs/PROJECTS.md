@@ -101,12 +101,13 @@ Urutan isi. Bagian yang datanya kosong tidak ditampilkan.
 
 - Semua teks berasal dari `src/data/portfolio.ts`. Jangan menulis teks di komponen.
 - **Jangan mengarang** angka, hasil, peran, atau tanggal. Data yang belum ada dibiarkan kosong, dan bagiannya tidak tampil. Jangan menampilkan teks seperti `[Isi: ...]`.
-- Proyek perusahaan ditulis secara umum: peran, stack, dan masalah yang diselesaikan. Tanpa alur internal, contoh hitungan, atau jumlah commit dan repo.
+- Proyek perusahaan ditulis secara umum: peran, stack, dan masalah yang diselesaikan. Tanpa kode, contoh hitungan, atau jumlah commit dan repo. Alur boleh ditulis sebatas praktik umum perbankan, misalnya maker-checker.
 - Peran, periode, dan angka proyek kerja harus sama dengan `EXPERIENCES`.
 - `stb` bercerita tentang barang mangkrak yang jadi berguna, lalu peran tiap bagian. Kondisi fisiknya boleh disebut. Jangan menulis tipe perangkat, versi, alamat, port, hostname, atau akun.
 - Jangan menyebut nama produk internal, nama bank, alamat server, atau isi dokumen perusahaan.
 - Jangan menulis bahwa sebuah sistem sudah dipakai di produksi kecuali pemilik memastikannya.
 - Jangan memakai kata "dari nol" untuk pekerjaan yang dikerjakan bersama tim.
+- `ibank` dan `ibb` masing-masing satu paket: `ibank` berisi web nasabah dan portal admin, `ibb` berisi web nasabah, sysadmin, dan web admin. Di `ibank`, pemilik memperbaiki bug dan mengerjakan login admin; jangan menulis bahwa ia membangun BI-FAST, dashboard, atau CI/CD-nya. CI/CD dan angka `15+` isu keamanan (temuan pentest dan hasil scan) ada di `ibb`.
 - `omnipos` adalah kerja tim. Bagian anggota lain selalu disebut sebagai kerja anggota tim, tanpa nama atau NIM.
 - `Lian-Router` milik ReXooGen. Perannya selalu `Kontributor`, dan tautannya ke daftar PR.
 
