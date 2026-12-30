@@ -9,7 +9,7 @@ Panduan untuk membangun dan mengubah section Projects. Dokumen ini melengkapi `D
 Tiap proyek tampil sebagai **jendela aplikasi**: bilah hitam dengan tiga titik, gambar yang menjelaskan cara kerja sistemnya, lalu teks singkat. Sebagian besar proyek tidak punya tautan publik, jadi gambar dan detailnya yang bercerita.
 
 - Letak: setelah Experience, sebelum Contact. Tag: `<projects> 02 / KARYA </projects>`.
-- Dua tampilan: **Kartu** (bawaan di layar lebar) dan **Daftar** (bawaan di bawah `860px`). Pilihan tidak disimpan.
+- Dua tampilan: **Kartu** (bawaan) dan **Daftar**. Pilihan tidak disimpan. Di bawah `860px` kartu menjadi carousel yang diusap ke samping.
 - Detail dibuka di atas halaman, tanpa pindah alamat.
 
 ## 2. File
@@ -38,6 +38,7 @@ Grid 10 kolom di layar `≥1024px`, jarak `32px 30px`.
 - **Jangan memakai `3|7`.** Kartu kecil tidak muat untuk dua tombol.
 - Proyek baru masuk sebagai `row` dulu. Kalau dinaikkan jadi kartu, turunkan kartu lain supaya jumlahnya tetap genap di bawah jumbo.
 - Di bawah `1024px` semua kartu satu kolom. Di bawah `860px` kartu dan baris dipadatkan: sampul `140px`, stack disembunyikan, dan baris hanya punya tombol Detail. Stack dan tautan repo tetap ada di detail.
+- **Carousel (di bawah `860px`):** murni `scroll-snap` CSS, tanpa menahan gulir halaman. Lebar kartu `86%` (maksimal `420px`) supaya kartu berikutnya mengintip. Skrip hanya mengurus penanda posisi dan tombol `←` `→`.
 
 ### Anatomi
 
@@ -126,6 +127,7 @@ Urutan isi. Bagian yang datanya kosong tidak ditampilkan.
 - [ ] `390×664`, `768×1024`, `1366×768`, `1920×1080`: tidak ada gulir ke samping dan teks tidak terpotong.
 - [ ] Desktop: baris 2 bersusun `4|6`, baris 3 `6|4`, tidak ada ruang kosong di atas tombol kartu lebar.
 - [ ] Keempat aksen di mode terang dan gelap: garis panah, titik, dan batas miring jumbo terbaca.
+- [ ] Carousel di ponsel: usapan berpindah satu kartu, penanda posisi benar sampai kartu terakhir, dan gulir ke bawah di atas kartu tetap menggulir halaman.
 - [ ] Tampilan Daftar memuat semua proyek, dan sampul di detail tetap berwarna saat dibuka dari Daftar.
 - [ ] Detail bisa digulir di `1366×650` dan `390×664`. Baris tombol tetap terlihat.
 - [ ] Detail tertutup dengan Esc, tombol Tutup, dan klik di luar. Fokus kembali ke tombol pembuka.

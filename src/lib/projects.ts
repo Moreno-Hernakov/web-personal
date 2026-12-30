@@ -1,3 +1,45 @@
+/** Penanda posisi dan tombol carousel di ponsel. Usapannya sendiri murni scroll-snap CSS. */
+function initCarousel(section: HTMLElement): void {
+  const track = section.querySelector<HTMLElement>('[data-carousel]');
+  const position = section.querySelector<HTMLElement>('[data-card-position]');
+  if (!track || !position) return;
+
+  const cards = Array.from(track.children) as HTMLElement[];
+  const steps = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-card-step]'));
+  const reducedMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const last = cards.length - 1;
+
+  const currentIndex = (): number => {
+    // Kartu terakhir tidak selalu bisa menempel ke tepi kiri, jadi ujung kanan diperiksa sendiri
+    if (track.scrollLeft > 0 && track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) return last;
+    const step = cards[1].offsetLeft - cards[0].offsetLeft;
+    return step > 0 ? Math.min(last, Math.round(track.scrollLeft / step)) : 0;
+  };
+
+  const update = (): void => {
+    const index = currentIndex();
+    position.textContent = `${index + 1} / ${cards.length}`;
+    steps.forEach((button) => {
+      const target = index + Number(button.dataset.cardStep);
+      button.setAttribute('aria-disabled', String(target < 0 || target > last));
+    });
+  };
+
+  steps.forEach((button) => {
+    button.addEventListener('click', () => {
+      const target = cards[currentIndex() + Number(button.dataset.cardStep)];
+      if (!target) return;
+      track.scrollTo({
+        left: target.offsetLeft - cards[0].offsetLeft,
+        behavior: reducedMotionMQ.matches ? 'instant' : 'smooth',
+      });
+    });
+  });
+
+  track.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+}
+
 /**
  * Section Proyek: pilihan tampilan Kartu/Daftar dan detail di <dialog>.
  * Fokus, Esc, dan elemen di belakang diurus <dialog> bawaan browser.
@@ -13,18 +55,11 @@ export function initProjects(): void {
     viewButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.setView === view)));
   };
 
-  // Bawaan: Daftar di ponsel, Kartu di layar lebar, sampai pengunjung memilih sendiri
-  const phoneMQ = window.matchMedia('(max-width: 859px)');
-  const applyDefaultView = (): void => setView(phoneMQ.matches ? 'list' : 'cards');
-  applyDefaultView();
-  phoneMQ.addEventListener('change', applyDefaultView);
-
   viewButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      phoneMQ.removeEventListener('change', applyDefaultView);
-      setView(button.dataset.setView);
-    });
+    button.addEventListener('click', () => setView(button.dataset.setView));
   });
+
+  initCarousel(section);
 
   const details = Array.from(dialog.querySelectorAll<HTMLElement>('[data-project-detail]'));
 

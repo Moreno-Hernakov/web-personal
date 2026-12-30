@@ -185,6 +185,8 @@ export const UI_COPY = {
     viewAria: 'Tampilan proyek',
     viewCards: 'Kartu',
     viewList: 'Daftar',
+    prevCardAria: 'Kartu proyek sebelumnya',
+    nextCardAria: 'Kartu proyek berikutnya',
     otherTitle: 'Proyek lainnya',
     publicCode: 'Kode publik',
     internalCode: 'Kode internal',

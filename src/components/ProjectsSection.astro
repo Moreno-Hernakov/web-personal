@@ -43,7 +43,7 @@ const repoAria = (item: ProjectItem) => `${copy.viewPrefix} ${item.repo?.label} 
     </div>
 
     <div class="view-cards">
-      <div class="proj-grid">
+      <div class="proj-grid" data-carousel>
         {[...hero, ...cards].map((item) => (
           <article class:list={['proj-card', `is-${item.layout}`]}>
             <div class="proj-bar" aria-hidden="true">
@@ -90,6 +90,13 @@ const repoAria = (item: ProjectItem) => `${copy.viewPrefix} ${item.repo?.label} 
             </div>
           </article>
         ))}
+      </div>
+
+      {/* Hanya tampil di ponsel, saat kartu menjadi carousel */}
+      <div class="proj-carousel-nav">
+        <span class="tabular" data-card-position>1 / {hero.length + cards.length}</span>
+        <button type="button" data-card-step="-1" aria-label={copy.prevCardAria} aria-disabled="true">←</button>
+        <button type="button" data-card-step="1" aria-label={copy.nextCardAria} aria-disabled="false">→</button>
       </div>
 
       <h3 class="proj-other-title">{copy.otherTitle}</h3>
@@ -383,6 +390,8 @@ const repoAria = (item: ProjectItem) => `${copy.viewPrefix} ${item.repo?.label} 
     .is-wide .proj-body { flex: none; }
   }
 
+  .proj-carousel-nav { display: none; }
+
   /* Baris proyek */
   .proj-other-title { margin: 3.5rem 0 0.9rem; font-size: 1.5rem; letter-spacing: -0.02em; }
 
@@ -433,7 +442,42 @@ const repoAria = (item: ProjectItem) => `${copy.viewPrefix} ${item.repo?.label} 
   @media (max-width: 859px) {
     .proj-header { flex-direction: column; align-items: stretch; gap: 1rem; margin-bottom: 1.25rem; }
     .proj-toggle button { flex: 1; }
-    .proj-grid { gap: 20px; }
+
+    /* Carousel: usap ke samping, kartu berikutnya mengintip di kanan.
+       Padding atas dan bawah memberi tempat untuk bayangan kartu. */
+    .proj-grid {
+      --edge: clamp(20px, 4vw, 56px);
+      position: relative;
+      display: flex;
+      gap: 16px;
+      margin-inline: calc(-1 * var(--edge));
+      padding: 4px var(--edge) 12px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--edge);
+      scrollbar-width: none;
+    }
+
+    .proj-grid::-webkit-scrollbar { display: none; }
+    .proj-card { flex: 0 0 min(86%, 420px); scroll-snap-align: start; scroll-snap-stop: always; }
+
+    .proj-carousel-nav { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+    .proj-carousel-nav span { margin-right: auto; color: var(--muted); font: 600 0.85rem var(--font-mono); }
+
+    .proj-carousel-nav button {
+      width: 44px;
+      height: 44px;
+      color: var(--ink);
+      background: var(--surface);
+      border: var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow-sm);
+      font: 600 0.9rem var(--font-mono);
+    }
+
+    .proj-carousel-nav button[aria-disabled="true"] { opacity: 0.45; box-shadow: none; }
+
     .proj-body { gap: 8px; padding: 14px 16px 16px; }
     .proj-name { font-size: 1.35rem; }
     .proj-org { font-size: 0.75rem; }
