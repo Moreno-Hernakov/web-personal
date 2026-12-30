@@ -713,17 +713,34 @@ const firstExp = EXPERIENCES[0];
   }
 
   @media (max-width: 859px) {
-    /* Stage mengisi sisa ruang; padding bawah menampung offset tumpukan + shadow */
+    /* Judul, kartu, dan kontrol tetap berdekatan; sisa layar dibagi di atas dan bawahnya */
+    .exp-sticky {
+      justify-content: center;
+    }
+
+    /* Semua kartu setinggi isi terpanjang, dan menyusut paling jauh ke sisa layar.
+       Padding bawah menampung offset tumpukan + shadow. */
     .deck-viewport {
+      flex: 0 1 auto;
       align-items: stretch;
       padding: 8px 28px 48px 20px;
     }
 
     .deck-stage {
       height: auto;
-      flex: 1;
-      min-height: 0;
       max-height: none;
+    }
+
+    .exp-section:not(.is-list) .deck-stage {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .exp-section:not(.is-list) .exp-card {
+      position: relative;
+      grid-area: 1 / 1;
+      min-width: 0;
+      min-height: 0;
     }
 
     .exp-header-hint {
