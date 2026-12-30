@@ -50,7 +50,6 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 export function initInteractions(deps: InteractionDeps): void {
   const { playSwitchClick, launchConfetti } = deps;
-  const reducedMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   /* =========================================================================
      1. ACCENT COLOR SWITCHER (persisted via localStorage)
      ========================================================================= */
@@ -80,7 +79,7 @@ export function initInteractions(deps: InteractionDeps): void {
   });
 
   /* =========================================================================
-     2. MOBILE DRAWER, MARQUEE PAUSE, COPY EMAIL & BACK TO TOP
+     2. MOBILE DRAWER, MARQUEE PAUSE & COPY EMAIL
      ========================================================================= */
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const mobileDrawer = document.getElementById('mobileDrawer');
@@ -126,10 +125,6 @@ export function initInteractions(deps: InteractionDeps): void {
       // Izin ditolak atau halaman tidak dibuka lewat HTTPS
       showToast(UI_COPY.toast.emailCopyFailed);
     }
-  });
-
-  document.getElementById('backToTopBtn')?.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: reducedMotionMQ.matches ? 'auto' : 'smooth' });
   });
 
   /* =========================================================================

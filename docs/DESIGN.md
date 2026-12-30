@@ -80,6 +80,7 @@
 - **Stagger Entrance:** `460ms cubic-bezier(0.22, 1, 0.36, 1)` dengan jeda `50ms` per elemen.
 - **Asymmetric Exit:** Masuk `240ms` (`ease-out`), keluar `140ms` (`ease-in`).
 - **Theme Reveal:** Tema baru menyebar sebagai lingkaran dari tombol ke seluruh layar (`620ms`, View Transitions API) sambil ikon berputar masuk. Browser tanpa dukungan dan `prefers-reduced-motion: reduce` langsung berganti tanpa animasi.
+- **Lompat Section:** Tautan section dan tombol kembali ke atas yang jalurnya melewati Experience tidak menggulir, tetapi memudar ke tujuan (`230ms`, View Transitions API) dengan navbar tetap diam. Jalur lain tetap scroll halus. Browser tanpa dukungan dan `prefers-reduced-motion: reduce` langsung berpindah.
 - **Tactile Press:** Tombol/kartu menggeser `translate(2px, 2px)` dan menutup hard shadow saat ditekan.
 - **Cascade Stack (Experience):** Posisi kartu ditulis lewat inline `transform`/`opacity` dari satu rAF loop dengan lerp `0.1` per frame (dinormalisasi ke 60fps: `1 - (1 - 0.1)^(dt/16.67)`), berhenti saat selisih `< 0.0005`. Progres target = `(scrollY - expStartY - edgeBuffer) / stepPx` (`stepPx` = `55vh` desktop); plateau `0.28` menahan kartu di tengah sebelum terkelupas. `.exp-card` dan seluruh isinya wajib tanpa `transition` agar gerak tidak bertabrakan dengan loop dan kartu tidak dicat ulang saat bergerak.
 - **Reduced Motion:** Wajib hormati `@media (prefers-reduced-motion: reduce)` — matikan marquee, confetti, dan lerp cascade (progres langsung mengikuti scroll). Sticky cascade tetap aktif karena masih dikendalikan scroll native.

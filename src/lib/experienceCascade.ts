@@ -33,6 +33,8 @@ const LERP = 0.1;
 const FRAME_MS = 1000 / 60;
 const SETTLE_EPS = 0.0005;
 const EDGE_BUFFER_MAX = 120;
+/** Pindah sejauh ini (dalam tinggi layar) dalam satu event berarti lompatan, bukan scroll. */
+const JUMP_SCREENS = 1.5;
 const SNAP_IDLE_MS = 170;
 const HAS_SCROLL_END = 'onscrollend' in window;
 
@@ -464,6 +466,7 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     trackReading();
     if (listMode) return;
     const scrollY = window.scrollY;
+    const jumped = Math.abs(scrollY - lastScrollY) > window.innerHeight * JUMP_SCREENS;
     if (scrollY !== lastScrollY) {
       isScrolling = HAS_SCROLL_END;
       scrollingDown = scrollY > lastScrollY;
@@ -471,7 +474,8 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     }
     targetProgress = progressFromScroll();
 
-    if (reducedMotionMQ.matches) {
+    // Setelah lompatan, kartu langsung di posisi akhir; tanpa ini semuanya berkelebat mengejar
+    if (reducedMotionMQ.matches || jumped) {
       currentProgress = targetProgress;
       render(currentProgress);
       scheduleSnap();

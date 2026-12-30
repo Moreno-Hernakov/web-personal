@@ -37,7 +37,7 @@ pnpm check    # pengecekan tipe TypeScript (tsc --noEmit)
 - [ ] Kontrol sentuh punya area minimal `44px` (`.hit-area`), dan isi drawer/popover yang tertutup tidak bisa difokuskan lewat Tab.
 - [ ] Shortcut aktif sesuai fungsi: `Esc` menutup popover/drawer dan `R-E-N-O` mengaktifkan keycap; tidak ada shortcut Command Palette/CV.
 - [ ] `localStorage` (`portfolio_accent`, `portfolio_theme`) dan `audioCtx.resume()` berfungsi aman; musik latar mati pada kunjungan baru.
-- [ ] `prefers-reduced-motion: reduce` menonaktifkan marquee, konfeti, lerp cascade Experience, dan transisi tema dengan rapi.
+- [ ] `prefers-reduced-motion: reduce` menonaktifkan marquee, konfeti, lerp cascade Experience, transisi tema, dan transisi lompat section dengan rapi.
 - [ ] Section Projects: daftar periksa di [PROJECTS.md](./docs/PROJECTS.md) terpenuhi.
 - [ ] Cascade Experience: kartu aktif lurus `0deg` + hard shadow `8px 8px 0`, kartu belakang miring tipis tanpa shadow, lapis ke-4 tidak terpotong, dan tidak ada wheel lock/`preventDefault`.
 

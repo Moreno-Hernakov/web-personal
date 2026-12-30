@@ -110,6 +110,7 @@ Halaman terdiri dari **5 blok utama** dan toast notification global. Tombol `Und
     │   ├── confetti.ts         # Canvas confetti (patuh prefers-reduced-motion)
     │   ├── experienceCascade.ts # Cascade stack scroll-scrubbed + lerp rAF + reading plateau + tinggi section dinamis
     │   ├── projects.ts         # Pilihan Kartu/Daftar dan buka/tutup/pindah detail proyek
+    │   ├── sectionJump.ts      # Tautan section dan kembali ke atas: lompat bila melewati Experience
     │   └── interactions.ts     # Accent switcher, drawer, popover, dan RENO
     ├── scripts/
     │   └── main.ts             # Entrypoint tipis pengorkestrasi semua modul src/lib/*
@@ -244,7 +245,14 @@ Tipe `ProjectItem` dan array `PROJECTS` ada di `src/data/portfolio.ts`. Urutan a
 - Browser mengabaikan klik selama View Transition berjalan (±620ms).
 - Perubahan tema dari perangkat, `prefers-reduced-motion: reduce`, dan browser tanpa dukungan langsung berganti tanpa animasi.
 
-### 6.5 SEO & Data Terstruktur
+### 6.5 Lompat Section (`src/lib/sectionJump.ts`)
+- Satu listener klik di `document` menangani semua `a[href^="#"]`. Bila jalurnya melewati lebih dari setengah layar di dalam Experience, scroll halus diganti `document.startViewTransition()`; selain itu perilaku browser tidak disentuh.
+- Perpindahan memakai `location.hash`, jadi tombol kembali di browser dan urutan Tab tetap seperti tautan biasa.
+- Tombol kembali dan maju di browser memulihkan posisi secara langsung (Navigation API). Browser tanpa dukungan tetap menggulir halus.
+- Kelas `is-jumping` pada `<html>` memilih animasi `jumpFade`, supaya tidak memakai animasi lingkaran milik transisi tema.
+- `experienceCascade.ts` melewati lerp bila posisi berpindah lebih dari 1,5 layar dalam satu event scroll.
+
+### 6.6 SEO & Data Terstruktur
 - `sitemap-index.xml` hanya dibuat oleh `pnpm build`; di `pnpm dev` alamat itu memang 404. Halaman baru masuk otomatis.
 - Jika `SITE_META.title` diubah, pastikan teks yang dicari smoke test di `.github/workflows/deploy.yml` masih ada di HTML. Jika tidak, rilis gagal.
 - Nama situs di Google dan pratinjau link berasal dari `SITE_META.siteName`, dipakai oleh `og:site_name` dan JSON-LD `WebSite`. Schema `WebSite` hanya untuk halaman utama.
