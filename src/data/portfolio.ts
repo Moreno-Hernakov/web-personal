@@ -498,7 +498,7 @@ export const PROJECTS: ProjectItem[] = [
     badge: '4 Bank',
     role: 'Web Developer',
     period: 'Agu 2023 – Mei 2026',
-    summary: 'Satu paket: web untuk nasabah dan portal admin untuk staf bank. Saya memperbaiki bug dan mengerjakan halaman login admin.',
+    summary: 'Satu paket: web nasabah dan portal admin bank. Saya memperbaiki bug mutasi, merapikan alur transfer, dan mengerjakan login OTP admin.',
     lead: 'Proyek pertama saya di Dwidasa. Satu angka yang salah di mutasi sudah cukup membuat nasabah bertanya ke mana uangnya.',
     stats: [
       { value: '2', label: 'aplikasi web' },
@@ -516,12 +516,23 @@ export const PROJECTS: ProjectItem[] = [
       ],
     },
     highlights: [
-      { title: 'Perbaikan bug.', text: 'Membenahi mutasi rekening, riwayat transaksi, dan form transfer.' },
-      { title: 'BI-FAST.', text: 'Menambahkan kategori tujuan transfer dan simpan alias di alur yang sudah ada.' },
-      { title: 'Login admin.', text: 'Memperbarui halaman login dan membuat lupa password dengan OTP.' },
-      { title: 'Portal admin.', text: 'Memperbarui dashboard, master konten, dan produk tabungan.' },
+      { title: 'Perbaikan bug.', text: 'Membenahi mutasi rekening, saldo akhir, riwayat transaksi, status dan pesan resi, serta form transfer.' },
+      { title: 'BI-FAST.', text: 'Merapikan alur proxy dan non-proxy, menambahkan kategori tujuan transfer, simpan alias, serta konfirmasi dan bukti transaksi di alur yang sudah ada.' },
+      { title: 'Login & lupa password.', text: 'Memperbarui tampilan login admin serta menyiapkan alur lupa password dengan OTP yang responsif dan dialog pesan yang jelas.' },
+      { title: 'Portal admin & UAT.', text: 'Memperbarui dashboard, master konten, biaya, limit, produk tabungan, validasi registrasi, audit trail, serta perbaikan temuan UAT.' },
     ],
-    stack: ['Vue.js', 'Quasar', 'Vuex', 'BootstrapVue', 'Docker', 'GitLab CI/CD'],
+    aside: {
+      title: 'Siapa memakai apa',
+      variant: 'rows',
+      rows: [
+        { label: 'Web nasabah', value: 'Saldo, mutasi, transfer, pembayaran' },
+        { label: 'Portal admin', value: 'Registrasi, limit, biaya, biller, konten' },
+        { label: 'Pemantauan', value: 'Aktivitas nasabah dan audit trail' },
+      ],
+      note: 'Satu portal admin dapat melayani internet banking maupun mobile banking sekaligus.',
+    },
+    hardest: 'Membuka rekening dolar di mutasi tidak bisa asal menampilkan data, karena aturan setiap layar berbeda—salah satunya transfer BI-FAST yang khusus rupiah. Perubahan juga harus menjaga format mata uang, saldo awal-akhir, dan resi transaksi tetap konsisten.',
+    stack: ['Vue.js', 'Quasar', 'Vuex', 'BootstrapVue', 'Docker'],
     cardStack: ['Vue.js', 'Quasar', 'Vuex'],
   },
   {
