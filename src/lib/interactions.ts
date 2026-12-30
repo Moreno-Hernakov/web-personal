@@ -205,6 +205,9 @@ export function initInteractions(deps: InteractionDeps): void {
      4. UNIFIED KEYDOWN ROUTER
      ========================================================================= */
   document.addEventListener('keydown', (e: KeyboardEvent) => {
+    // Detail proyek terbuka: Esc diurus <dialog>, keycap R-E-N-O tidak ikut bunyi
+    if (document.querySelector('dialog[open]')) return;
+
     const isTyping = isTypingTarget(e.target);
 
     // Escape closes the code popover and mobile drawer

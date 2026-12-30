@@ -1,0 +1,348 @@
+---
+import ProjectCover from './ProjectCover.astro';
+import { EMAIL, PROJECTS, UI_COPY } from '../data/portfolio';
+
+const copy = UI_COPY.projects;
+const total = PROJECTS.length;
+---
+
+{/* Satu <dialog> berisi semua detail; src/lib/projects.ts menampilkan satu per satu. */}
+<dialog class="proj-dialog" id="projectDialog">
+  {PROJECTS.map((item, idx) => {
+    const prev = PROJECTS[(idx + total - 1) % total];
+    const next = PROJECTS[(idx + 1) % total];
+    const side = [
+      { label: copy.role, value: item.role },
+      { label: item.repo ? copy.kind : copy.company, value: item.kind ?? item.company },
+      { label: copy.period, value: item.period },
+    ];
+    return (
+      <article
+        class:list={['pd', !item.flow && 'no-flow', !item.aside && 'no-aside']}
+        data-project-detail={item.id}
+        data-title-id={`pdTitle-${item.id}`}
+        hidden
+      >
+        <div class="pd-bar">
+          <i></i><i></i><i></i><span>{item.file}</span>
+          <button type="button" data-close-project>{copy.close}</button>
+        </div>
+
+        <div class="pd-scroll" tabindex="0" role="region" aria-label={`${copy.scrollAria} ${item.title}`}>
+          <div class="pd-art"><ProjectCover id={item.id} scope="detail" tone="hot" /></div>
+          <div class="pd-content">
+            <div class="pd-col">
+              <div>
+                <h2 id={`pdTitle-${item.id}`}>{item.title}</h2>
+                {item.lead && <p class="pd-lead">{item.lead}</p>}
+              </div>
+              {item.stats && (
+                <ul class="pd-stats">
+                  {item.stats.map((stat) => <li><b>{stat.value}</b><span>{stat.label}</span></li>)}
+                </ul>
+              )}
+              <div>
+                <h3>{copy.challenge}</h3>
+                <p>{item.challenge}</p>
+              </div>
+            </div>
+
+            <dl class="pd-side">
+              {side.map((row) => <div><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
+              <div>
+                <dt>{copy.stack}</dt>
+                <dd><ul class="pd-chips">{item.stack.map((tech) => <li>{tech}</li>)}</ul></dd>
+              </div>
+            </dl>
+
+            {item.flow && (
+              <section class="pd-flow">
+                <h3>{item.flow.title}</h3>
+                <ol>
+                  {item.flow.steps.map((step, i) => (
+                    <li>
+                      <i aria-hidden="true">{i + 1}</i>
+                      <div><b>{step.title}</b><p>{step.text}</p></div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            <div class="pd-col pd-work">
+              <div>
+                <h3>{copy.work}</h3>
+                <ul class="pd-list">
+                  {item.highlights.map((point) => (
+                    <li>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L19 7" /></svg>
+                      <span>{point.title && <b>{point.title} </b>}{point.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              {item.hardest && (
+                <div>
+                  <h3>{copy.hardest}</h3>
+                  <p>{item.hardest}</p>
+                </div>
+              )}
+            </div>
+
+            {item.aside && (
+              <aside class:list={['pd-aside', `is-${item.aside.variant}`]}>
+                <h3>{item.aside.title}</h3>
+                <ul>
+                  {item.aside.rows.map((row) => (
+                    <li>
+                      <span>{row.label}</span><b>{row.value}</b>
+                      {item.aside?.variant === 'bars' && <em aria-hidden="true"><i style={`width:${row.value}`}></i></em>}
+                    </li>
+                  ))}
+                </ul>
+                <p>{item.aside.note}</p>
+              </aside>
+            )}
+          </div>
+        </div>
+
+        <div class="pd-foot">
+          <div class="pd-actions">
+            {item.repo ? (
+              <a class="btn btn-primary" href={item.repo.href} target="_blank" rel="noopener noreferrer">{copy.viewPrefix} {item.repo.label} ↗</a>
+            ) : (
+              <a class="btn btn-primary" href={`mailto:${EMAIL}?subject=${encodeURIComponent(`${copy.askSubject} ${item.title}`)}`}>{copy.ask}</a>
+            )}
+            {!item.repo && <span class="pd-note">{copy.ownedCode}</span>}
+          </div>
+          <div class="pd-nav">
+            <span class="tabular">{idx + 1} / {total}</span>
+            <button type="button" data-go-project={prev.id} data-dir="prev" aria-label={`${copy.prevAria}: ${prev.title}`}>←</button>
+            <button type="button" data-go-project={next.id} data-dir="next" aria-label={`${copy.nextAria}: ${next.title}`}>→</button>
+          </div>
+        </div>
+      </article>
+    );
+  })}
+</dialog>
+
+<style>
+  .proj-dialog {
+    width: min(1040px, calc(100vw - 2 * clamp(12px, 3vw, 24px)));
+    max-width: none;
+    height: fit-content;
+    max-height: calc(100dvh - 2 * clamp(12px, 3vw, 24px));
+    margin: auto;
+    padding: 0;
+    overflow: visible;
+    background: none;
+    border: 0;
+    color: var(--ink);
+  }
+
+  .proj-dialog::backdrop { background: rgba(14, 14, 14, 0.62); }
+
+  /* Gutter dipertahankan supaya lebar halaman, dan posisi kartu Experience, tidak bergeser */
+  :global(html:has(.proj-dialog[open])) { overflow: hidden; scrollbar-gutter: stable; }
+
+  .pd {
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+    background: var(--surface);
+    border: var(--border-thick);
+    border-radius: 18px;
+    box-shadow: 10px 10px 0 var(--shadow-color);
+  }
+
+  .pd[hidden] { display: none; }
+  .proj-dialog[open] { animation: pdIn var(--dur-in) var(--ease-out); }
+  @keyframes pdIn { from { transform: translateY(14px) scale(0.97); } }
+
+  .pd-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 52px;
+    padding: 0 4px 0 14px;
+    background: var(--panel);
+    color: var(--on-panel);
+    border-radius: 14px 14px 0 0;
+    font: 500 0.8rem var(--font-mono);
+  }
+
+  .pd-bar > i { width: 10px; height: 10px; border-radius: 50%; background: #FB923C; }
+  .pd-bar > i + i { background: #FACC15; }
+  .pd-bar > i + i + i { background: #4ADE80; }
+  .pd-bar span { margin-left: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pd-bar button { height: 44px; margin-left: auto; padding: 0 14px; font: 600 0.8rem var(--font-mono); white-space: nowrap; }
+  .pd-bar button:focus-visible { outline-color: var(--on-panel); outline-offset: -4px; }
+
+  /* Hanya bagian ini yang bergulir; bilah atas dan kaki selalu terlihat */
+  .pd-scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .pd-scroll:focus-visible { outline-offset: -4px; }
+
+  .pd-art > :global(.proj-cover) {
+    --cover-h: clamp(160px, 30vh, 290px);
+    --art-h: calc(clamp(160px, 30vh, 290px) - 26px);
+  }
+
+  .pd-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 30px 44px;
+    padding: 30px 36px 36px;
+  }
+
+  .pd-col { display: flex; flex-direction: column; gap: 22px; }
+  .pd-content h2 { font-size: 2.25rem; letter-spacing: -0.03em; line-height: 1.1; }
+  .pd-content h3 { margin-bottom: 8px; font-size: 1.12rem; }
+  .pd-content p { color: var(--muted); text-wrap: pretty; }
+  .pd-content .pd-lead { margin-top: 12px; color: var(--ink); font-size: 1.25rem; font-weight: 500; line-height: 1.45; }
+
+  .pd-stats {
+    display: flex;
+    gap: 36px;
+    padding: 14px 0;
+    border-block: 1.5px dashed var(--card-bar);
+    list-style: none;
+  }
+
+  .pd-stats b { display: block; font-size: 1.9rem; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .pd-stats span { color: var(--muted); font-size: 0.88rem; }
+
+  .pd-side > div { padding: 12px 0; border-top: 1.5px dashed var(--card-bar); }
+  .pd-side dt { margin-bottom: 4px; color: var(--muted); font-size: 0.88rem; }
+  .pd-side dd { font-weight: 600; }
+
+  .pd-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; list-style: none; }
+  .pd-chips li { padding: 2px 8px; border: 1.5px solid var(--ink); border-radius: 6px; font: 600 0.75rem/1.6 var(--font-mono); }
+
+  .no-flow .pd-content { grid-template-rows: auto 1fr; }
+  .no-flow .pd-side { grid-column: 2; grid-row: 1 / 3; }
+  .no-aside:not(.no-flow) .pd-work { grid-column: 1 / -1; }
+
+  /* Alur bernomor */
+  .pd-flow { grid-column: 1 / -1; padding: 22px 0 24px; border-block: 1.5px dashed var(--card-bar); }
+  .pd-content .pd-flow h3 { margin-bottom: 16px; }
+  .pd-flow ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 18px; list-style: none; }
+  .pd-flow li { position: relative; display: flex; flex-direction: column; gap: 12px; }
+
+  .pd-flow li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 18px;
+    left: 46px;
+    right: -14px;
+    border-top: 2.5px dashed var(--ink);
+  }
+
+  .pd-flow i {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-sm);
+    font: 700 0.94rem var(--font-mono);
+  }
+
+  .pd-flow li:last-child i { background: var(--accent); color: var(--on-accent); }
+  .pd-flow p { margin-top: 2px; font-size: 0.9rem; line-height: 1.45; }
+
+  .pd-list { display: flex; flex-direction: column; gap: 10px; list-style: none; }
+  .pd-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; color: var(--muted); }
+  .pd-list b { color: var(--ink); font-weight: 600; }
+
+  .pd-list svg {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    fill: none;
+    stroke: var(--accent-text);
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Kotak samping: baris biasa, hitungan, atau batang porsi */
+  .pd-aside { align-self: start; padding: 18px 20px; background: var(--layer-1); border: var(--border); border-radius: 14px; }
+  .pd-aside ul { list-style: none; }
+
+  .pd-aside li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding: 8px 0;
+    border-bottom: 1.5px dashed var(--card-bar);
+    font-size: 0.94rem;
+  }
+
+  .pd-aside li span { color: var(--muted); }
+  .pd-aside li b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .pd-aside > p { padding-top: 10px; font-size: 0.88rem; line-height: 1.45; }
+
+  .pd-aside em { grid-column: 1 / -1; height: 12px; margin-bottom: 4px; overflow: hidden; background: var(--surface); border: var(--border); border-radius: 99px; }
+  .pd-aside em i { display: block; height: 100%; background: var(--accent); }
+
+  .pd-aside.is-sum li:last-child { margin-top: -1.5px; padding-top: 12px; border-top: var(--border); border-bottom: 0; }
+  .pd-aside.is-sum li:last-child span { color: var(--ink); font-weight: 600; }
+  .pd-aside.is-sum li:last-child b { font-size: 1.25rem; letter-spacing: -0.02em; }
+
+  .pd-foot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 24px;
+    border-top: var(--border);
+  }
+
+  .pd-actions, .pd-nav { display: flex; align-items: center; gap: 12px; }
+  .pd-foot .btn { min-height: 44px; line-height: 1.2; }
+  .pd-note, .pd-nav span { color: var(--muted); font: 500 0.8rem var(--font-mono); white-space: nowrap; }
+
+  .pd-nav button {
+    width: 44px;
+    height: 44px;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: 9px;
+    font: 600 0.9rem var(--font-mono);
+  }
+
+  @media (max-width: 859px) {
+    .pd-content { grid-template-columns: minmax(0, 1fr); padding: 22px 18px 28px; }
+    .no-flow .pd-content { grid-template-rows: none; }
+    .no-flow .pd-side, .no-aside:not(.no-flow) .pd-work { grid-column: auto; grid-row: auto; }
+    .pd-content h2 { font-size: 1.75rem; }
+    .pd-content .pd-lead { font-size: 1.12rem; }
+    .pd-stats { gap: 18px; }
+    .pd-stats b { font-size: 1.5rem; }
+    .pd-stats span { display: block; margin-top: 2px; font-size: 0.8rem; line-height: 1.3; }
+
+    /* Alur menjadi urutan ke bawah */
+    .pd-flow ol { grid-auto-flow: row; grid-auto-columns: auto; }
+    .pd-flow li { flex-direction: row; gap: 14px; }
+    .pd-flow li:not(:last-child)::before { top: 44px; right: auto; bottom: -14px; left: 18px; border-top: 0; border-left: 2.5px dashed var(--ink); }
+
+    .pd-foot { gap: 8px; padding: 12px 14px; }
+    .pd-foot .btn { padding-inline: clamp(8px, 3vw, 13px); }
+    .pd-note, .pd-nav span { display: none; }
+    .pd-actions, .pd-nav { gap: 8px; }
+  }
+
+  @media (max-width: 359px) {
+    .pd-foot .btn { font-size: 0.75rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .proj-dialog[open] { animation: none; }
+  }
+</style>

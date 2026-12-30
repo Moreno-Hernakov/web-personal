@@ -29,6 +29,45 @@ export interface ExperienceItem {
   stack: string[];
 }
 
+export type ProjectLayout = 'hero' | 'wide' | 'narrow' | 'row';
+
+export interface ProjectPair {
+  label: string;
+  value: string;
+}
+
+export interface ProjectItem {
+  /** Juga nama file sampul: src/assets/project-covers/<id>.svg */
+  id: string;
+  /** hero = kartu jumbo, wide = 6/10, narrow = 4/10, row = baris "Proyek lainnya". */
+  layout: ProjectLayout;
+  /** Latar sampul kartu lebar. */
+  tone?: 'soft' | 'dark';
+  /** Teks di bilah jendela. */
+  file: string;
+  title: string;
+  company: string;
+  context: string;
+  badge: string;
+  role: string;
+  period: string;
+  /** Pengganti nama perusahaan di detail untuk proyek yang punya repo. */
+  kind?: string;
+  summary: string;
+  lead?: string;
+  challenge: string;
+  stats?: ProjectPair[];
+  flow?: { title: string; steps: { title: string; text: string }[] };
+  highlights: { title?: string; text: string }[];
+  /** sum = baris terakhir jadi total, bars = nilai persen digambar sebagai batang. */
+  aside?: { title: string; variant: 'rows' | 'sum' | 'bars'; rows: ProjectPair[]; note: string };
+  hardest?: string;
+  stack: string[];
+  /** Versi pendek stack untuk kartu. */
+  cardStack?: string[];
+  repo?: { href: string; label: 'Repo' | 'PR' };
+}
+
 export interface SocialLink {
   label: string;
   href: string;
@@ -98,6 +137,7 @@ export const UI_COPY = {
     brandAria: 'Beranda Moreno Hernakov',
     primaryAria: 'Navigasi Utama',
     experience: 'Pengalaman',
+    projects: 'Proyek',
     contact: 'Kontak',
     themeAria: 'Mode gelap',
     accentAria: 'Pemilih warna aksen',
@@ -136,6 +176,37 @@ export const UI_COPY = {
     announceOf: 'dari',
     prevAria: 'Kartu pengalaman sebelumnya',
     nextAria: 'Kartu pengalaman berikutnya',
+  },
+  projects: {
+    sectionAria: 'Proyek',
+    tag: '<projects> 02 / KARYA </projects>',
+    title: 'Proyek Pilihan',
+    subtitle: 'Sistem yang saya bangun dan cara kerjanya.',
+    viewAria: 'Tampilan proyek',
+    viewCards: 'Kartu',
+    viewList: 'Daftar',
+    otherTitle: 'Proyek lainnya',
+    publicCode: 'Kode publik',
+    internalCode: 'Kode internal',
+    ownedCode: 'Kode milik perusahaan',
+    viewPrefix: 'Lihat',
+    detail: 'Detail',
+    detailAria: 'Lihat detail',
+    onGithub: 'di GitHub',
+    ask: 'Tanya Proyek Ini ↗',
+    askSubject: 'Tanya soal proyek',
+    close: 'Tutup ×',
+    scrollAria: 'Isi detail proyek',
+    challenge: 'Tantangan',
+    work: 'Yang saya kerjakan',
+    hardest: 'Bagian tersulit',
+    role: 'Peran',
+    company: 'Perusahaan',
+    kind: 'Jenis',
+    period: 'Periode kerja',
+    stack: 'Tech stack',
+    prevAria: 'Proyek sebelumnya',
+    nextAria: 'Proyek berikutnya',
   },
   contact: {
     statusTag: '<status> Terbuka untuk Peluang </status>',
@@ -363,6 +434,222 @@ export const EXPERIENCES: ExperienceItem[] = [
       },
     ],
     stack: ['AngularJS', 'Laravel', 'Slim Framework', 'WebSocket'],
+  },
+];
+
+export const PROJECTS: ProjectItem[] = [
+  {
+    id: 'core',
+    layout: 'hero',
+    file: 'core-banking',
+    title: 'Platform Core Banking',
+    company: 'Dwidasa Samsara Indonesia',
+    context: 'Core Banking',
+    badge: '~30 Service',
+    role: 'Software Engineer',
+    period: 'Jun 2026 – Kini',
+    summary: 'Sistem inti bank yang mencatat transaksi dan poin nasabah. Saya mengerjakan fiturnya dari backend sampai antarmuka.',
+    lead: 'Nasabah hanya melihat saldo dan poinnya. Di baliknya, setiap perubahan harus tercatat tepat satu kali.',
+    challenge: 'Satu transaksi bisa melewati beberapa service. Kalau ada pesan yang terkirim dua kali, poin dan pembukuannya tetap harus benar.',
+    highlights: [
+      { title: 'Point Reward.', text: 'Membangun poin yang idempoten dan terhubung ke General Ledger.' },
+      { title: 'Maker-checker.', text: 'Mengembangkan persetujuan transaksi SKN/RTGS dan valuta asing sebelum diproses.' },
+      { title: 'Produk codeless.', text: 'Mengerjakan konfigurasi produk dengan Frappe.' },
+      { title: 'Pengujian.', text: 'Menguji alur transaksi dari ujung ke ujung dengan Playwright.' },
+    ],
+    stack: ['Kotlin', 'Spring Boot', 'Kafka', 'PostgreSQL', 'Keycloak', 'Vue 3/Quasar', 'Frappe', 'Playwright', 'Kubernetes'],
+    cardStack: ['Kotlin', 'Spring Boot', 'Kafka', 'PostgreSQL'],
+  },
+  {
+    id: 'ibank',
+    layout: 'narrow',
+    file: 'internet-banking',
+    title: 'Internet Banking',
+    company: 'Dwidasa Samsara Indonesia',
+    context: 'Internet Banking',
+    badge: '4 Bank',
+    role: 'Web Developer',
+    period: 'Agu 2023 – Mei 2026',
+    summary: 'Aplikasi web tempat nasabah mengecek saldo dan mengirim uang. Saya mengembangkan fitur dan menjaga keamanannya.',
+    lead: 'Mengirim uang harus terasa sederhana bagi nasabah, dan tetap aman di setiap langkahnya.',
+    challenge: 'Aplikasi ini dipakai nasabah dari beberapa bank. Fitur baru harus mudah dipakai, dan sistemnya harus lolos uji keamanan sebelum tayang.',
+    highlights: [
+      { title: 'Fitur nasabah.', text: 'Mengembangkan fitur antarmuka dengan Vue.js dan memelihara aplikasinya.' },
+      { title: 'Keamanan.', text: 'Menyelesaikan temuan uji keamanan OWASP hingga sistem lolos audit produksi.' },
+      { title: 'GitLab CI/CD.', text: 'Mengotomatiskan build, pengujian, dan deployment ke Kubernetes.' },
+    ],
+    stack: ['Vue.js', 'GitLab CI/CD', 'Docker', 'Kubernetes', 'Rancher'],
+    cardStack: ['Vue.js', 'Docker', 'GitLab CI/CD'],
+  },
+  {
+    id: 'ibb',
+    layout: 'wide',
+    tone: 'soft',
+    file: 'internet-banking-bisnis',
+    title: 'Internet Banking Bisnis',
+    company: 'Dwidasa Samsara Indonesia',
+    context: 'IBB',
+    badge: 'Untuk perusahaan',
+    role: 'Web Developer',
+    period: 'Agu 2023 – Mei 2026',
+    summary: 'Internet banking untuk perusahaan, tempat satu transaksi bisa butuh persetujuan lebih dari satu orang.',
+    lead: 'Transfer pribadi cukup disetujui satu orang. Transfer perusahaan sering butuh lebih dari itu.',
+    challenge: 'Tiap pengguna di satu perusahaan punya tugas dan hak akses yang berbeda. Tampilannya harus tetap jelas untuk semuanya.',
+    highlights: [
+      { title: 'Antarmuka.', text: 'Mengembangkan dan memelihara fitur aplikasi dengan Vue.js.' },
+      { title: 'Keamanan.', text: 'Memperbaiki temuan dari uji keamanan aplikasi.' },
+      { title: 'Deployment.', text: 'Mengerjakan pipeline GitLab CI/CD untuk aplikasi berbasis Docker.' },
+    ],
+    stack: ['Vue.js', 'GitLab CI/CD', 'Docker', 'Kubernetes', 'Rancher'],
+    cardStack: ['Vue.js', 'Docker', 'GitLab CI/CD'],
+  },
+  {
+    id: 'omnipos',
+    layout: 'wide',
+    tone: 'dark',
+    file: 'omnipos',
+    title: 'OmniPOS',
+    company: 'Proyek kuliah',
+    context: 'Aplikasi kasir',
+    badge: 'Tim 6 orang',
+    role: 'Koordinator Tim & Arsitek',
+    period: 'Nov – Des 2026',
+    kind: 'Proyek akhir mata kuliah Pemrograman Visual',
+    summary: 'Aplikasi kasir desktop yang menyesuaikan diri dengan minimarket, kafe, atau bengkel. Saya mengatur tim dan merancang arsitekturnya.',
+    lead: 'Minimarket menjual barang, kafe meracik bahan, bengkel menjual jasa. Satu aplikasi kasir harus paham ketiganya.',
+    stats: [
+      { value: '6', label: 'orang dalam tim' },
+      { value: '23', label: 'task dibagi' },
+      { value: '138', label: 'skenario uji' },
+    ],
+    challenge: 'Enam orang dengan kemampuan berbeda mengerjakan modul yang saling terkait. Semua harus bisa jalan bersamaan, lalu menyatu tanpa merusak data stok.',
+    flow: {
+      title: 'Supaya enam orang bisa jalan bersamaan',
+      steps: [
+        { title: 'Fondasi', text: 'Database, login, dan menu utama saya selesaikan lebih dulu.' },
+        { title: 'Bagi', text: 'Task dibagi menurut kesulitan, ketergantungan, dan kemampuan anggota.' },
+        { title: 'Dampingi', text: 'Anggota yang belum paham saya ajak training tatap muka.' },
+        { title: 'Gabungkan', text: 'Modul anggota ditinjau, disatukan, lalu diuji.' },
+      ],
+    },
+    highlights: [
+      { title: 'Koordinasi tim.', text: 'Membagi task, menyesuaikannya saat ada yang tidak pas, dan mengambil alih menu utama serta modul pelanggan.' },
+      { title: 'Arsitektur.', text: 'Merancang tiga lapis aplikasi, skema database, dan panduan yang bisa dibaca tim kapan saja.' },
+      { title: 'Inventaris.', text: 'Membuat barang masuk, stok opname, riwayat mutasi, dan transfer antar-cabang yang tidak bisa diproses dua kali.' },
+      { title: 'Integrasi.', text: 'Menggabungkan modul anggota lain, memperbaiki masalah transaksinya, dan menyusun uji integrasi.' },
+    ],
+    aside: {
+      title: 'Siapa mengerjakan apa',
+      variant: 'rows',
+      rows: [
+        { label: 'Koordinasi dan arsitektur', value: 'Saya' },
+        { label: 'Inventaris', value: 'Saya' },
+        { label: 'Pelanggan', value: 'Saya' },
+        { label: 'Kasir dan servis', value: 'Anggota tim' },
+        { label: 'Resep dan laporan', value: 'Anggota tim' },
+        { label: 'Penyiapan toko', value: 'Anggota tim' },
+      ],
+      note: 'Tiap task punya satu penanggung jawab dan branch sendiri, supaya pekerjaan tidak bertabrakan.',
+    },
+    hardest: 'Setiap modul berjalan baik sendiri-sendiri, tetapi saling mengunci saat digabung. Saya menyeragamkan urutan penguncian data, lalu menjadikan kasusnya tes.',
+    stack: ['C#', '.NET Framework', 'Windows Forms', 'MySQL', 'ADO.NET', 'FastReport'],
+    cardStack: ['C#', 'Windows Forms', 'MySQL'],
+    repo: { href: 'https://github.com/Moreno-Hernakov/omnipos', label: 'Repo' },
+  },
+  {
+    id: 'stb',
+    layout: 'narrow',
+    file: 'mini-home-server',
+    title: 'Mini Home Server',
+    company: 'Proyek pribadi',
+    context: 'Self-hosted',
+    badge: 'STB bekas TV',
+    role: 'Pembuat',
+    period: '2026',
+    summary: 'STB bekas TV yang mangkrak di rumah, saya jadikan server daripada sewa VPS yang mahal. Portofolio ini berjalan di atasnya.',
+    lead: 'Daripada menyewa VPS yang mahal, saya hidupkan lagi STB yang sudah tidak terpakai. Halaman yang Anda baca ini berjalan di atasnya.',
+    challenge: 'STB ini dibuat untuk menonton TV, bukan jadi server. Tidak ada HDMI maupun remote, tombol reset rusak, dan tenaganya terbatas.',
+    flow: {
+      title: 'Dari mangkrak jadi server',
+      steps: [
+        { title: 'Mangkrak', text: 'STB bekas TV di rumah, sudah tidak terpakai.' },
+        { title: 'Dirombak', text: 'Dipasangi Linux supaya bisa bekerja sebagai server.' },
+        { title: 'Diisi', text: 'Portofolio ini dijalankan dengan Docker dan nginx.' },
+        { title: 'Online', text: 'Cloudflare Tunnel menghubungkannya ke internet.' },
+      ],
+    },
+    highlights: [
+      { title: 'DevOps.', text: 'Membuat rilis otomatis: versi baru diuji dulu, dan versi lama tetap jalan kalau gagal.' },
+      { title: 'Docker.', text: 'Mengemas situs jadi image ARM64 di GitHub Actions, supaya STB tidak perlu mem-build sendiri.' },
+      { title: 'Networking.', text: 'Membuka situs ke publik tanpa membuka port di router.' },
+    ],
+    aside: {
+      title: 'Siapa mengerjakan apa',
+      variant: 'rows',
+      rows: [
+        { label: 'Armbian', value: 'Sistem operasi Linux' },
+        { label: 'Docker', value: 'Menjalankan situs' },
+        { label: 'nginx', value: 'Menyajikan halaman' },
+        { label: 'systemd', value: 'Mengecek rilis baru' },
+        { label: 'Cloudflare Tunnel', value: 'Pintu masuk pengunjung' },
+      ],
+      note: 'Sekaligus tempat saya belajar DevOps, networking, dan Docker langsung dari praktik.',
+    },
+    stack: ['Armbian', 'Docker', 'nginx', 'systemd', 'Cloudflare Tunnel', 'GitHub Actions'],
+    cardStack: ['Armbian', 'Docker', 'Cloudflare Tunnel'],
+    repo: { href: 'https://github.com/Moreno-Hernakov/web-personal/tree/development/deploy', label: 'Repo' },
+  },
+  {
+    id: 'omp',
+    layout: 'row',
+    file: 'edit-orchestration',
+    title: 'Omp Edit Orchestration',
+    company: 'Proyek pribadi',
+    context: 'Eksperimental',
+    badge: 'Ekstensi terminal',
+    role: 'Pembuat',
+    period: '2026',
+    kind: 'Proyek pribadi, masih eksperimental',
+    summary: 'Perintah terminal untuk mengganti preset model dan agent di Omp, tanpa mengubah konfigurasi satu per satu.',
+    lead: 'Ganti susunan model dan agent lewat satu perintah di terminal.',
+    challenge: 'Mengganti susunan model di Omp berarti mengingat lokasi preset atau mengubah environment variable dengan tangan.',
+    flow: {
+      title: 'Dari preset ke model',
+      steps: [
+        { title: 'Buka', text: 'Jalankan /edit-orchestration di Omp.' },
+        { title: 'Pilih', text: 'Cari preset dan pilih dengan keyboard.' },
+        { title: 'Validasi', text: 'YAML, model, dan kredensial diperiksa dulu.' },
+        { title: 'Aktif', text: 'Model untuk default, plan, dan task ikut berganti.' },
+      ],
+    },
+    highlights: [
+      { text: 'Membuat pemilih preset yang bisa dicari dan dikendalikan dari keyboard.' },
+      { text: 'Memvalidasi YAML, model, dan kredensial sebelum preset diterapkan.' },
+      { text: 'Menulis test untuk pembacaan preset, pemilih, dan penyimpanan pilihan.' },
+    ],
+    stack: ['TypeScript', 'Bun', 'YAML'],
+    repo: { href: 'https://github.com/Moreno-Hernakov/omp-edit-orchestration', label: 'Repo' },
+  },
+  {
+    id: 'lian',
+    layout: 'row',
+    file: 'lian-router',
+    title: 'Lian-Router',
+    company: 'Proyek milik ReXooGen',
+    context: 'Kontribusi',
+    badge: '2 PR digabung',
+    role: 'Kontributor',
+    period: 'Des 2026',
+    kind: 'Kontribusi ke proyek ReXooGen',
+    summary: 'Gateway AI self-hosted: satu alamat untuk banyak penyedia model. Saya memperbaiki DNS, tray Windows, dan integrasi Antigravity.',
+    challenge: 'Koneksi gateway bermasalah setelah jaringan berganti, dan aplikasi tray gagal dibuka di Windows.',
+    highlights: [
+      { text: 'Memulihkan DNS setelah jaringan berganti.' },
+      { text: 'Memperbaiki aplikasi tray yang gagal dibuka di Windows.' },
+      { text: 'Menangani sandbox yang habis dan tool campuran di integrasi Antigravity.' },
+    ],
+    stack: ['TypeScript', 'Bun', 'PostgreSQL'],
+    repo: { href: 'https://github.com/ReXooGen/Lian-Router/pulls?q=is%3Apr+author%3AMoreno-Hernakov', label: 'PR' },
   },
 ];
 

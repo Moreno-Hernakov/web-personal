@@ -15,11 +15,11 @@
 
 ## 2. Peta Halaman & Scope Fase 1
 
-Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol `Unduh CV ↓` di hero mengunduh PDF (`CV_PATH`) secara langsung. Bagian **Projects**, **FAQ**, dan **About Me terpisah** tidak termasuk di Fase 1.
+Halaman terdiri dari **5 blok utama** dan toast notification global. Tombol `Unduh CV ↓` di hero mengunduh PDF (`CV_PATH`) secara langsung. Bagian **FAQ** dan **About Me terpisah** tidak dibangun.
 
 ```text
 [Unified Sticky Navbar (64px)]
-  ├── Brand (RENO.DEV) + Nav (Pengalaman, Kontak)
+  ├── Brand (RENO.DEV) + Nav (Pengalaman, Proyek, Kontak)
   └── Accent Dots (4) + Theme Toggle + BGM Toggle
 
 [Seamless Sticky Split Hero (#hero)]
@@ -36,6 +36,11 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol `Und
   ├── Header (<experience> 01 / PERJALANAN </experience>)
   ├── Deck Viewport + Stage (5 exp-card bertumpuk absolute, cascade kanan-bawah)
   └── Footer Controls (Progress Bar + Step Pills 01–05 + Live Readout + Prev/Next)
+
+[Projects (#projects)]
+  ├── Header (<projects> 02 / KARYA </projects>) + pilihan Kartu/Daftar
+  ├── Kartu: 1 jumbo → 4|6 → 6|4, lalu daftar "Proyek lainnya"
+  └── <dialog> detail (satu proyek tampil)
 
 [Contact Footer (#contact)]
   └── Dark CTA Card + Social Links (Email sebagai tombol utama) + Alamat Email + Salin + Back to Top
@@ -55,6 +60,7 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol `Und
 ├── docs/
 │   ├── ARCHITECTURE.md         # Dokumen ini
 │   ├── DESIGN.md               # Visual identity, tokens, tipografi, section spec, motion
+│   ├── PROJECTS.md            # Aturan section Projects: tampilan, data, dan daftar periksa
 │   ├── DEPLOY.md               # Panduan rilis, pemasangan server, dan rollback
 │   └── UI-UX-AUDIT.md          # Hasil audit tampilan
 ├── astro.config.mjs            # output: 'static', site config, sitemap
@@ -76,6 +82,7 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol `Und
 │   └── prototype.html          # Arsip prototipe HTML lama (di luar src/ & public/, tidak masuk dist/)
 └── src/
     ├── assets/                 # Gambar yang dioptimasi otomatis oleh astro:assets
+    │   └── project-covers/     # SVG sampul proyek, dipasang inline oleh ProjectCover.astro
     ├── data/
     │   └── portfolio.ts        # Single Source of Truth seluruh teks UI & data
     ├── styles/
@@ -90,6 +97,9 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol `Und
     │   ├── RenoKeyboard3D.astro
     │   ├── TechMarquee.astro
     │   ├── ExperienceTimeline.astro
+    │   ├── ProjectsSection.astro   # Header, kartu, dan daftar proyek
+    │   ├── ProjectCover.astro      # Sampul SVG + bentuk geometris
+    │   ├── ProjectDialog.astro     # Detail semua proyek dalam satu <dialog>
     │   └── ContactFooter.astro
     ├── lib/
     │   ├── personSchema.ts     # JSON-LD ProfilePage/Person dari data portfolio.ts (saat build)
@@ -99,6 +109,7 @@ Halaman terdiri dari **4 blok utama** dan toast notification global. Tombol `Und
     │   ├── bgm.ts              # Musik latar opsional: play/pause, fade, status tombol
     │   ├── confetti.ts         # Canvas confetti (patuh prefers-reduced-motion)
     │   ├── experienceCascade.ts # Cascade stack scroll-scrubbed + lerp rAF + reading plateau + tinggi section dinamis
+    │   ├── projects.ts         # Pilihan Kartu/Daftar dan buka/tutup/pindah detail proyek
     │   └── interactions.ts     # Accent switcher, drawer, popover, dan RENO
     ├── scripts/
     │   └── main.ts             # Entrypoint tipis pengorkestrasi semua modul src/lib/*
@@ -166,27 +177,12 @@ Seluruh konstanta berikut diekspor dari `src/data/portfolio.ts`:
 - `KEY_MEANINGS`
 - `TECH_STACK`
 - `EXPERIENCES`
+- `PROJECTS`
 - `SOCIAL_LINKS`
 - `CODE_SNIPPET`
 
-### Ekstensi Masa Depan: `ProjectItem` *(Tidak Dirender di Fase 1)*
-Saat section **Projects** dibutuhkan nanti, tambahkan interface berikut di `src/data/portfolio.ts` dan array `PROJECTS: ProjectItem[]` tanpa mengubah komponen Fase 1:
-```ts
-export interface ProjectItem {
-  id: string;
-  slug: string;
-  title: string;
-  period: string;
-  summary: string;
-  role: string;
-  stack: string[];
-  coverImage?: string; // atau ImageMetadata dari astro:assets (src/assets/projects/*)
-  liveUrl?: string;
-  repoUrl?: string;
-  pdfAttachment?: string; // mis. /assets/projects/case-study.pdf
-  highlights: string[];
-}
-```
+### Data Proyek (`ProjectItem`)
+Tipe `ProjectItem` dan array `PROJECTS` ada di `src/data/portfolio.ts`. Urutan array menentukan urutan kartu, daftar, dan tombol `←` `→` di detail. Arti tiap field dan aturan isinya ada di `PROJECTS.md`.
 
 ---
 
@@ -202,6 +198,7 @@ export interface ProjectItem {
 | `activeIndex` (`number`) | Memori (turunan dari `Math.round(eased)`) | Toggle `.is-active` kartu & step pill, live readout, serta `disabled`/`aria-disabled` tombol `←` dan `→` |
 
 ### Aturan Prioritas Keyboard (`src/lib/interactions.ts`)
+0. **Detail proyek terbuka:** router berhenti lebih awal; `Escape` diurus `<dialog>`.
 1. **`Escape`:** Menutup popover `{ }` dan *mobile drawer*. Panel yang tertutup diberi `inert` agar isinya tidak bisa difokuskan, dan fokus di dalamnya kembali ke tombol pemicu (`setPanelOpen()`).
 2. **`←`, `→`, `Home`, `End`:** Berpindah kartu saat fokus ada di step pill Experience (`src/lib/experienceCascade.ts`).
 3. **`R`, `E`, `N`, `O`:** Memicu keycap 3D dan suara hanya jika tidak sedang mengetik dan tanpa modifier (`Ctrl`/`Cmd`/`Alt`).

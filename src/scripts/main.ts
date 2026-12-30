@@ -4,6 +4,7 @@ import { initBgm } from '../lib/bgm';
 import { initConfetti } from '../lib/confetti';
 import { initExperienceCascade } from '../lib/experienceCascade';
 import { initInteractions } from '../lib/interactions';
+import { initProjects } from '../lib/projects';
 import { initTheme } from '../lib/theme';
 
 initTheme();
@@ -11,6 +12,7 @@ const audio = initAudio();
 initBgm();
 const confetti = initConfetti();
 initExperienceCascade(EXPERIENCES);
+initProjects();
 initInteractions({
   playSwitchClick: audio.playSwitchClick,
   launchConfetti: confetti.launchConfetti,

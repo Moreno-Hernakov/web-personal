@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" role="img" aria-label="STB bekas TV yang berdebu dipasangi Docker, lalu menjalankan portofolio ini"><defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A8A29E" />
+<stop offset="1" stop-color="#57534E" />
+</linearGradient><linearGradient id="gv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C084FC" />
+<stop offset="1" stop-color="#6366F1" />
+</linearGradient><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22C55E" />
+<stop offset="1" stop-color="#0369A1" />
+</linearGradient><linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60A5FA" />
+<stop offset="1" stop-color="#4338CA" />
+</linearGradient></defs>
+<path d="M196 150 H226" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6" />
+<path d="M-9 -7 L0 0 L-9 7" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(232 150)" />
+<path d="M418 150 H448" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6" />
+<path d="M-9 -7 L0 0 L-9 7" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(454 150)" />
+<g transform="translate(24 28) rotate(-3 76 56)"><path d="M52 112 L40 132 M100 112 L112 132" fill="none" stroke="#0E0E0E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="-3" y="12.25" width="152" height="106" rx="12" fill="#0E0E0E" stroke="#0E0E0E" stroke-width="2.5" />
+<rect x="-3" y="7" width="152" height="106" rx="12" fill="url(#gd)" stroke="#0E0E0E" stroke-width="2.5" />
+<rect x="0" y="0" width="152" height="106" rx="12" fill="#78716C" stroke="#0E0E0E" stroke-width="2.5" />
+<rect x="12" y="12" width="128" height="76" rx="6" fill="#292524" stroke="#0E0E0E" stroke-width="2" />
+<path d="M22 44 L38 22" fill="none" stroke="#57534E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M22 60 L30 49" fill="none" stroke="#57534E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="130" cy="97" r="3" fill="#292524" />
+<path d="M152 34 C138 32 122 18 118 0 M152 18 C144 17 136 9 134 0 M152 0 L122 28" fill="none" stroke="#E7E5E4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+<text x="84" y="62" text-anchor="middle" font-size="18" font-weight="700" fill="#A8A29E" font-family="'JetBrains Mono',monospace">z z z</text>
+</g>
+<g transform="translate(20 186) rotate(2 76 22)"><rect x="-3" y="12.25" width="156" height="42" rx="10" fill="#0E0E0E" stroke="#0E0E0E" stroke-width="2.5" />
+<rect x="-3" y="7" width="156" height="42" rx="10" fill="url(#gd)" stroke="#0E0E0E" stroke-width="2.5" />
+<rect x="0" y="0" width="156" height="42" rx="10" fill="#A8A29E" stroke="#0E0E0E" stroke-width="2.5" />
+<circle cx="20" cy="21" r="5.5" fill="#57534E" stroke="#0E0E0E" stroke-width="2" />
+<text x="34" y="27" text-anchor="start" font-size="15" font-weight="700" fill="#44403C" font-family="'JetBrains Mono',monospace">STB</text>
+<path d="M88 13 V29" fill="none" stroke="#57534E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M98 13 V29" fill="none" stroke="#57534E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M108 13 V29" fill="none" stroke="#57534E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M118 13 V29" fill="none" stroke="#57534E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M8 1 q8 -7 16 -1 q10 -8 20 0 q8 -5 14 1" fill="none" stroke="#E7E5E4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M156 26 C146 26 134 14 134 0 M156 0 L138 18" fill="none" stroke="#E7E5E4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g transform="translate(248 70) rotate(-2 80 80)"><g transform="translate(18 0)"><rect x="-3" y="12.25" width="124" height="72" rx="12" fill="#0E0E0E" stroke="#0E0E0E" stroke-width="2.5" />
+<rect x="-3" y="7" width="124" height="72" rx="12" fill="url(#gc)" stroke="#0E0E0E" stroke-width="2.5" />
+<rect x="0" y="0" width="124" height="72" rx="12" fill="#60A5FA" stroke="#0E0E0E" stroke-width="2.5" />
+<text x="62" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#0E0E0E" font-family="'JetBrains Mono',monospace">Docker</text>
+<rect x="16" y="38" width="27" height="22" rx="4" fill="#FACC15" stroke="#0E0E0E" stroke-width="2" />
+<path d="M25 43 V55 M34 43 V55" fill="none" stroke="#0E0E0E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="48" y="38" width="27" height="22" rx="4" fill="#4ADE80" stroke="#0E0E0E" stroke-width="2" />
+<path d="M57 43 V55 M66 43 V55" fill="none" stroke="#0E0E0E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="80" y="38" width="27" height="22" rx="4" fill="#FB923C" stroke="#0E0E0E" stroke-width="2" />
+<path d="M89 43 V55 M98 43 V55" fill="none" stroke="#0E0E0E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g transform="translate(0 92)"><rect x="-3" y="15.75" width="162" height="54" rx="13" fill="#0E0E0E" stroke="#0E0E0E" stroke-width="2.5" />
+<rect x="-3" y="9" width="162" height="54" rx="13" fill="url(#gv)" stroke="#0E0E0E" stroke-width="2.5" />
+<rect x="0" y="0" width="162" height="54" rx="13" fill="#FAF8F2" stroke="#0E0E0E" stroke-width="2.5" />
+<circle cx="22" cy="27" r="7.5" fill="#4ADE80" stroke="#0E0E0E" stroke-width="2.5" />
+<text x="40" y="33" text-anchor="start" font-size="17" font-weight="700" fill="#0E0E0E" font-family="'JetBrains Mono',monospace">STB</text>
+<path d="M90 17 V37" fill="none" stroke="#0E0E0E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M101 17 V37" fill="none" stroke="#0E0E0E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M112 17 V37" fill="none" stroke="#0E0E0E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M123 17 V37" fill="none" stroke="#0E0E0E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="134" y="18" width="17" height="17" rx="4" fill="#0E0E0E" />
+</g></g>
+<g transform="translate(470 44) rotate(2 75 80)"><rect x="-3" y="17.5" width="150" height="164" rx="13" fill="#0E0E0E" stroke="#0E0E0E" stroke-width="2.5" />
+<rect x="-3" y="10" width="150" height="164" rx="13" fill="url(#gb)" stroke="#0E0E0E" stroke-width="2.5" />
+<rect x="0" y="0" width="150" height="164" rx="13" fill="#FFFFFF" stroke="#0E0E0E" stroke-width="2.5" />
+<path d="M0 30 V13 a13 13 0 0 1 13 -13 H137 a13 13 0 0 1 13 13 V30 Z" fill="#0E0E0E" />
+<circle cx="15" cy="15" r="4.3" fill="#FB923C" />
+<circle cx="28" cy="15" r="4.3" fill="#FACC15" />
+<circle cx="41" cy="15" r="4.3" fill="#4ADE80" />
+<text x="75" y="56" text-anchor="middle" font-size="16" font-weight="700" fill="#0E0E0E" font-family="'JetBrains Mono',monospace">Portofolio</text>
+<rect x="26" y="66" width="98" height="7" rx="3.5" fill="#CFC9BB" />
+<rect x="42" y="79" width="66" height="7" rx="3.5" fill="#CFC9BB" />
+<rect x="14" y="98" width="56" height="32" rx="6" fill="#C084FC" stroke="#0E0E0E" stroke-width="2" />
+<rect x="80" y="98" width="56" height="32" rx="6" fill="#FACC15" stroke="#0E0E0E" stroke-width="2" />
+<rect x="14" y="139" width="122" height="8" rx="4" fill="#CFC9BB" />
+</g>
+<g transform="translate(506 204) rotate(-3 52 17)"><rect x="-3" y="8.75" width="106" height="34" rx="17" fill="#0E0E0E" stroke="#0E0E0E" stroke-width="2.5" />
+<rect x="-3" y="5" width="106" height="34" rx="17" fill="url(#gb)" stroke="#0E0E0E" stroke-width="2.5" />
+<rect x="0" y="0" width="106" height="34" rx="17" fill="#4ADE80" stroke="#0E0E0E" stroke-width="2.5" />
+<circle cx="20" cy="17" r="5" fill="#0E0E0E" />
+<text x="33" y="22.5" text-anchor="start" font-size="15" font-weight="700" fill="#0E0E0E" font-family="'JetBrains Mono',monospace">Online</text>
+</g>
+</svg>

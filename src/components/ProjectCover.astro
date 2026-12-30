@@ -1,0 +1,130 @@
+---
+/**
+ * Sampul proyek: SVG di src/assets/project-covers/<id>.svg dipasang inline,
+ * karena garis panahnya memakai var(--ink) supaya ikut mode gelap.
+ */
+interface Props {
+  id: string;
+  /** Pembeda instance, mis. "card" atau "detail". */
+  scope: string;
+  tone?: 'plain' | 'hot' | 'soft' | 'dark';
+  /** Bentuk geometris di belakang ilustrasi. */
+  shapes?: boolean;
+}
+
+const { id, scope, tone = 'plain', shapes = false } = Astro.props;
+
+const files = import.meta.glob<string>('../assets/project-covers/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const raw = files[`../assets/project-covers/${id}.svg`];
+if (!raw) throw new Error(`Sampul proyek "${id}" tidak ditemukan.`);
+
+// Id gradient wajib unik per instance: gradient di dalam elemen display:none
+// tidak bisa dipakai SVG lain yang memakai id sama.
+const prefix = `${scope}-${id}-`;
+const svg = raw
+  .replace(/<linearGradient id="/g, `<linearGradient id="${prefix}`)
+  .replace(/url\(#/g, `url(#${prefix}`);
+
+const dots = Array.from({ length: 18 }, (_, i) => ({
+  x: 470 + (i % 6) * 20,
+  y: 302 + Math.floor(i / 6) * 20,
+}));
+---
+
+<div class:list={['proj-cover', `is-${tone}`, shapes && 'has-shapes']}>
+  {shapes && (
+    <svg class="proj-shapes" viewBox="0 0 760 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path class="shape-a" d="M0 230 A150 150 0 0 1 150 380 L0 380 Z" />
+      <circle class="shape-b" cx="600" cy="20" r="128" />
+      <circle class="shape-line" cx="600" cy="20" r="84" />
+      <path class="shape-a" d="M300 0 H430 L330 100 H200 Z" />
+      <g class="shape-dots">
+        {dots.map((dot) => <circle cx={dot.x} cy={dot.y} r="3.2" />)}
+      </g>
+    </svg>
+  )}
+  <Fragment set:html={svg} />
+</div>
+
+<style>
+  .proj-cover {
+    --cover-h: 268px;
+    --art-h: 240px;
+    position: relative;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: var(--cover-h);
+    padding: 12px;
+    overflow: hidden;
+    border-bottom: var(--border);
+    background-color: var(--layer-1);
+    background-image:
+      linear-gradient(var(--cover-grid, var(--grid-color)) 1px, transparent 1px),
+      linear-gradient(90deg, var(--cover-grid, var(--grid-color)) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: center;
+  }
+
+  .proj-cover > :global(svg:not(.proj-shapes)) {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: var(--art-h);
+    font-family: var(--font-mono);
+  }
+
+  /* --accent sama terangnya di dua mode, jadi garis panah selalu gelap */
+  .is-hot {
+    --ink: var(--on-accent);
+    --cover-grid: color-mix(in srgb, var(--on-accent) 10%, transparent);
+    background-color: var(--accent);
+  }
+
+  .is-soft {
+    background-color: var(--accent-soft);
+  }
+
+  /* --ink dibalik di dalam sampul gelap, supaya garis panah tetap terbaca */
+  .is-dark {
+    --ink: var(--on-panel);
+    --cover-grid: color-mix(in srgb, var(--on-panel) 9%, transparent);
+    background-color: var(--panel);
+  }
+
+  .proj-shapes {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--on-accent);
+    stroke-width: 2.5;
+  }
+
+  .shape-a { fill: color-mix(in srgb, #FFFFFF 34%, transparent); }
+  .shape-b { fill: color-mix(in srgb, var(--on-accent) 10%, transparent); }
+  .shape-dots { fill: var(--on-accent); stroke: none; }
+
+  .is-soft .shape-a { fill: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .is-soft .shape-b { fill: color-mix(in srgb, var(--accent) 25%, transparent); }
+  .is-soft .shape-dots { fill: var(--accent-text); }
+
+  .is-dark .proj-shapes { stroke: var(--accent); transform: scaleX(-1); }
+  .is-dark .shape-a { fill: color-mix(in srgb, var(--accent) 32%, transparent); }
+  .is-dark .shape-b { fill: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .is-dark .shape-dots { fill: var(--accent); }
+
+  @media (max-width: 859px) {
+    .proj-cover {
+      --cover-h: 140px;
+      --art-h: 124px;
+      padding: 8px;
+    }
+  }
+</style>

@@ -1,0 +1,462 @@
+---
+import ProjectCover from './ProjectCover.astro';
+import ProjectDialog from './ProjectDialog.astro';
+import { PROJECTS, UI_COPY, type ProjectItem } from '../data/portfolio';
+
+const copy = UI_COPY.projects;
+const hero = PROJECTS.filter((item) => item.layout === 'hero');
+const cards = PROJECTS.filter((item) => item.layout === 'wide' || item.layout === 'narrow');
+const others = PROJECTS.filter((item) => item.layout === 'row');
+
+/** Ikon baris: teks pendek atau path 24x24. */
+const ICONS: Record<string, { text?: string; path?: string }> = {
+  core: { path: 'M4 4h6v6H4Z M14 4h6v6h-6Z M4 14h6v6H4Z M14 14h6v6h-6Z' },
+  ibank: { path: 'M3 9l9-5 9 5Z M5.5 12v5 M10 12v5 M14 12v5 M18.5 12v5 M3 20h18' },
+  ibb: { path: 'M5 21V4h10v17 M15 9h4v12 M3 21h18 M8.5 8h3 M8.5 12h3 M8.5 16h3' },
+  omnipos: { path: 'M4 11h16v9H4Z M8 11V4h8v7 M8 15h.01 M12 15h.01 M16 15h.01' },
+  omp: { text: '>_' },
+  stb: { path: 'M3 9h18v8H3Z M7 13h.01 M12 11.5v3 M15 11.5v3 M18 11.5v3 M6 17v2 M18 17v2' },
+  lian: { path: 'M3 7h4c5 0 5 10 10 10h4 M3 17h4c5 0 5-10 10-10h4 M18 4l3 3-3 3 M18 14l3 3-3 3' },
+};
+
+const repoAria = (item: ProjectItem) => `${copy.viewPrefix} ${item.repo?.label} ${item.title} ${copy.onGithub}`;
+---
+
+<section class="proj-section" id="projects" aria-label={copy.sectionAria} data-projects data-view="cards">
+  <div class="container">
+    <div class="proj-header">
+      <div class="proj-header-left">
+        <span class="section-tag">{copy.tag}</span>
+        <h2 class="proj-title">{copy.title}</h2>
+        <p class="proj-subtitle">{copy.subtitle}</p>
+      </div>
+      <div class="proj-toggle" role="group" aria-label={copy.viewAria}>
+        <button type="button" data-set-view="cards" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v7H3Z M3 15h10v5H3Z M17 15h4v5h-4Z" /></svg>
+          {copy.viewCards}
+        </button>
+        <button type="button" data-set-view="list" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          {copy.viewList}
+        </button>
+      </div>
+    </div>
+
+    <div class="view-cards">
+      <div class="proj-grid">
+        {[...hero, ...cards].map((item) => (
+          <article class:list={['proj-card', `is-${item.layout}`]}>
+            <div class="proj-bar" aria-hidden="true">
+              <i></i><i></i><i></i><span>{item.file}</span>
+            </div>
+            <div class="proj-main">
+              <div class="proj-art">
+                <ProjectCover
+                  id={item.id}
+                  scope="card"
+                  tone={item.layout === 'hero' ? 'hot' : item.tone ?? 'plain'}
+                  shapes={item.layout !== 'narrow'}
+                />
+              </div>
+              <div class="proj-body">
+                <div class="proj-top">
+                  <span class="proj-badge">{item.badge}</span>
+                  <span class="proj-access">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={item.repo ? 'M8 7l-5 5 5 5 M16 7l5 5-5 5' : 'M5 11h14v9H5Z M8 11V8a4 4 0 0 1 8 0v3'} />
+                    </svg>
+                    {item.repo ? copy.publicCode : copy.internalCode}
+                  </span>
+                </div>
+                <h3 class="proj-name">{item.title}</h3>
+                <p class="proj-org"><b>{item.role}</b><span class="sep"> · </span><span>{item.company}</span></p>
+                <p class="proj-summary">{item.summary}</p>
+                <div class="proj-foot">
+                  <ul class="proj-chips" aria-label={copy.stack}>
+                    {(item.cardStack ?? item.stack).map((tech) => <li>{tech}</li>)}
+                  </ul>
+                  <div class="proj-actions">
+                    <button type="button" class="btn proj-open" data-open-project={item.id} aria-label={`${copy.detailAria} ${item.title}`}>
+                      {copy.viewPrefix} {copy.detail} ↗
+                    </button>
+                    {item.repo && (
+                      <a class="btn btn-primary" href={item.repo.href} target="_blank" rel="noopener noreferrer" aria-label={repoAria(item)}>
+                        {copy.viewPrefix} {item.repo.label} ↗
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <h3 class="proj-other-title">{copy.otherTitle}</h3>
+    </div>
+
+    {/* Daftar yang sama dipakai dua tampilan: di mode kartu hanya baris "row" yang tampil. */}
+    <ul class="proj-rows">
+      {PROJECTS.map((item) => (
+        <li class:list={['proj-row', !others.includes(item) && 'is-carded']}>
+          <span class="proj-icon" aria-hidden="true">
+            {ICONS[item.id]?.path ? <svg viewBox="0 0 24 24"><path d={ICONS[item.id].path} /></svg> : ICONS[item.id]?.text}
+          </span>
+          <div class="proj-row-head">
+            <h3>{item.title}</h3>
+            <p class="proj-org only-cards">{item.company} · {item.context}</p>
+            <p class="proj-org only-list"><b>{item.role}</b><span class="sep"> · </span><span>{item.company}</span></p>
+          </div>
+          <p class="proj-row-text only-cards">{item.summary}</p>
+          <span class="proj-badge only-list">{item.badge}</span>
+          <p class="proj-row-stack only-list">{item.stack.filter((tech) => tech !== item.badge).join(', ')}</p>
+          <div class="proj-row-actions">
+            <button type="button" class="btn" data-open-project={item.id} aria-label={`${copy.detailAria} ${item.title}`}>{copy.detail} ↗</button>
+            {item.repo && (
+              <a class="btn" href={item.repo.href} target="_blank" rel="noopener noreferrer" aria-label={repoAria(item)}>{item.repo.label} ↗</a>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <ProjectDialog />
+</section>
+
+<style>
+  .proj-section {
+    padding: clamp(3rem, 6vw, 4.5rem) 0 clamp(3.5rem, 7vw, 5.5rem);
+  }
+
+  .proj-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .proj-header-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.48rem;
+  }
+
+  .proj-title {
+    font-size: clamp(1.9rem, 3.6vw, 2.85rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+  }
+
+  .proj-subtitle {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Pilihan tampilan */
+  .proj-toggle {
+    flex: none;
+    display: flex;
+    gap: 3px;
+    padding: 3px;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .proj-toggle button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: 8px;
+    font: 700 0.82rem var(--font-mono);
+  }
+
+  .proj-toggle svg { width: 16px; height: 16px; }
+
+  .proj-toggle button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .proj-section[data-view="list"] .view-cards,
+  .proj-section[data-view="cards"] :is(.is-carded, .only-list),
+  .proj-section[data-view="list"] .only-cards {
+    display: none;
+  }
+
+  /* Grid 10 kolom: jumbo penuh, lalu 4|6 dan 6|4 */
+  .proj-grid {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 32px 30px;
+  }
+
+  .proj-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: 16px;
+    box-shadow: 6px 6px 0 var(--shadow-color);
+    transition: transform var(--dur-out) var(--ease-in), box-shadow var(--dur-out) var(--ease-in);
+  }
+
+  .is-hero { grid-column: 1 / -1; }
+  .is-wide { grid-column: span 6; }
+  .is-narrow { grid-column: span 4; }
+
+  .proj-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .proj-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 14px;
+    background: var(--panel);
+    color: var(--on-panel);
+    border-radius: 13px 13px 0 0;
+    font: 500 0.8rem var(--font-mono);
+  }
+
+  .proj-bar i { width: 10px; height: 10px; border-radius: 50%; background: #FB923C; }
+  .proj-bar i + i { background: #FACC15; }
+  .proj-bar i + i + i { background: #4ADE80; }
+  .proj-bar span { margin-left: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .proj-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px 26px 24px;
+  }
+
+  .proj-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .proj-badge {
+    display: inline-block;
+    justify-self: start;
+    padding: 3px 11px;
+    background: var(--accent-soft);
+    border: 1.5px solid var(--ink);
+    border-radius: 99px;
+    font: 600 0.75rem/1.5 var(--font-mono);
+    white-space: nowrap;
+  }
+
+  .proj-access {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font: 500 0.8rem var(--font-mono);
+  }
+
+  .proj-access svg { width: 15px; height: 15px; }
+
+  .proj-name {
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .proj-org {
+    color: var(--muted);
+    font: 500 0.8rem/1.5 var(--font-mono);
+  }
+
+  .proj-org b { color: var(--ink); font-weight: 700; }
+
+  .proj-summary {
+    max-width: 60ch;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .proj-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+
+  .proj-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+  }
+
+  .proj-chips li {
+    padding: 2px 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    font: 600 0.75rem/1.6 var(--font-mono);
+  }
+
+  .proj-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .proj-section .btn { min-height: 44px; line-height: 1.2; }
+
+  /* Seluruh kartu bisa diklik lewat tombol detail; tautan repo tetap di atasnya */
+  .proj-open::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+  .proj-card .proj-open:is(:hover, :active) { transform: none; }
+  .proj-actions a { position: relative; z-index: 1; }
+
+  .proj-card:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--shadow-color); }
+
+  @media (hover: hover) {
+    .proj-card:hover:not(:active) { transform: translate(-2px, -2px); box-shadow: 9px 9px 0 var(--shadow-color); }
+    .proj-card:hover .proj-open { background: var(--accent); color: var(--on-accent); }
+  }
+
+  @media (min-width: 1024px) {
+    /* Jumbo: gambar kiri, teks kanan, batasnya miring */
+    .is-hero .proj-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+
+    .is-hero .proj-art {
+      --slant: 64px;
+      display: flex;
+      background: var(--ink);
+      border-radius: 0 0 0 13px;
+      clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+      overflow: hidden;
+    }
+
+    .is-hero .proj-art > :global(.proj-cover) {
+      --art-h: 300px;
+      flex: 1;
+      min-width: 0;
+      height: auto;
+      min-height: 372px;
+      padding: 16px 56px 16px 16px;
+      border: 0;
+      clip-path: polygon(0 0, calc(100% - 3px) 0, calc(100% - var(--slant) - 3px) 100%, 0 100%);
+    }
+
+    .is-hero .proj-body { justify-content: center; gap: 14px; padding: 30px 34px 30px 26px; }
+    .is-hero .proj-name { font-size: 2.4rem; letter-spacing: -0.035em; line-height: 1.08; }
+    .is-hero .proj-foot { flex-direction: column; align-items: flex-start; gap: 22px; margin-top: 0; padding-top: 0; }
+
+    /* Kartu lebar: gambar mengisi sisa tinggi, tidak ada ruang kosong di atas tombol */
+    .is-wide .proj-art { flex: 1 0 268px; display: flex; }
+    .is-wide .proj-art > :global(.proj-cover) { --art-h: 292px; flex: 1; min-width: 0; height: auto; }
+    .is-wide .proj-body { flex: none; }
+  }
+
+  /* Baris proyek */
+  .proj-other-title { margin: 3.5rem 0 0.9rem; font-size: 1.5rem; letter-spacing: -0.02em; }
+
+  .proj-rows { list-style: none; }
+
+  .proj-row {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 0.8fr) minmax(0, 1.5fr) 232px;
+    align-items: center;
+    gap: 22px;
+    padding: 16px 0;
+    border-top: 1.5px dashed var(--card-bar);
+  }
+
+  .proj-row:last-child { border-bottom: 1.5px dashed var(--card-bar); }
+  .proj-section[data-view="list"] .proj-row { grid-template-columns: 52px minmax(0, 1.35fr) 168px minmax(0, 1.15fr) 232px; }
+
+  .proj-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    font: 700 1rem var(--font-mono);
+  }
+
+  .proj-icon svg { width: 26px; height: 26px; stroke-width: 2.2; }
+  .proj-row h3 { font-size: 1.12rem; line-height: 1.3; }
+  .proj-section[data-view="list"] .proj-row h3 { font-size: 1.25rem; letter-spacing: -0.02em; }
+  .proj-row-text { color: var(--muted); }
+  .proj-row-stack { color: var(--muted); font: 400 0.8rem/1.6 var(--font-mono); }
+  .proj-row-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+  @media (max-width: 1023px) {
+    .is-wide, .is-narrow { grid-column: 1 / -1; }
+    .proj-row,
+    .proj-section[data-view="list"] .proj-row { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 6px 20px; }
+    .proj-icon { grid-row: 1 / 3; }
+    .proj-row-text, .proj-row-stack { grid-column: 2; grid-row: 2; }
+    .proj-row-actions { grid-column: 3; grid-row: 1 / 3; }
+    .proj-row .proj-badge { display: none; }
+  }
+
+  /* Ponsel: kartu dan baris dipadatkan; stack dan tautan repo baris ada di detail */
+  @media (max-width: 859px) {
+    .proj-header { flex-direction: column; align-items: stretch; gap: 1rem; margin-bottom: 1.25rem; }
+    .proj-toggle button { flex: 1; }
+    .proj-grid { gap: 20px; }
+    .proj-body { gap: 8px; padding: 14px 16px 16px; }
+    .proj-name { font-size: 1.35rem; }
+    .proj-org { font-size: 0.75rem; }
+    .proj-summary { font-size: 0.94rem; line-height: 1.5; }
+    .proj-card .proj-chips { display: none; }
+    .proj-actions { flex: 1; flex-wrap: nowrap; gap: 10px; }
+    .proj-actions .btn { flex: 1; padding-inline: 0.5rem; }
+
+    .proj-other-title { margin: 2rem 0 0.75rem; font-size: 1.3rem; }
+    .proj-row,
+    .proj-section[data-view="list"] .proj-row { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 6px 14px; padding: 12px 0; }
+    .proj-section[data-view="list"] .proj-row h3 { font-size: 1.12rem; }
+    .proj-icon { grid-row: 1; }
+    .proj-row-text { grid-column: 1 / -1; font-size: 0.94rem; line-height: 1.5; }
+    .proj-row-actions { grid-row: 1; }
+    .proj-row-actions .btn { padding-inline: 0.8rem; }
+    .proj-row-actions a,
+    .proj-section[data-view="list"] .proj-row-stack { display: none; }
+    .proj-row .only-list > * { display: block; }
+    .proj-row .only-list .sep { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .proj-card { transition: none; }
+  }
+</style>

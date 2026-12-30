@@ -34,7 +34,7 @@
 
 ## 3. Section Architecture (Fase 1)
 1. **Unified Sticky Navbar (`64px`, `var(--bg)`):**
-   - Brand `RENO.DEV`, nav links (`Pengalaman`, `Kontak`).
+   - Brand `RENO.DEV`, nav links (`Pengalaman`, `Proyek`, `Kontak`).
    - 4 Accent Dots, Theme Toggle (bulan/matahari), dan BGM Toggle (ikon speaker, musik latar opsional). Di mobile, Theme Toggle dan BGM Toggle tetap di navbar; Accent Dots di dalam drawer.
 2. **Seamless Sticky Split Hero (`#hero`):**
    - **Background:** Full-width blueprint grid (`48px × 48px`, biru lembut) dengan combined horizontal + vertical mask yang memudar halus ke kiri dan bawah.
@@ -65,7 +65,8 @@
    - **Tidak ada kartu di belakang yang bisa diklik:** hanya kartu `depth < 0.25` yang `pointer-events: auto`.
    - **Controls:** Progress bar (`scaleX` dari progres), step pills `01–05`, live readout, tombol panah `← / →` (`disabled` + `aria-disabled` di ujung). Pill/panah menggulir halaman ke progres kartu target, jadi mekanisme scroll tetap satu (native).
    - **Reduced motion:** lerp dimatikan — progres langsung mengikuti scroll (`currentProgress = targetProgress`).
-5. **Contact Footer (`#contact`):**
+5. **Projects (`#projects`):** satu kartu jumbo, empat kartu bersusun `4|6` lalu `6|4`, daftar "Proyek lainnya", pilihan tampilan Kartu/Daftar, dan detail di `<dialog>`. Aturan lengkap ada di `PROJECTS.md`.
+6. **Contact Footer (`#contact`):**
    - Tag status mengecil di lebar `≤480px` dan boleh turun baris agar tidak keluar dari kartu.
    - Dark card `#0E0E0E` dengan shadow `8px 8px 0 var(--accent)`, tautan dari `SOCIAL_LINKS` (`Email` sebagai tombol beraksen, `GitHub`, `LinkedIn`), dan tombol kembali ke atas.
    - Di bawah tombol kontak, alamat email tampil sebagai teks mono kecil dengan tombol `Salin`; hasilnya diberitahukan lewat toast.
@@ -73,7 +74,7 @@
 
 **Halaman 404:** angka `404` memakai font display, satu kalimat penjelasan, dan tombol kembali ke beranda. Tanpa navbar; tema dan aksen tersimpan tetap dipakai.
 
-*Catatan: Section **Projects**, **FAQ**, dan **About Me terpisah** sengaja tidak dibangun di Fase 1 agar portofolio tetap fokus dan ringkas. Narasi About Me kini menjadi Beat 2 di dalam kolom kiri Hero (`#about`).*
+*Catatan: Section **FAQ** dan **About Me terpisah** sengaja tidak dibangun agar portofolio tetap fokus dan ringkas. Narasi About Me kini menjadi Beat 2 di dalam kolom kiri Hero (`#about`).*
 
 ## 4. Motion System
 - **Stagger Entrance:** `460ms cubic-bezier(0.22, 1, 0.36, 1)` dengan jeda `50ms` per elemen.
