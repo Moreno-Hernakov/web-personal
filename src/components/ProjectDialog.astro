@@ -283,6 +283,8 @@ const total = PROJECTS.length;
     font-size: 0.94rem;
   }
 
+  /* Label mengikuti isinya, nilai yang panjang turun baris */
+  .pd-aside.is-rows li { grid-template-columns: fit-content(60%) minmax(min-content, 1fr); }
   .pd-aside li span { color: var(--muted); }
   .pd-aside li b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
   .pd-aside > p { padding-top: 10px; font-size: 0.88rem; line-height: 1.45; }
