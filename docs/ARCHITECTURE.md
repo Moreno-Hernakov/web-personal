@@ -23,7 +23,7 @@ Halaman terdiri dari **5 blok utama** dan toast notification global. Tombol `Und
   └── Accent Dots (4) + Theme Toggle + BGM Toggle
 
 [Seamless Sticky Split Hero (#hero)]
-  ├── Left Column — Beat 1 Intro (MORENO/HERNAKOV Unbounded + subtitle + 2 meta baris + CTA Lihat Pengalaman ↗)
+  ├── Left Column — Beat 1 Intro (MORENO/HERNAKOV Unbounded + subtitle + 2 meta baris + CTA Unduh CV ↓, Pengalaman ↗, Proyek ↗)
   ├── Gap Napas (~45–55vh) → Beat 2 About (#about, 3 paragraf, paragraf tengah var(--accent-text))
   ├── Right Sticky Column (Frameless 3D Isometric R-E-N-O SVG + { } Code Popover + Arrow Cursor)
   └── <1024px: satu kolom, Beat 1 → keycap R-E-N-O → Beat 2 (.hero-left display: contents + order)
@@ -136,7 +136,7 @@ export interface HeroMetaItem {
 // - headlineLine1 / headlineLine2 → judul bertumpuk Beat 1 (MORENO / HERNAKOV)
 // - heroSubtitle → subtitle Beat 1
 // - bioParagraphs (3 string) → paragraf Beat 2; index 1 memakai var(--accent-text)
-// Field UI_COPY.hero: sectionAria, ctaExperience, ctaCv, keycapsAria, braceAria, closePopoverAria
+// Field UI_COPY.hero: sectionAria, ctaExperience, ctaProjects, ctaCv, keycapsAria, braceAria, closePopoverAria
 
 export interface ExperienceImpact {
   metric: string;

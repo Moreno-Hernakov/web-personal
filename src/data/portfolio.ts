@@ -147,7 +147,8 @@ export const UI_COPY = {
   },
   hero: {
     sectionAria: 'Hero dan Perkenalan',
-    ctaExperience: 'Lihat Pengalaman ↗',
+    ctaExperience: 'Pengalaman ↗',
+    ctaProjects: 'Proyek ↗',
     ctaCv: 'Unduh CV ↓',
     keycapsAria: 'Keycap 3D isometrik interaktif R-E-N-O',
     braceAria: 'Tampilkan atau sembunyikan cuplikan kode engineer.config.ts',

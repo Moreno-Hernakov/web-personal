@@ -27,8 +27,9 @@ import { CV_PATH, HERO_META, PROFILE, UI_COPY } from '../data/portfolio';
         </dl>
 
         <div class="hero-actions stagger" style="--stagger:3">
-          <a href="#experience" class="btn btn-primary hero-cta-btn">{UI_COPY.hero.ctaExperience}</a>
-          <a href={CV_PATH} class="btn hero-cta-btn" download>{UI_COPY.hero.ctaCv}</a>
+          <a href={CV_PATH} class="btn btn-primary hero-cta-btn" download>{UI_COPY.hero.ctaCv}</a>
+          <a href="#experience" class="btn hero-cta-btn">{UI_COPY.hero.ctaExperience}</a>
+          <a href="#projects" class="btn hero-cta-btn">{UI_COPY.hero.ctaProjects}</a>
         </div>
       </div>
 
@@ -214,10 +215,22 @@ import { CV_PATH, HERO_META, PROFILE, UI_COPY } from '../data/portfolio';
     font-size: 0.84rem;
   }
 
-  /* Ponsel sempit: kedua tombol tetap sebaris */
-  @media (max-width: 389px) {
+  /* Ponsel: CV selebar layar, dua jalan pintas berbagi baris di bawahnya */
+  @media (max-width: 559px) {
+    .hero-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+
     .hero-cta-btn {
-      padding-inline: 0.95rem;
+      min-height: 44px;
+      padding: 0.6rem 0.5rem;
+    }
+
+    .hero-cta-btn.btn-primary {
+      grid-column: 1 / -1;
+      padding-block: 0.82rem;
     }
   }
 
