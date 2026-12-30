@@ -526,8 +526,7 @@ export const PROJECTS: ProjectItem[] = [
       variant: 'rows',
       rows: [
         { label: 'Web nasabah', value: 'Saldo, mutasi, transfer, pembayaran' },
-        { label: 'Portal admin', value: 'Registrasi, limit, biaya, biller, konten' },
-        { label: 'Pemantauan', value: 'Aktivitas nasabah dan audit trail' },
+        { label: 'Portal admin', value: 'Registrasi, limit, biaya, konten, dan audit trail' },
       ],
       note: 'Satu portal admin dapat melayani internet banking maupun mobile banking sekaligus.',
     },
