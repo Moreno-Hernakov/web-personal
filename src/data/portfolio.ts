@@ -613,8 +613,8 @@ export const PROJECTS: ProjectItem[] = [
     },
     highlights: [
       { title: 'Koordinasi tim.', text: 'Membagi task, menyesuaikannya saat ada yang tidak pas, dan mengambil alih menu utama serta modul pelanggan.' },
-      { title: 'Arsitektur.', text: 'Merancang tiga lapis aplikasi, skema database, dan panduan yang bisa dibaca tim kapan saja.' },
-      { title: 'Inventaris.', text: 'Membuat barang masuk, stok opname, riwayat mutasi, dan transfer antar-cabang yang tidak bisa diproses dua kali.' },
+      { title: 'Arsitektur.', text: 'Merancang tiga lapis aplikasi (UI, Service, Repository) sehingga kode layar tidak pernah menulis SQL, lengkap dengan skema database dan panduan tim.' },
+      { title: 'Inventaris.', text: 'Membuat barang masuk, stok opname beralasan, riwayat mutasi, dan transfer antar-cabang yang terkunci statusnya—semuanya dalam satu transaksi database agar tidak ada data setengah jadi.' },
       { title: 'Integrasi.', text: 'Menggabungkan modul anggota lain, memperbaiki masalah transaksinya, dan menyusun uji integrasi.' },
     ],
     aside: {
