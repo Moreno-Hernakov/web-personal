@@ -12,7 +12,9 @@ initTheme();
 const audio = initAudio();
 initBgm();
 const confetti = initConfetti();
-initExperienceCascade(EXPERIENCES);
+initExperienceCascade(EXPERIENCES, {
+  playSwitchClick: audio.playSwitchClick,
+});
 initProjects();
 initSectionJump();
 initInteractions({

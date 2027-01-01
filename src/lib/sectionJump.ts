@@ -27,7 +27,7 @@ export function initSectionJump(): void {
 
   /** Seberapa jauh jalur ke `targetY` berada di rentang saat kartu Experience bergerak. */
   const crossesExperience = (targetY: number): boolean => {
-    if (!experience) return false;
+    if (!experience || experience.dataset.stickyActive !== 'true') return false;
     const start = pageTop(experience);
     const end = start + experience.offsetHeight - window.innerHeight;
     const from = Math.min(window.scrollY, targetY);

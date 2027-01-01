@@ -1,470 +1,821 @@
 import { UI_COPY, type ExperienceItem } from '../data/portfolio';
 
-type CascadeConfig = {
-  offsetX: number;
-  offsetY: number;
-  maxVisible: number;
-  tiltDeg: number;
-  tiltTotalDeg: number;
-  stepVh: number;
-  /** Bagian awal tiap segmen yang menahan kartu diam agar nyaman dibaca. */
-  plateau: number;
-  /** 1 = ease-in-out penuh; makin kecil, makin langsung mengikuti jari. */
-  easing: number;
+export interface ExperienceCascadeOptions {
+  playSwitchClick?: () => void;
+}
+
+const LERP = 0.22;
+const FRAME_MS = 1000 / 60;
+const SETTLE_EPS = 0.0005;
+const EDGE_BUFFER_MAX = 56;
+const JUMP_SCREENS = 1.5;
+const SNAP_IDLE_MS = 150;
+const SNAP_THRESHOLD = 0.42;
+const PLATEAU = 0.1;
+const STEP_VH = 0.44;
+const DESKTOP_MIN_WIDTH = 860;
+const ACCORDION_TRANSITION_MS = 260;
+const ACCORDION_SETTLE_MS = 280;
+const HAS_SCROLL_END = 'onscrollend' in window;
+
+type ProgrammaticAnim = {
+  startTs: number;
+  duration: number;
+  startProgress: number;
+  endProgress: number;
+  startScrollY: number;
+  endScrollY: number;
+};
+
+type MobileSpineAnim = {
+  startTs: number;
+  duration: number;
+  startFillPx: number;
+  endFillPx: number;
 };
 
 /**
- * Cascade right-down stack, scrub-linked to native page scroll.
- * No wheel lock, no preventDefault, no scroll-snap: window.scrollY is the only driver.
- *
- * Scroll mapping: progress 0..TOTAL-1 over stepPx = 100svh * stepVh.
- * A rAF loop lerps currentProgress toward targetProgress; transforms use the
- * continuous value (never rounded), rounding is only used for labels/pills.
- *
- * When a card's content does not fit (high zoom, very short windows) the section
- * switches to list mode: cards flow in the page and none of the above runs.
+ * Controller Pinned Vertical Split Timeline untuk section Experience:
+ * - Desktop (>= 860px): sticky scroll vertikal dengan garis progres spine di rail kiri
+ *   dan kartu detail meluncur naik/turun via GPU transform (`translate3d`, `scale`, `opacity`).
+ * - Klik node rail / panah ↑ ↓ memakai satu animasi rAF monotonik (`easeInOutCubic`),
+ *   dibatalkan seketika saat pengguna menggerakkan wheel/touch.
+ * - Mobile (< 860px): Unified Spine Timeline dengan accordion eksklusif (1 kartu terbuka),
+ *   garis progres vertikal mengikuti dot aktif, dan scroll anchoring agar judul selalu terlihat.
+ * - Overflow / zoom 200% desktop: otomatis beralih ke mode daftar `.is-list` tanpa scrollbar internal.
  */
-
-// Nilainya di tokens.css, jadi ikut berganti bersama night mode
-const LAYER_COLORS = [0, 1, 2, 3, 4].map((layer) => `var(--layer-${layer})`);
-const CARD_SHADOW = 'var(--card-shadow)';
-const SCALE_STEP = 0.03;
-const LERP = 0.1;
-const FRAME_MS = 1000 / 60;
-const SETTLE_EPS = 0.0005;
-const EDGE_BUFFER_MAX = 120;
-/** Pindah sejauh ini (dalam tinggi layar) dalam satu event berarti lompatan, bukan scroll. */
-const JUMP_SCREENS = 1.5;
-const SNAP_IDLE_MS = 170;
-const HAS_SCROLL_END = 'onscrollend' in window;
-
-const getConfig = (height: number): CascadeConfig => {
-  const width = window.innerWidth;
-  const short = height <= 780;
-  const desktop = { stepVh: 0.55, plateau: 0.28, easing: 1 };
-
-  if (width >= 1024) {
-    return short
-      ? { ...desktop, offsetX: 36, offsetY: 14, maxVisible: 3, tiltDeg: 0.9, tiltTotalDeg: 2.4 }
-      : { ...desktop, offsetX: 36, offsetY: 23, maxVisible: 4, tiltDeg: 1, tiltTotalDeg: 2.4 };
-  }
-  if (width >= 860) {
-    return short
-      ? { ...desktop, offsetX: 26, offsetY: 12, maxVisible: 3, tiltDeg: 0.8, tiltTotalDeg: 2 }
-      : { ...desktop, offsetX: 26, offsetY: 18, maxVisible: 3, tiltDeg: 0.9, tiltTotalDeg: 2.2 };
-  }
-  return { offsetX: 12, offsetY: 12, maxVisible: 2, tiltDeg: 0, tiltTotalDeg: 0, stepVh: 0.7, plateau: 0.14, easing: 0.5 };
-};
-
-export function initExperienceCascade(experiences: ExperienceItem[]): void {
+export function initExperienceCascade(
+  experiences: ExperienceItem[],
+  options: ExperienceCascadeOptions = {},
+): void {
+  const { playSwitchClick } = options;
   const reducedMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   const navbar = document.querySelector<HTMLElement>('.navbar');
 
   const expSection = document.getElementById('experience');
   const expSticky = document.getElementById('expSticky');
-  const expStage = document.getElementById('expStage');
-  const expProgressFill = document.getElementById('expProgressFill');
-  const expLiveReadout = document.getElementById('expLiveReadout');
+  const expHeaderCounter = document.getElementById('expHeaderCounter');
   const expAnnouncer = document.getElementById('expAnnouncer');
   const expPrevBtn = document.getElementById('expPrevBtn') as HTMLButtonElement | null;
   const expNextBtn = document.getElementById('expNextBtn') as HTMLButtonElement | null;
-  const expCards = Array.from(document.querySelectorAll<HTMLElement>('.exp-card'))
-    .filter((card) => expStage?.contains(card))
-    .sort((a, b) => Number(a.dataset.expIdx ?? 0) - Number(b.dataset.expIdx ?? 0));
-  const stepPills = Array.from(document.querySelectorAll<HTMLButtonElement>('.step-pill'));
-  const cardBodies = expCards.flatMap((card) => card.querySelector<HTMLElement>('.exp-card-body') ?? []);
+
+  if (!expSection || !expSticky) return;
+
+  // Desktop elements
+  const stageZoomEl = expSection.querySelector<HTMLElement>('[data-stage-zoom]');
+  const timelineGrid = expSection.querySelector<HTMLElement>('.timeline-grid');
+  const timelineRail = document.getElementById('timelineRail');
+  const railProgressTrack = expSection.querySelector<HTMLElement>('.rail-progress-track');
+  const timelineRailProgress = document.getElementById('timelineRailProgress');
+
+  const timelineTabs = Array.from(
+    expSection.querySelectorAll<HTMLButtonElement>('[data-timeline-tab]'),
+  ).sort((a, b) => Number(a.dataset.timelineTab ?? 0) - Number(b.dataset.timelineTab ?? 0));
+  const timelineCards = Array.from(
+    expSection.querySelectorAll<HTMLElement>('[data-timeline-card]'),
+  ).sort((a, b) => Number(a.dataset.timelineCard ?? 0) - Number(b.dataset.timelineCard ?? 0));
+  const timelineShadows = timelineCards.map((c) =>
+    c.querySelector<HTMLElement>('.timeline-card-shadow'),
+  );
+
+  // Mobile unified spine accordion elements
+  const careerSpine = document.getElementById('careerSpine');
+  const mobileSpineTrack = expSection.querySelector<HTMLElement>('.mobile-spine-track');
+  const mobileSpineFill = document.getElementById('mobileSpineFill');
+  const spineItems = Array.from(
+    expSection.querySelectorAll<HTMLElement>('[data-spine-item]'),
+  ).sort((a, b) => Number(a.dataset.spineItem ?? 0) - Number(b.dataset.spineItem ?? 0));
+  const spineTriggers = Array.from(
+    expSection.querySelectorAll<HTMLButtonElement>('[data-spine-trigger]'),
+  ).sort((a, b) => Number(a.dataset.spineTrigger ?? 0) - Number(b.dataset.spineTrigger ?? 0));
+  const spineCollapses = spineItems.map((item) =>
+    item.querySelector<HTMLElement>('.spine-collapse'),
+  );
 
   const total = experiences.length;
   const lastIndex = Math.max(0, total - 1);
-  const maxProgress = Math.max(0, total - 1);
   const totalFormatted = String(total).padStart(2, '0');
 
-  // Cache paint-only props so the rAF loop only touches layout-affecting styles each frame
-  const cardPaint = expCards.map(() => ({ background: '', boxShadow: '', visibility: '', pointerEvents: '' }));
+  let listMode = false;
+  let isStickyMode = false;
+  let activeIndex = 0;
+  let mobileOpenIndex = 0;
+  let announcedIndex = 0;
+  let lastEntranceScale = -1;
 
-  let config = getConfig(window.innerHeight);
   let sectionHeight = 0;
   let stepPx = 0;
   let edgeBuffer = 0;
-  let expStartY = 0;
-  let lastNavHeight = -1;
-  let lastWinHeight = -1;
-  let lastWinWidth = -1;
-  let listMode = false;
-  let listIndex = 0;
-  let listTop = 0;
-  let isInView = false;
-  let lastFitWidth = -1;
-  let lastFitHeight = -1;
-
   let targetProgress = 0;
   let currentProgress = 0;
+  let targetEntranceScale = 1;
+  let currentEntranceScale = 1;
+
   let rafId: number | null = null;
   let lastFrameTs = 0;
-  let activeIndex = -1;
-  let announcedIndex = 0;
-  let lastReadoutIndex = -1;
-  let lastProgressRendered = -1;
   let idleTimer = 0;
+  let mobileSyncTimer = 0;
+  let anchorTimer = 0;
+  let currentMobileFillPx = 0;
+  let mobileSpineRafId: number | null = null;
+  let mobileSpineAnim: MobileSpineAnim | null = null;
+  let lockedTargetIdx: number | null = null;
+  let progAnim: ProgrammaticAnim | null = null;
   let isTouching = false;
   let isScrolling = false;
-  let isAutoScrolling = false;
-  let lastScrollY = window.scrollY;
   let scrollingDown = true;
+  let lastScrollY = window.scrollY;
 
   const clampProgress = (value: number): number =>
-    Math.max(0, Math.min(maxProgress, Number.isFinite(value) ? value : 0));
+    Math.max(0, Math.min(lastIndex, Number.isFinite(value) ? value : 0));
 
-  /** Awal tiap segmen diam (plateau baca), lalu kartu bergerak pada sisanya. */
+  const clampIndex = (idx: number): number => Math.max(0, Math.min(lastIndex, idx));
+
+  const easeInOutQuad = (u: number): number =>
+    u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+
+  const easeInOutCubic = (t: number): number =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3);
+
   const computeEased = (progress: number): number => {
-    const clamped = clampProgress(progress);
-    if (maxProgress === 0) return 0;
-    if (clamped >= maxProgress - 0.005) return maxProgress;
+    const c = clampProgress(progress);
+    if (lastIndex === 0) return 0;
+    if (c >= lastIndex - 0.004) return lastIndex;
+    const stepIdx = Math.floor(c);
+    const localT = c - stepIdx;
+    if (localT <= PLATEAU) return stepIdx;
+    const u = (localT - PLATEAU) / (1 - PLATEAU);
+    return stepIdx + u + (easeInOutQuad(u) - u) * 0.72;
+  };
 
-    const stepIdx = Math.floor(clamped);
-    const localT = clamped - stepIdx;
-    const { plateau, easing } = config;
-    if (localT <= plateau) return stepIdx;
+  const getNavHeight = (): number => navbar?.getBoundingClientRect().height || 64;
 
-    const u = (localT - plateau) / (1 - plateau);
-    const eased = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-    return stepIdx + u + (eased - u) * easing;
+  const getExpStartY = (): number =>
+    expSection.getBoundingClientRect().top + window.scrollY - getNavHeight();
+
+  const announce = (idx: number, force = false): void => {
+    const cur = experiences[idx];
+    if (!cur || !expAnnouncer) return;
+    if (!force && idx === announcedIndex) return;
+
+    if (!force) {
+      const rect = expSection.getBoundingClientRect();
+      const middle = window.innerHeight / 2;
+      if (rect.top > middle || rect.bottom < middle) return;
+    }
+
+    announcedIndex = idx;
+    const { announceCard, announceOf } = UI_COPY.experience;
+    expAnnouncer.textContent = `${announceCard} ${idx + 1} ${announceOf} ${total}: ${cur.role}, ${cur.company}`;
   };
 
   const updateControls = (idx: number): void => {
-    if (idx === activeIndex) return;
     activeIndex = idx;
+    const cur = experiences[idx];
     const focused = document.activeElement;
 
-    expCards.forEach((card, i) => {
-      card.classList.toggle('is-active', i === idx);
-      card.setAttribute('aria-hidden', String(i !== idx));
-    });
-    stepPills.forEach((pill, i) => {
-      const isActive = i === idx;
-      pill.classList.toggle('is-active', isActive);
-      pill.setAttribute('aria-selected', String(isActive));
-      pill.tabIndex = isActive ? 0 : -1;
-    });
+    if (expHeaderCounter && cur) {
+      expHeaderCounter.textContent = `${cur.id} / ${totalFormatted}`;
+    }
 
     if (expPrevBtn) {
-      const isDisabled = idx <= 0;
-      expPrevBtn.disabled = isDisabled;
-      expPrevBtn.setAttribute('aria-disabled', String(isDisabled));
+      const disabled = idx <= 0;
+      expPrevBtn.disabled = disabled;
+      expPrevBtn.setAttribute('aria-disabled', String(disabled));
     }
     if (expNextBtn) {
-      const isDisabled = idx >= lastIndex;
-      expNextBtn.disabled = isDisabled;
-      expNextBtn.setAttribute('aria-disabled', String(isDisabled));
-    }
-    // Tombol panah yang baru dinonaktifkan akan membuang fokus keyboard
-    if (focused instanceof HTMLButtonElement && focused.disabled) {
-      stepPills[idx]?.focus({ preventScroll: true });
+      const disabled = idx >= lastIndex;
+      expNextBtn.disabled = disabled;
+      expNextBtn.setAttribute('aria-disabled', String(disabled));
     }
 
-    if (lastReadoutIndex !== idx && expLiveReadout && experiences[idx]) {
-      lastReadoutIndex = idx;
-      const cur = experiences[idx];
-      expLiveReadout.textContent = `${cur.id} / ${totalFormatted} · ${UI_COPY.experience.readoutActivePrefix}: ${cur.company}`;
+    if (focused instanceof HTMLButtonElement && focused.disabled) {
+      timelineTabs[idx]?.focus({ preventScroll: true });
     }
   };
 
-  const render = (progress: number): void => {
-    const eased = computeEased(progress);
-    const { offsetX, offsetY, maxVisible, tiltDeg, tiltTotalDeg } = config;
+  /* =========================================================================
+     DESKTOP SPINE & TRANSFORMS (>= 860px)
+     ========================================================================= */
+  const syncDesktopSpine = (): void => {
+    if (!isStickyMode || !timelineRail || !railProgressTrack) return;
+    const firstDot = timelineTabs[0]?.querySelector<HTMLElement>('.rail-dot');
+    const lastDot = timelineTabs[lastIndex]?.querySelector<HTMLElement>('.rail-dot');
+    if (!firstDot || !lastDot) return;
 
-    expCards.forEach((card, i) => {
-      const rel = i - eased;
-      const paint = cardPaint[i];
-      card.style.zIndex = String(total - i);
+    const railRect = timelineRail.getBoundingClientRect();
+    const scaleY = timelineRail.offsetHeight > 0 ? railRect.height / timelineRail.offsetHeight : 1;
+    const firstRect = firstDot.getBoundingClientRect();
+    const lastRect = lastDot.getBoundingClientRect();
+    const topPx = (firstRect.top + firstRect.height / 2 - railRect.top) / scaleY;
+    const bottomPx = (lastRect.top + lastRect.height / 2 - railRect.top) / scaleY;
+    const heightPx = Math.max(0, bottomPx - topPx);
 
-      if (rel < 0) {
-        // Kartu yang sudah dilewati terkelupas keluar satu arah ke kiri
-        const peel = -rel;
-        card.style.transform = `translate3d(${-peel * 116}%, 0, 0) scale(${Math.max(0, 1 - peel * SCALE_STEP)}) rotate(0deg)`;
-        card.style.opacity = String(Math.max(0, 1 - peel * 1.18));
+    railProgressTrack.style.top = `${topPx.toFixed(1)}px`;
+    railProgressTrack.style.height = `${heightPx.toFixed(1)}px`;
+    railProgressTrack.style.bottom = 'auto';
+  };
 
-        const hidden = peel >= 1.02;
-        const visibility = hidden ? 'hidden' : 'visible';
-        if (visibility !== paint.visibility) {
-          paint.visibility = visibility;
-          card.style.visibility = visibility;
-        }
-        if (paint.background !== LAYER_COLORS[0]) {
-          paint.background = LAYER_COLORS[0];
-          card.style.background = LAYER_COLORS[0];
-        }
-        const shadow = peel < 0.15 ? CARD_SHADOW : 'none';
-        if (shadow !== paint.boxShadow) {
-          paint.boxShadow = shadow;
-          card.style.boxShadow = shadow;
-        }
-        if (paint.pointerEvents !== 'none') {
-          paint.pointerEvents = 'none';
-          card.style.pointerEvents = 'none';
-        }
-      } else {
-        // Tumpukan menunggu di kanan-bawah; depth 0 = kartu aktif lurus sempurna
-        const depth = rel;
-        const layerIdx = Math.min(LAYER_COLORS.length - 1, Math.floor(depth + 0.05));
-        const tx = depth * offsetX;
-        const ty = depth * offsetY;
-        const scale = Math.max(0.75, 1 - depth * SCALE_STEP);
-        const rotation = Math.min(depth * tiltDeg, tiltTotalDeg);
-        const opacity = depth > maxVisible ? Math.max(0, 1 - (depth - maxVisible) * 4) : 1;
-        const hidden = !(depth <= maxVisible + 0.1 && opacity > 0.01);
-
-        card.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale}) rotate(${rotation}deg)`;
-        card.style.opacity = String(opacity);
-
-        const visibility = hidden ? 'hidden' : 'visible';
-        if (visibility !== paint.visibility) {
-          paint.visibility = visibility;
-          card.style.visibility = visibility;
-        }
-        const background = LAYER_COLORS[layerIdx];
-        if (background !== paint.background) {
-          paint.background = background;
-          card.style.background = background;
-        }
-        const shadow = depth < 0.18 ? CARD_SHADOW : 'none';
-        if (shadow !== paint.boxShadow) {
-          paint.boxShadow = shadow;
-          card.style.boxShadow = shadow;
-        }
-        const pointerEvents = depth < 0.25 ? 'auto' : 'none';
-        if (pointerEvents !== paint.pointerEvents) {
-          paint.pointerEvents = pointerEvents;
-          card.style.pointerEvents = pointerEvents;
-        }
-      }
+  const applyDesktopState = (idx: number): void => {
+    timelineTabs.forEach((tab, i) => {
+      const on = i === idx;
+      tab.classList.toggle('is-active', on);
+      tab.dataset.railState = on ? 'active' : i < idx ? 'past' : 'upcoming';
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
     });
 
-    if (expProgressFill && Math.abs(eased - lastProgressRendered) > 0.0001) {
-      lastProgressRendered = eased;
-      // Eased: kontinu saat bergerak, tapi tepat di indeks saat kartu diam di plateau
-      const ratio = maxProgress > 0 ? clampProgress(eased) / maxProgress : 0;
-      expProgressFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    timelineCards.forEach((card, i) => {
+      const on = i === idx;
+      card.classList.toggle('is-active', on);
+      card.setAttribute('aria-hidden', String(!on));
+    });
+  };
+
+  const renderTimelineTransforms = (progress: number, direct = false): void => {
+    if (!isStickyMode) return;
+    const eased = direct ? clampProgress(progress) : computeEased(progress);
+
+    timelineCards.forEach((card, i) => {
+      const rel = i - eased;
+      const absRel = Math.abs(rel);
+      const shadowEl = timelineShadows[i];
+
+      if (absRel > 1.1) {
+        card.style.visibility = 'hidden';
+        card.style.opacity = '0';
+        card.style.pointerEvents = 'none';
+        if (shadowEl) shadowEl.style.opacity = '0';
+        return;
+      }
+
+      const ty = rel * 104;
+      const scale = Math.max(0.95, 1 - absRel * 0.04);
+      const op = Math.max(0, 1 - Math.max(0, absRel - 0.15) * 1.15);
+      const shAlpha = Math.max(0, 1 - absRel * 1.8);
+
+      card.style.transform = `translate3d(0, ${ty}%, 0) scale(${scale})`;
+      card.style.opacity = String(op);
+      card.style.visibility = 'visible';
+      card.style.zIndex = String(10 - Math.min(9, Math.round(absRel * 5)));
+      card.style.pointerEvents = absRel < 0.3 ? 'auto' : 'none';
+      if (shadowEl) shadowEl.style.opacity = String(shAlpha);
+    });
+
+    if (timelineRailProgress) {
+      const ratio = lastIndex > 0 ? clampProgress(eased) / lastIndex : 0;
+      timelineRailProgress.style.transform = `scaleY(${ratio.toFixed(4)})`;
+    }
+  };
+
+  /* =========================================================================
+     MOBILE UNIFIED SPINE ACCORDION (< 860px)
+     ========================================================================= */
+  const stopMobileSpineAnim = (): void => {
+    mobileSpineAnim = null;
+    if (mobileSpineRafId !== null) {
+      window.cancelAnimationFrame(mobileSpineRafId);
+      mobileSpineRafId = null;
+    }
+  };
+
+  const measureMobileSpineTrack = (): { firstCy: number; totalHeight: number } | null => {
+    if (!careerSpine || !mobileSpineTrack) return null;
+    const firstDot = spineItems[0]?.querySelector<HTMLElement>('.spine-node');
+    const lastDot = spineItems[lastIndex]?.querySelector<HTMLElement>('.spine-node');
+    if (!firstDot || !lastDot) return null;
+
+    const spineRect = careerSpine.getBoundingClientRect();
+    const firstRect = firstDot.getBoundingClientRect();
+    const lastRect = lastDot.getBoundingClientRect();
+
+    const firstCy = firstRect.top + firstRect.height / 2 - spineRect.top;
+    const lastCy = lastRect.top + lastRect.height / 2 - spineRect.top;
+    const totalHeight = Math.max(0, lastCy - firstCy);
+    const centerX = firstRect.left + firstRect.width / 2 - spineRect.left;
+
+    mobileSpineTrack.style.left = `${(centerX - 1.5).toFixed(1)}px`;
+    mobileSpineTrack.style.top = `${firstCy.toFixed(1)}px`;
+    mobileSpineTrack.style.height = `${totalHeight.toFixed(1)}px`;
+    mobileSpineTrack.style.bottom = 'auto';
+
+    return { firstCy, totalHeight };
+  };
+
+  const applyMobileFillPx = (fillPx: number, totalHeight: number): void => {
+    const clampedFill = Math.max(0, fillPx);
+    currentMobileFillPx = clampedFill;
+    if (!mobileSpineFill) return;
+    const ratio = totalHeight > 0 ? Math.max(0, Math.min(1, clampedFill / totalHeight)) : 0;
+    mobileSpineFill.style.transform = `scaleY(${ratio.toFixed(4)})`;
+  };
+
+  const computeFinalMobileFillPx = (openIdx: number): number => {
+    if (openIdx <= 0 || !careerSpine) return 0;
+    const firstDot = spineItems[0]?.querySelector<HTMLElement>('.spine-node');
+    const targetDot = spineItems[openIdx]?.querySelector<HTMLElement>('.spine-node');
+    if (!firstDot || !targetDot) return 0;
+
+    const spineRect = careerSpine.getBoundingClientRect();
+    const firstRect = firstDot.getBoundingClientRect();
+    const targetRect = targetDot.getBoundingClientRect();
+
+    const firstCy = firstRect.top + firstRect.height / 2 - spineRect.top;
+    const targetCy = targetRect.top + targetRect.height / 2 - spineRect.top;
+
+    let collapsingAbove = 0;
+    for (let i = 0; i < openIdx; i += 1) {
+      collapsingAbove += spineCollapses[i]?.getBoundingClientRect().height ?? 0;
     }
 
-    updateControls(Math.min(lastIndex, Math.max(0, Math.round(eased))));
+    return Math.max(0, targetCy - firstCy - collapsingAbove);
+  };
+
+  const syncMobileSpine = (): void => {
+    if (isStickyMode || listMode) return;
+    const geom = measureMobileSpineTrack();
+    if (!geom) return;
+
+    if (mobileOpenIndex < 0) {
+      applyMobileFillPx(0, geom.totalHeight);
+      return;
+    }
+
+    const activeDot = spineItems[mobileOpenIndex]?.querySelector<HTMLElement>('.spine-node');
+    if (!activeDot || !careerSpine) return;
+    const spineRect = careerSpine.getBoundingClientRect();
+    const activeRect = activeDot.getBoundingClientRect();
+    const activeCy = activeRect.top + activeRect.height / 2 - spineRect.top;
+    applyMobileFillPx(Math.max(0, activeCy - geom.firstCy), geom.totalHeight);
+  };
+
+  const stepMobileSpineAnim = (ts: number): void => {
+    mobileSpineRafId = null;
+    const anim = mobileSpineAnim;
+    if (!anim || isStickyMode || listMode) {
+      mobileSpineAnim = null;
+      return;
+    }
+
+    const rawT = Math.min(1, Math.max(0, (ts - anim.startTs) / anim.duration));
+    const easedT = easeOutCubic(rawT);
+    const nextFillPx = anim.startFillPx + (anim.endFillPx - anim.startFillPx) * easedT;
+
+    const geom = measureMobileSpineTrack();
+    if (geom) applyMobileFillPx(nextFillPx, geom.totalHeight);
+
+    if (rawT < 1) {
+      mobileSpineRafId = window.requestAnimationFrame(stepMobileSpineAnim);
+    } else {
+      mobileSpineAnim = null;
+      syncMobileSpine();
+    }
+  };
+
+  const applyMobileAccordionState = (openIdx: number, animate = false): void => {
+    const isInteractiveMobile = !isStickyMode && !listMode;
+    const shouldAnimate = animate && isInteractiveMobile && !reducedMotionMQ.matches;
+
+    let startFillPx = 0;
+    let endFillPx = 0;
+    if (shouldAnimate) {
+      startFillPx = currentMobileFillPx;
+      endFillPx = computeFinalMobileFillPx(openIdx);
+    }
+
+    spineItems.forEach((item, i) => {
+      const on = openIdx >= 0 && i === openIdx;
+      item.classList.toggle('is-open', on);
+      item.dataset.spineState =
+        openIdx < 0 ? 'upcoming' : on ? 'active' : i < openIdx ? 'past' : 'upcoming';
+      const card = item.querySelector<HTMLElement>('.list-card');
+      card?.classList.toggle('is-active', on);
+    });
+
+    spineTriggers.forEach((trigger, i) => {
+      trigger.setAttribute('aria-expanded', String(listMode || (openIdx >= 0 && i === openIdx)));
+    });
+
+    spineCollapses.forEach((panel, i) => {
+      if (!panel) return;
+      panel.inert = isInteractiveMobile && (openIdx < 0 || i !== openIdx);
+    });
+
+    stopMobileSpineAnim();
+    if (mobileSyncTimer !== 0) {
+      window.clearTimeout(mobileSyncTimer);
+      mobileSyncTimer = 0;
+    }
+
+    if (shouldAnimate) {
+      mobileSpineAnim = {
+        startTs: performance.now(),
+        duration: ACCORDION_TRANSITION_MS,
+        startFillPx,
+        endFillPx,
+      };
+      mobileSpineRafId = window.requestAnimationFrame(stepMobileSpineAnim);
+      mobileSyncTimer = window.setTimeout(() => {
+        mobileSyncTimer = 0;
+        if (mobileSpineAnim === null) syncMobileSpine();
+      }, ACCORDION_SETTLE_MS + 40);
+    } else if (isInteractiveMobile) {
+      syncMobileSpine();
+      window.requestAnimationFrame(syncMobileSpine);
+    }
+  };
+
+  const selectMobileIndex = (rawIdx: number): void => {
+    if (isStickyMode || listMode) return;
+    const idx = clampIndex(rawIdx);
+    playSwitchClick?.();
+
+    if (idx === mobileOpenIndex) {
+      mobileOpenIndex = -1;
+      if (anchorTimer !== 0) {
+        window.clearTimeout(anchorTimer);
+        anchorTimer = 0;
+      }
+      applyMobileAccordionState(-1, true);
+      return;
+    }
+
+    mobileOpenIndex = idx;
+    activeIndex = idx;
+    applyDesktopState(idx);
+    applyMobileAccordionState(idx, true);
+    updateControls(idx);
+    announce(idx, true);
+
+    if (anchorTimer !== 0) window.clearTimeout(anchorTimer);
+    const delay = reducedMotionMQ.matches ? 0 : ACCORDION_SETTLE_MS;
+    anchorTimer = window.setTimeout(() => {
+      anchorTimer = 0;
+      const targetItem = spineItems[idx];
+      if (!targetItem) return;
+      const safeTop = getNavHeight() + 14;
+      const rect = targetItem.getBoundingClientRect();
+      if (rect.top < safeTop || rect.top > window.innerHeight * 0.65) {
+        const destY = Math.max(0, window.scrollY + rect.top - safeTop);
+        window.scrollTo({
+          top: destY,
+          behavior: reducedMotionMQ.matches ? 'instant' : 'smooth',
+        });
+      }
+      syncMobileSpine();
+    }, delay);
+  };
+
+  /* =========================================================================
+     SHARED FRAME, SCROLL & PROGRAMMATIC MOTION
+     ========================================================================= */
+  const renderEntranceScale = (scale: number): void => {
+    if (!stageZoomEl || Math.abs(scale - lastEntranceScale) < 0.0004) return;
+    lastEntranceScale = scale;
+    stageZoomEl.style.transform = reducedMotionMQ.matches ? 'none' : `scale(${scale.toFixed(4)})`;
+  };
+
+  const clearInlineStyles = (): void => {
+    timelineCards.forEach((card, i) => {
+      card.removeAttribute('style');
+      timelineShadows[i]?.removeAttribute('style');
+    });
+    railProgressTrack?.removeAttribute('style');
+    timelineRailProgress?.removeAttribute('style');
+    stageZoomEl?.removeAttribute('style');
+    mobileSpineTrack?.removeAttribute('style');
+    mobileSpineFill?.removeAttribute('style');
+  };
+
+  const renderFrame = (progress: number, entranceScale: number, direct = false): void => {
+    const eased = direct ? clampProgress(progress) : computeEased(progress);
+    const visualIdx =
+      lockedTargetIdx !== null
+        ? lockedTargetIdx
+        : Math.min(lastIndex, Math.max(0, Math.round(eased)));
+
+    renderEntranceScale(entranceScale);
+    renderTimelineTransforms(progress, direct);
+    applyDesktopState(visualIdx);
+
+    if (visualIdx !== activeIndex) {
+      updateControls(visualIdx);
+    }
+  };
+
+  const clearLock = (): void => {
+    lockedTargetIdx = null;
+  };
+
+  const cancelProgrammaticAnim = (): void => {
+    if (progAnim === null) return;
+    progAnim = null;
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    clearLock();
+    lastScrollY = window.scrollY;
+  };
+
+  const stepProgrammatic = (timestamp: number): void => {
+    rafId = null;
+    const anim = progAnim;
+    if (!anim || !isStickyMode) return;
+
+    const rawT = Math.min(1, Math.max(0, (timestamp - anim.startTs) / anim.duration));
+    const easedT = easeInOutCubic(rawT);
+
+    currentProgress = anim.startProgress + (anim.endProgress - anim.startProgress) * easedT;
+    targetProgress = currentProgress;
+
+    const nextY = anim.startScrollY + (anim.endScrollY - anim.startScrollY) * easedT;
+    window.scrollTo({ top: nextY, behavior: 'instant' });
+    lastScrollY = window.scrollY;
+
+    renderFrame(currentProgress, currentEntranceScale, true);
+
+    if (rawT < 1) {
+      rafId = window.requestAnimationFrame(stepProgrammatic);
+    } else {
+      const endP = anim.endProgress;
+      progAnim = null;
+      currentProgress = endP;
+      targetProgress = endP;
+      lastScrollY = window.scrollY;
+      clearLock();
+      renderFrame(endP, currentEntranceScale, true);
+    }
   };
 
   const tick = (timestamp: number): void => {
     rafId = null;
+    if (!isStickyMode) return;
+
     const dt = lastFrameTs > 0 ? Math.min(64, timestamp - lastFrameTs) : FRAME_MS;
     lastFrameTs = timestamp;
 
-    // Normalisasi lerp 60fps agar feel sama di 120Hz; nilai mentah tidak pernah di-reset
     const alpha = 1 - Math.pow(1 - LERP, dt / FRAME_MS);
     currentProgress += (targetProgress - currentProgress) * alpha;
+    currentEntranceScale += (targetEntranceScale - currentEntranceScale) * alpha;
 
-    const settled = Math.abs(targetProgress - currentProgress) < SETTLE_EPS;
-    if (settled) currentProgress = targetProgress;
+    const settledP = Math.abs(targetProgress - currentProgress) < SETTLE_EPS;
+    const settledS = Math.abs(targetEntranceScale - currentEntranceScale) < SETTLE_EPS;
+    if (settledP) currentProgress = targetProgress;
+    if (settledS) currentEntranceScale = targetEntranceScale;
 
-    render(currentProgress);
+    renderFrame(currentProgress, currentEntranceScale);
 
-    if (!settled) {
+    if (!settledP || !settledS) {
       rafId = window.requestAnimationFrame(tick);
     } else {
       lastFrameTs = 0;
-      // Setelah lerp benar-benar diam, tarik scroll ke plateau kartu terdekat
       scheduleSnap();
     }
   };
 
-  let scheduleSnap = (): void => {};
-
   const requestRender = (): void => {
+    if (!isStickyMode) return;
     if (reducedMotionMQ.matches) {
       currentProgress = targetProgress;
+      currentEntranceScale = 1;
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
       }
       lastFrameTs = 0;
-      render(currentProgress);
+      renderFrame(currentProgress, 1);
       return;
     }
     if (rafId === null) rafId = window.requestAnimationFrame(tick);
   };
 
-  const progressFromScroll = (): number => {
-    if (stepPx <= 0) return 0;
-    return clampProgress((window.scrollY - expStartY - edgeBuffer) / stepPx);
-  };
+  const computeScrollTargets = (): { progress: number; scale: number } => {
+    const startY = getExpStartY();
+    const progress =
+      stepPx > 0 ? clampProgress((window.scrollY - startY - edgeBuffer) / stepPx) : 0;
 
-  const scrollYForProgress = (progress: number): number =>
-    expStartY + edgeBuffer + clampProgress(progress) * stepPx;
+    if (reducedMotionMQ.matches) {
+      return { progress, scale: 1 };
+    }
 
-  const scrollToCard = (idx: number): void => {
-    isAutoScrolling = true;
-    // Tengah plateau: kartu sudah lurus dan masih punya margin sebelum mulai bergerak
-    window.scrollTo({
-      top: Math.max(0, scrollYForProgress(Math.max(0, Math.min(lastIndex, idx)) + config.plateau / 2)),
-      behavior: reducedMotionMQ.matches ? 'auto' : 'smooth',
-    });
-  };
-
-  /** Umumkan kartu ke pembaca layar sekali setelah diam, dan hanya saat section terlihat. */
-  const announceActiveCard = (): void => {
-    const cur = experiences[activeIndex];
-    if (activeIndex === announcedIndex || !cur || !expAnnouncer || !expSection) return;
-
+    const navHeight = getNavHeight();
     const rect = expSection.getBoundingClientRect();
-    const middle = window.innerHeight / 2;
-    if (rect.top > middle || rect.bottom < middle) return;
+    const approachSpan = Math.max(220, window.innerHeight * 0.45);
+    const distToPin = Math.max(0, rect.top - navHeight);
+    const enterT = 1 - Math.min(1, distToPin / approachSpan);
+    const scale = 0.96 + 0.04 * easeOutCubic(enterT);
 
-    announcedIndex = activeIndex;
-    const { announceCard, announceOf } = UI_COPY.experience;
-    expAnnouncer.textContent = `${announceCard} ${activeIndex + 1} ${announceOf} ${total}: ${cur.role}, ${cur.company}`;
+    return { progress, scale };
   };
 
-  /**
-   * Bila berhenti di luar plateau, lanjutkan ke kartu berikutnya searah scroll terakhir.
-   * Selama jari menempel atau halaman masih bergerak, scroll sepenuhnya milik pengunjung;
-   * touchend, scrollend, dan akhir lerp masing-masing menjadwalkan ulang.
-   */
-  const snapToPlateau = (): void => {
-    idleTimer = 0;
-    if (isTouching || isScrolling || currentProgress !== targetProgress) return;
+  const scrollYForIndex = (idx: number): number => {
+    const clamped = clampIndex(idx);
+    const offset = clamped < lastIndex ? PLATEAU * 0.4 : 0;
+    return Math.max(0, getExpStartY() + edgeBuffer + (clamped + offset) * stepPx);
+  };
 
-    // Browser membulatkan scrollY, jadi posisi kartu terakhir bisa terbaca sedikit di bawah indeksnya
-    const current = Math.floor(targetProgress + 0.01);
-    if (reducedMotionMQ.matches || targetProgress - current <= config.plateau) {
-      announceActiveCard();
+  const snapToNearest = (): void => {
+    idleTimer = 0;
+    if (
+      !isStickyMode ||
+      isTouching ||
+      isScrolling ||
+      progAnim !== null ||
+      lockedTargetIdx !== null ||
+      currentProgress !== targetProgress ||
+      reducedMotionMQ.matches
+    ) {
       return;
     }
 
-    const desired = clampProgress(current + (scrollingDown ? 1 : 0) + config.plateau / 2);
-    targetProgress = desired;
-    isAutoScrolling = true;
-    window.scrollTo({ top: Math.max(0, scrollYForProgress(desired)), behavior: 'smooth' });
+    const navHeight = getNavHeight();
+    const rect = expSection.getBoundingClientRect();
+    if (rect.top > navHeight + 8 || rect.bottom < window.innerHeight - 16) return;
+
+    const base = Math.floor(targetProgress);
+    const frac = targetProgress - base;
+    if (frac <= PLATEAU || frac >= 0.98) {
+      announce(activeIndex);
+      return;
+    }
+
+    const targetIdx = scrollingDown
+      ? frac >= SNAP_THRESHOLD
+        ? base + 1
+        : base
+      : frac <= 1 - SNAP_THRESHOLD
+        ? base
+        : base + 1;
+    const clamped = clampIndex(targetIdx);
+    const desiredP = clamped + (clamped < lastIndex ? PLATEAU * 0.4 : 0);
+    if (Math.abs(desiredP - targetProgress) < 0.03) {
+      announce(activeIndex);
+      return;
+    }
+
+    targetProgress = desiredP;
+    window.scrollTo({ top: scrollYForIndex(clamped), behavior: 'smooth' });
   };
 
-  scheduleSnap = (): void => {
+  const scheduleSnap = (): void => {
     if (idleTimer !== 0) window.clearTimeout(idleTimer);
-    idleTimer = window.setTimeout(snapToPlateau, SNAP_IDLE_MS);
+    idleTimer = window.setTimeout(snapToNearest, SNAP_IDLE_MS);
   };
 
-  /** Kembalikan kartu ke gaya CSS murni, lalu pasang semantik mode yang baru. */
-  const applyMode = (): void => {
-    if (rafId !== null) window.cancelAnimationFrame(rafId);
-    if (idleTimer !== 0) window.clearTimeout(idleTimer);
-    rafId = null;
-    idleTimer = 0;
+  const selectIndex = (rawIdx: number, userInitiated = false): void => {
+    if (!isStickyMode) {
+      selectMobileIndex(rawIdx);
+      return;
+    }
+
+    const idx = clampIndex(rawIdx);
+    if (userInitiated && idx !== activeIndex) {
+      playSwitchClick?.();
+    }
+
+    if (idleTimer !== 0) {
+      window.clearTimeout(idleTimer);
+      idleTimer = 0;
+    }
+    cancelProgrammaticAnim();
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     lastFrameTs = 0;
-    activeIndex = -1;
-    lastWinHeight = -1;
 
-    expCards.forEach((card, i) => {
-      card.removeAttribute('style');
-      Object.assign(cardPaint[i], { background: '', boxShadow: '', visibility: '', pointerEvents: '' });
-      if (listMode) {
-        card.classList.add('is-active');
-        card.removeAttribute('aria-hidden');
-        card.removeAttribute('role');
-        card.removeAttribute('aria-labelledby');
-      } else {
-        card.setAttribute('role', 'tabpanel');
-        card.setAttribute('aria-labelledby', stepPills[i].id);
-      }
-    });
-  };
+    const endScrollY = scrollYForIndex(idx);
+    const endProgress = idx;
+    lockedTargetIdx = idx;
 
-  /**
-   * Pilih tumpukan atau daftar berdasarkan muat tidaknya isi kartu.
-   * Mengembalikan indeks kartu yang posisinya perlu dipulihkan, atau -1.
-   */
-  const updateListMode = (section: HTMLElement, force: boolean): number => {
-    // Tinggi ini umumnya tidak ikut berubah saat bilah browser ponsel naik-turun
-    const { clientWidth, clientHeight } = document.documentElement;
-    if (!force && clientWidth === lastFitWidth && clientHeight === lastFitHeight) return -1;
-    lastFitWidth = clientWidth;
-    lastFitHeight = clientHeight;
+    applyDesktopState(idx);
+    updateControls(idx);
+    if (userInitiated) announce(idx, true);
 
-    let reading = -1;
-    if (isInView) reading = listMode ? listIndex : activeIndex;
-
-    // Tahan tinggi daftar agar posisi scroll tidak bergeser selama mengukur
-    if (listMode) section.style.height = `${section.offsetHeight}px`;
-    section.classList.remove('is-list');
-    const next = cardBodies.some((body) => body.scrollHeight > body.clientHeight + 1);
-    section.classList.toggle('is-list', next);
-    if (next) section.style.height = '';
-    if (next === listMode) return reading;
-
-    listMode = next;
-    listTop = (navbar?.offsetHeight ?? 64) + 12;
-    applyMode();
-    return reading;
-  };
-
-  const recalcGeometry = (forceFit = false): void => {
-    if (!expSection || !expSticky || !expStage) return;
-
-    const reading = updateListMode(expSection, forceFit);
-    if (listMode) {
-      if (reading >= 0) {
-        const shift = expCards[reading].getBoundingClientRect().top - listTop;
-        window.scrollBy({ top: shift, behavior: 'instant' });
-      }
+    if (reducedMotionMQ.matches) {
+      window.scrollTo({ top: endScrollY, behavior: 'instant' });
+      lastScrollY = window.scrollY;
+      currentProgress = endProgress;
+      targetProgress = endProgress;
+      currentEntranceScale = 1;
+      clearLock();
+      renderFrame(endProgress, 1, true);
       return;
     }
 
-    const navHeight = navbar?.getBoundingClientRect().height || 64;
-    // Dari 100svh di CSS, bukan innerHeight: tidak berubah saat bilah alamat ponsel naik-turun
-    const stickyHeight = expSticky.offsetHeight;
+    const startScrollY = window.scrollY;
+    const distance = Math.abs(endProgress - currentProgress);
+    const duration = Math.min(520, Math.round(300 + distance * 55));
+
+    progAnim = {
+      startTs: performance.now(),
+      duration,
+      startProgress: currentProgress,
+      endProgress,
+      startScrollY,
+      endScrollY,
+    };
+    rafId = window.requestAnimationFrame(stepProgrammatic);
+  };
+
+  const checkOverflow = (): boolean => {
+    if (window.innerWidth < DESKTOP_MIN_WIDTH) return false;
+    const body = expSection.querySelector<HTMLElement>(
+      '.timeline-card.is-active [data-fit-body="timeline"]',
+    );
+    if (body && body.clientHeight > 0 && body.scrollHeight > body.clientHeight + 2) return true;
+    if (
+      timelineRail &&
+      timelineGrid &&
+      timelineGrid.clientHeight > 0 &&
+      timelineRail.scrollHeight > timelineGrid.clientHeight + 8
+    ) {
+      return true;
+    }
+    return false;
+  };
+
+  const syncLayout = (): void => {
+    cancelProgrammaticAnim();
+    stopMobileSpineAnim();
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    if (idleTimer !== 0) {
+      window.clearTimeout(idleTimer);
+      idleTimer = 0;
+    }
+    if (mobileSyncTimer !== 0) {
+      window.clearTimeout(mobileSyncTimer);
+      mobileSyncTimer = 0;
+    }
+    if (anchorTimer !== 0) {
+      window.clearTimeout(anchorTimer);
+      anchorTimer = 0;
+    }
+    clearLock();
+    lastFrameTs = 0;
+    lastEntranceScale = -1;
+
+    listMode = false;
+    expSection.classList.remove('is-list');
+
+    const wasSticky = isStickyMode;
+    const canBeSticky = window.innerWidth >= DESKTOP_MIN_WIDTH;
+    isStickyMode = canBeSticky;
+    expSection.dataset.stickyActive = String(isStickyMode);
+
+    if (wasSticky && !isStickyMode) {
+      mobileOpenIndex = activeIndex;
+    }
+
+    if (!isStickyMode) {
+      expSection.style.height = '';
+      clearInlineStyles();
+      applyDesktopState(activeIndex);
+      applyMobileAccordionState(mobileOpenIndex);
+      updateControls(activeIndex);
+      return;
+    }
+
+    const navHeight = getNavHeight();
+    const stickyHeight = expSticky.offsetHeight || window.innerHeight - navHeight;
     const winHeight = stickyHeight + navHeight;
-    const winWidth = window.innerWidth;
-    config = getConfig(winHeight);
 
-    if (navHeight === lastNavHeight && winHeight === lastWinHeight && winWidth === lastWinWidth && sectionHeight > 0) {
-      expStartY = expSection.getBoundingClientRect().top + window.scrollY - navHeight;
-      return;
-    }
-
-    lastNavHeight = navHeight;
-    lastWinHeight = winHeight;
-    lastWinWidth = winWidth;
-
-    stepPx = Math.max(240, Math.round(winHeight * config.stepVh));
-    edgeBuffer = Math.round(Math.min(EDGE_BUFFER_MAX, winHeight * 0.12));
-    sectionHeight = Math.round(stickyHeight + stepPx * maxProgress + edgeBuffer * 2);
+    stepPx = Math.max(220, Math.round(winHeight * STEP_VH));
+    edgeBuffer = Math.round(Math.min(EDGE_BUFFER_MAX, winHeight * 0.06));
+    sectionHeight = Math.round(stickyHeight + stepPx * lastIndex + edgeBuffer * 2);
 
     expSection.style.height = `${sectionHeight}px`;
-    expStartY = expSection.getBoundingClientRect().top + window.scrollY - navHeight;
+    applyDesktopState(activeIndex);
 
-    if (reading >= 0) {
-      window.scrollTo({ top: scrollYForProgress(reading + config.plateau / 2), behavior: 'instant' });
-    }
-    targetProgress = progressFromScroll();
-    if (reducedMotionMQ.matches || reading >= 0) currentProgress = targetProgress;
-    render(currentProgress);
-  };
-
-  /** Catat kartu yang sedang dibaca, supaya posisinya bisa dipulihkan saat mode berganti. */
-  const trackReading = (): void => {
-    // Layar baru berubah ukuran: tata letaknya sudah bergeser, jadi pakai catatan terakhir
-    const { clientWidth, clientHeight } = document.documentElement;
-    if (!expSection || clientWidth !== lastFitWidth || clientHeight !== lastFitHeight) return;
-    const middle = window.innerHeight / 2;
-    if (!listMode) {
-      const offset = window.scrollY + middle - expStartY - lastNavHeight;
-      isInView = offset >= 0 && offset <= sectionHeight;
+    if (checkOverflow()) {
+      listMode = true;
+      isStickyMode = false;
+      expSection.classList.add('is-list');
+      expSection.dataset.stickyActive = 'false';
+      expSection.style.height = '';
+      clearInlineStyles();
+      applyMobileAccordionState(mobileOpenIndex);
       return;
     }
-    const rect = expSection.getBoundingClientRect();
-    isInView = rect.top <= middle && rect.bottom >= middle;
-    if (isInView) {
-      const tops = expCards.map((card) => card.getBoundingClientRect().top);
-      listIndex = Math.max(0, tops.filter((top) => top <= middle).length - 1);
-      listTop = tops[listIndex];
-    }
+
+    applyMobileAccordionState(mobileOpenIndex);
+    const targets = computeScrollTargets();
+    targetProgress = targets.progress;
+    currentProgress = targetProgress;
+    targetEntranceScale = targets.scale;
+    currentEntranceScale = targetEntranceScale;
+    renderFrame(currentProgress, currentEntranceScale);
+    syncDesktopSpine();
   };
+
   const onScroll = (): void => {
-    trackReading();
-    if (listMode) return;
+    if (!isStickyMode || progAnim !== null || listMode) return;
     const scrollY = window.scrollY;
     const jumped = Math.abs(scrollY - lastScrollY) > window.innerHeight * JUMP_SCREENS;
     if (scrollY !== lastScrollY) {
@@ -472,12 +823,16 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
       scrollingDown = scrollY > lastScrollY;
       lastScrollY = scrollY;
     }
-    targetProgress = progressFromScroll();
 
-    // Setelah lompatan, kartu langsung di posisi akhir; tanpa ini semuanya berkelebat mengejar
+    const targets = computeScrollTargets();
+    targetProgress = targets.progress;
+    targetEntranceScale = targets.scale;
+
     if (reducedMotionMQ.matches || jumped) {
+      clearLock();
       currentProgress = targetProgress;
-      render(currentProgress);
+      currentEntranceScale = targets.scale;
+      renderFrame(currentProgress, currentEntranceScale);
       scheduleSnap();
       return;
     }
@@ -486,13 +841,62 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     scheduleSnap();
   };
 
-  const goToCard = (idx: number): void => {
-    const target = Math.max(0, Math.min(lastIndex, idx));
-    if (idleTimer !== 0) {
-      window.clearTimeout(idleTimer);
-      idleTimer = 0;
-    }
-    scrollToCard(target);
+  // Desktop rail listeners
+  timelineTabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => selectIndex(idx, true));
+    tab.addEventListener('keydown', (event) => {
+      const target = {
+        ArrowUp: clampIndex(idx - 1),
+        ArrowLeft: clampIndex(idx - 1),
+        ArrowDown: clampIndex(idx + 1),
+        ArrowRight: clampIndex(idx + 1),
+        Home: 0,
+        End: lastIndex,
+      }[event.key];
+      if (target === undefined || event.ctrlKey || event.metaKey || event.altKey) return;
+
+      event.preventDefault();
+      timelineTabs[target]?.focus({ preventScroll: true });
+      selectIndex(target, true);
+    });
+  });
+
+  // Mobile unified spine accordion listeners
+  spineTriggers.forEach((trigger, idx) => {
+    trigger.addEventListener('click', () => selectMobileIndex(idx));
+    trigger.addEventListener('keydown', (event) => {
+      const target = {
+        ArrowUp: clampIndex(idx - 1),
+        ArrowDown: clampIndex(idx + 1),
+        Home: 0,
+        End: lastIndex,
+      }[event.key];
+      if (target === undefined || event.ctrlKey || event.metaKey || event.altKey) return;
+
+      event.preventDefault();
+      spineTriggers[target]?.focus({ preventScroll: true });
+    });
+  });
+
+  spineCollapses.forEach((collapse) => {
+    collapse?.addEventListener('transitionend', (event) => {
+      if (event.propertyName === 'grid-template-rows' && mobileSpineAnim === null) {
+        syncMobileSpine();
+      }
+    });
+  });
+
+  expPrevBtn?.addEventListener('click', () => selectIndex(activeIndex - 1, true));
+  expNextBtn?.addEventListener('click', () => selectIndex(activeIndex + 1, true));
+
+  const onWheel = (): void => {
+    if (progAnim !== null) cancelProgrammaticAnim();
+  };
+
+  const onTouch = (event: TouchEvent): void => {
+    isTouching = event.touches.length > 0;
+    if (isTouching && progAnim !== null) cancelProgrammaticAnim();
+    if (!isTouching && isStickyMode) scheduleSnap();
   };
 
   let resizeRafId: number | null = null;
@@ -500,65 +904,28 @@ export function initExperienceCascade(experiences: ExperienceItem[]): void {
     if (resizeRafId !== null) return;
     resizeRafId = window.requestAnimationFrame(() => {
       resizeRafId = null;
-      recalcGeometry();
-      onScroll();
+      syncLayout();
     });
   };
 
-  stepPills.forEach((pill, idx) => {
-    pill.addEventListener('click', () => goToCard(idx));
-    pill.addEventListener('keydown', (event) => {
-      const target = {
-        ArrowLeft: Math.max(0, idx - 1),
-        ArrowRight: Math.min(lastIndex, idx + 1),
-        Home: 0,
-        End: lastIndex,
-      }[event.key];
-      if (target === undefined || event.ctrlKey || event.metaKey || event.altKey) return;
-
-      event.preventDefault();
-      stepPills[target]?.focus({ preventScroll: true });
-      goToCard(target);
-    });
-  });
-
-  expPrevBtn?.addEventListener('click', () => goToCard(activeIndex - 1));
-  expNextBtn?.addEventListener('click', () => goToCard(activeIndex + 1));
-
-  const onTouch = (event: TouchEvent): void => {
-    isTouching = event.touches.length > 0;
-    // Browser tidak menghentikan scroll buatan skrip saat layar disentuh
-    if (isTouching && isAutoScrolling) window.scrollTo({ top: window.scrollY, behavior: 'instant' });
-    isAutoScrolling = false;
-    if (!listMode && !isTouching) scheduleSnap();
-  };
-
+  window.addEventListener('wheel', onWheel, { passive: true });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('scrollend', () => {
     isScrolling = false;
-    isAutoScrolling = false;
-    if (!listMode) scheduleSnap();
+    if (progAnim !== null) return;
+    clearLock();
+    if (isStickyMode) scheduleSnap();
   });
   window.addEventListener('touchstart', onTouch, { passive: true });
   window.addEventListener('touchend', onTouch, { passive: true });
   window.addEventListener('touchcancel', onTouch, { passive: true });
   window.addEventListener('resize', onResize);
-  window.addEventListener('load', () => {
-    recalcGeometry(true);
-    onScroll();
-  });
-  reducedMotionMQ.addEventListener('change', () => {
-    recalcGeometry();
-    onScroll();
-  });
+  window.addEventListener('load', syncLayout);
+  reducedMotionMQ.addEventListener('change', syncLayout);
 
   if (document.fonts?.ready) {
-    void document.fonts.ready.then(() => {
-      recalcGeometry(true);
-      onScroll();
-    });
+    void document.fonts.ready.then(syncLayout);
   }
 
-  recalcGeometry();
-  onScroll();
+  syncLayout();
 }
