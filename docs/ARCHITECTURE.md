@@ -43,7 +43,7 @@ Halaman terdiri dari **5 blok utama** dan toast notification global. Tombol `Und
   └── <dialog> detail (satu proyek tampil)
 
 [Contact Footer (#contact)]
-  └── Dark CTA Card + Social Links (Email sebagai tombol utama) + Alamat Email + Salin + Back to Top
+  └── Refined Dark Card di luar <main>: eyebrow (status + domisili) + Kirim Email → + Unduh CV ↓ + GitHub/LinkedIn berikon monokrom + Email & Salin + Colophon & ↑ Ke Atas (<a href="#hero">)
 
 [Global Overlays]
   ├── Toast Notification
@@ -156,11 +156,13 @@ export interface ExperienceItem {
   stack: string[];
 }
 
+// Field SocialLink dipakai footer (GitHub/LinkedIn) dan JSON-LD (sameAs untuk external: true)
 export interface SocialLink {
+  id?: 'email' | 'github' | 'linkedin';
   label: string;
   href: string;
   external: boolean;
-  primary?: boolean; // tombol beraksen di footer
+  primary?: boolean;
 }
 
 ```

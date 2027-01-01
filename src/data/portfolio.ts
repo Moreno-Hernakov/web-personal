@@ -69,6 +69,7 @@ export interface ProjectItem {
 }
 
 export interface SocialLink {
+  id?: 'email' | 'github' | 'linkedin';
   label: string;
   href: string;
   external: boolean;
@@ -128,8 +129,8 @@ export const PROFILE = {
   ],
   footerHeading: 'Mari bangun sesuatu yang andal & berkesan.',
   footerSub:
-    'Terbuka untuk peran full-time engineering, proyek kontrak terpilih, atau sekadar berdiskusi tentang sistem terdistribusi, developer tooling, dan mechanical keyboard.',
-  copyright: '© 2026 Moreno Hernakov • Dibangun dengan Astro, TypeScript & Vanilla CSS',
+    'Terbuka untuk peran full-time Full-Stack atau Backend Software Engineer, serta proyek kontrak terpilih. Berpengalaman 4+ tahun di sistem core banking, internet banking, dan integrasi pembayaran.',
+  copyright: '© 2027 Moreno Hernakov • Astro, TypeScript & Vanilla CSS',
 } as const;
 
 export const UI_COPY = {
@@ -210,10 +211,15 @@ export const UI_COPY = {
     nextAria: 'Proyek berikutnya',
   },
   contact: {
-    statusTag: '<status> Terbuka untuk Peluang </status>',
-    backToTop: '↑ ATAS',
+    sectionAria: 'Kontak',
+    ctaCv: 'Unduh CV ↓',
+    ctaEmail: 'Kirim Email →',
+    statusValue: 'Terbuka untuk peluang kerja',
+    locationValue: 'Surabaya, Indonesia',
     copyEmail: 'Salin',
+    copiedEmail: 'Tersalin ✓',
     copyEmailAria: 'Salin alamat email',
+    backToTop: '↑ Ke Atas',
   },
   notFound: {
     title: 'Halaman tidak ditemukan — Moreno Hernakov',
@@ -766,9 +772,9 @@ export const PROJECTS: ProjectItem[] = [
 ];
 
 export const SOCIAL_LINKS: SocialLink[] = [
-  { label: 'Email [↗]', href: `mailto:${EMAIL}`, external: false, primary: true },
-  { label: 'GitHub [↗]', href: 'https://github.com/Moreno-Hernakov', external: true },
-  { label: 'LinkedIn [↗]', href: 'https://www.linkedin.com/in/moreno-hernakov/', external: true },
+  { id: 'email', label: 'Kirim Email →', href: `mailto:${EMAIL}`, external: false, primary: true },
+  { id: 'github', label: 'GitHub', href: 'https://github.com/Moreno-Hernakov', external: true },
+  { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/moreno-hernakov/', external: true },
 ];
 
 export const CODE_SNIPPET: CodeSnippetConfig = {

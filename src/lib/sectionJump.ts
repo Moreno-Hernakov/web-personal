@@ -82,14 +82,6 @@ export function initSectionJump(): void {
     });
   });
 
-  document.getElementById('backToTopBtn')?.addEventListener('click', () => {
-    if (reducedMotionMQ.matches || !crossesExperience(0)) {
-      window.scrollTo({ top: 0, behavior: reducedMotionMQ.matches ? 'instant' : 'smooth' });
-      return;
-    }
-    jump(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  });
-
   // Tombol kembali/maju browser: posisi dipulihkan langsung, tidak digulir halus
   const { navigation } = window as WindowWithNavigation;
   navigation?.addEventListener('navigate', (event: NavigateEventLike) => {

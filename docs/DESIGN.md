@@ -67,10 +67,10 @@
    - **Reduced motion:** lerp dimatikan — progres langsung mengikuti scroll (`currentProgress = targetProgress`).
 5. **Projects (`#projects`):** satu kartu jumbo, empat kartu bersusun `4|6` lalu `6|4`, daftar "Proyek lainnya", pilihan tampilan Kartu/Daftar, dan detail di `<dialog>`. Aturan lengkap ada di `PROJECTS.md`.
 6. **Contact Footer (`#contact`):**
-   - Tag status mengecil di lebar `≤480px` dan boleh turun baris agar tidak keluar dari kartu.
-   - Dark card `#0E0E0E` dengan shadow `8px 8px 0 var(--accent)`, tautan dari `SOCIAL_LINKS` (`Email` sebagai tombol beraksen, `GitHub`, `LinkedIn`), dan tombol kembali ke atas.
-   - Di bawah tombol kontak, alamat email tampil sebagai teks mono kecil dengan tombol `Salin`; hasilnya diberitahukan lewat toast.
-   - Versi situs tampil di akhir baris copyright, dibaca dari `version` di `package.json` saat build.
+   - Berada di luar `<main>` sebagai landmark `contentinfo`: **Refined Dark Card** (`var(--panel)` di mode terang, `color-mix(in srgb, var(--accent) 4%, #181C25)` di mode gelap) dengan border tebal dan shadow `8px 8px 0 var(--accent)`.
+   - Baris atas tenang (eyebrow): status dengan `.pulse-dot` (`Terbuka untuk peluang kerja`) di kiri dan domisili (`Surabaya, Indonesia`) di kanan.
+   - Isi utama: heading, ringkasan fokus recruiter, baris aksi horizontal (`Kirim Email →` beraksen, `Unduh CV ↓` netral, serta link teks polos `GitHub ↗` & `LinkedIn ↗` berikon SVG monokrom `15px`), diikuti alamat email + tombol `Salin` yang berubah sementara jadi `Tersalin ✓` dan memicu toast.
+   - Baris colophon di bawah: copyright, versi dari `package.json`, kredit BGM (aman turun baris), pemisah `|`, dan tautan `<a href="#hero">↑ Ke Atas</a>` yang juga bekerja tanpa JS.
 
 **Halaman 404:** angka `404` memakai font display, satu kalimat penjelasan, dan tombol kembali ke beranda. Tanpa navbar; tema dan aksen tersimpan tetap dipakai.
 

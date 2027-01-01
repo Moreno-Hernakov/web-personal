@@ -117,9 +117,18 @@ export function initInteractions(deps: InteractionDeps): void {
   });
 
   const copyEmailBtn = document.getElementById('copyEmailBtn');
+  let copyResetTimer: number | null = null;
   copyEmailBtn?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(copyEmailBtn.dataset.email ?? '');
+      copyEmailBtn.textContent = UI_COPY.contact.copiedEmail;
+      copyEmailBtn.classList.add('is-copied');
+      if (copyResetTimer !== null) window.clearTimeout(copyResetTimer);
+      copyResetTimer = window.setTimeout(() => {
+        copyEmailBtn.textContent = UI_COPY.contact.copyEmail;
+        copyEmailBtn.classList.remove('is-copied');
+        copyResetTimer = null;
+      }, 1800);
       showToast(UI_COPY.toast.emailCopied);
     } catch {
       // Izin ditolak atau halaman tidak dibuka lewat HTTPS

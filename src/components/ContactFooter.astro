@@ -1,50 +1,81 @@
 ---
 import { version } from '../../package.json';
-import { BGM, EMAIL, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
+import { BGM, CV_PATH, EMAIL, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
+
+const copy = UI_COPY.contact;
+const externalLinks = SOCIAL_LINKS.filter((link) => link.external);
+
+const BRAND_ICONS: Record<string, string> = {
+  github:
+    'M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z',
+  linkedin:
+    'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286ZM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125ZM7.119 20.452H3.555V9h3.564v11.452ZM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003Z',
+};
 ---
 
-<footer class="footer-wrap" id="contact">
+<footer class="footer-wrap" id="contact" aria-label={copy.sectionAria}>
   <div class="container">
     <div class="footer-card">
-      <span class="section-tag footer-status">
-        {UI_COPY.contact.statusTag}
-      </span>
-      <h2 class="footer-heading">{PROFILE.footerHeading}</h2>
-      <p class="footer-sub">{PROFILE.footerSub}</p>
-
-      <div class="footer-actions">
-        {SOCIAL_LINKS.map((link) => (
-          <a
-            href={link.href}
-            class:list={['btn', link.primary && 'btn-primary']}
-            target={link.external ? '_blank' : undefined}
-            rel={link.external ? 'me noopener noreferrer' : undefined}
-          >
-            {link.label}
-          </a>
-        ))}
+      <div class="footer-eyebrow">
+        <span class="footer-status">
+          <span class="pulse-dot footer-dot" aria-hidden="true"></span>
+          {copy.statusValue}
+        </span>
+        <span>{copy.locationValue}</span>
       </div>
 
-      <div class="footer-email">
-        <span class="footer-email-address">{EMAIL}</span>
-        <button
-          type="button"
-          class="footer-link-btn hit-area"
-          id="copyEmailBtn"
-          data-email={EMAIL}
-          aria-label={UI_COPY.contact.copyEmailAria}
-        >
-          {UI_COPY.contact.copyEmail}
-        </button>
+      <div class="footer-main">
+        <h2 class="footer-heading">{PROFILE.footerHeading}</h2>
+        <p class="footer-sub">{PROFILE.footerSub}</p>
+
+        <div class="footer-actions">
+          <a href={`mailto:${EMAIL}`} class="footer-btn footer-btn-accent">{copy.ctaEmail}</a>
+          <a href={CV_PATH} class="footer-btn footer-btn-light" download>{copy.ctaCv}</a>
+
+          <div class="footer-social-links">
+            {externalLinks.map((link) => {
+              const iconPath = link.id ? BRAND_ICONS[link.id] : undefined;
+              return (
+                <a
+                  href={link.href}
+                  class="footer-social-link"
+                  target="_blank"
+                  rel="me noopener noreferrer"
+                >
+                  {iconPath && (
+                    <svg class="footer-brand-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d={iconPath} />
+                    </svg>
+                  )}
+                  <span>{link.label} ↗</span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+
+        <div class="footer-email">
+          <span class="footer-email-address">{EMAIL}</span>
+          <button
+            type="button"
+            class="footer-copy-btn hit-area"
+            id="copyEmailBtn"
+            data-email={EMAIL}
+            aria-label={copy.copyEmailAria}
+          >
+            {copy.copyEmail}
+          </button>
+        </div>
       </div>
 
       <div class="footer-bottom">
-        <div>{PROFILE.copyright} • <span class="footer-version">v{version}</span></div>
+        <div>
+          {PROFILE.copyright} • <span class="footer-version">v{version}</span>
+        </div>
         <div class="footer-bottom-links">
           <span class="footer-bgm-credit" title={BGM.title}>{BGM.credit}</span>
-          <button type="button" class="footer-link-btn hit-area" id="backToTopBtn">
-            {UI_COPY.contact.backToTop}
-          </button>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="#hero" class="footer-top-link hit-area">{copy.backToTop}</a>
         </div>
       </div>
     </div>
@@ -62,10 +93,15 @@ import { BGM, EMAIL, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
     border: var(--border-thick);
     border-radius: 20px;
     box-shadow: 8px 8px 0px var(--accent);
-    padding: clamp(2rem, 5vw, 3.5rem);
+    padding: clamp(2.25rem, 5vw, 3.75rem);
     display: flex;
     flex-direction: column;
-    gap: 1.4rem;
+    gap: 1.75rem;
+  }
+
+  /* Pembeda permukaan lembut agar kartu tetap tegas terhadap kanvas #111318 */
+  :global(html[data-theme="dark"]) .footer-card {
+    background: color-mix(in srgb, var(--accent) 4%, #181C25);
   }
 
   /* Outline fokus bawaan segelap panel ini */
@@ -73,34 +109,58 @@ import { BGM, EMAIL, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
     outline-color: var(--on-panel);
   }
 
-  .footer-status {
-    width: fit-content;
-    max-width: 100%;
-    color: var(--ink);
+  .footer-eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(250, 248, 242, 0.58);
   }
 
-  @media (max-width: 480px) {
-    .footer-card {
-      padding-inline: 1.5rem;
-    }
+  .footer-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: rgba(250, 248, 242, 0.76);
+  }
 
-    /* Layar tersempit: turun baris, jangan keluar dari kartu */
-    .footer-status {
-      white-space: normal;
-    }
+  .footer-dot {
+    width: 7px;
+    height: 7px;
+    border: 0;
+    background: #22C55E;
+  }
+
+  .footer-dot::after {
+    background: #22C55E;
+  }
+
+  .footer-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 0.35rem 0 0.25rem;
   }
 
   .footer-heading {
-    font-size: clamp(2.1rem, 4.6vw, 3.4rem);
+    font-size: clamp(2.1rem, 4.2vw, 3.35rem);
     font-weight: 700;
     letter-spacing: -0.035em;
     line-height: 1.05;
-    max-width: 20ch;
+    max-width: 19ch;
+    color: var(--on-panel);
   }
 
   .footer-sub {
-    color: rgba(250, 248, 242, 0.78);
-    font-size: 1rem;
+    color: rgba(250, 248, 242, 0.74);
+    font-size: clamp(0.95rem, 1.08vw, 1.02rem);
+    line-height: 1.65;
     max-width: 56ch;
   }
 
@@ -108,23 +168,133 @@ import { BGM, EMAIL, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.85rem;
-    padding-top: 0.25rem;
+    gap: 0.85rem 1.25rem;
+    padding-top: 0.45rem;
+  }
+
+  .footer-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.68rem 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    border-radius: 10px;
+    white-space: nowrap;
+    user-select: none;
+    transition: transform 110ms var(--ease-out), box-shadow 110ms var(--ease-out);
+  }
+
+  .footer-btn-accent {
+    background: var(--accent);
+    color: var(--on-accent);
+    border: 2px solid #0E0E0E;
+    box-shadow: 3px 3px 0px rgba(250, 248, 242, 0.85);
+  }
+
+  .footer-btn-accent:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px rgba(250, 248, 242, 0.95);
+  }
+
+  .footer-btn-accent:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px rgba(250, 248, 242, 0.85);
+  }
+
+  .footer-btn-light {
+    background: #FAF8F2;
+    color: #0E0E0E;
+    border: 2px solid #0E0E0E;
+    box-shadow: 3px 3px 0px rgba(250, 248, 242, 0.32);
+  }
+
+  .footer-btn-light:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px rgba(250, 248, 242, 0.52);
+  }
+
+  .footer-btn-light:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px rgba(250, 248, 242, 0.32);
+  }
+
+  .footer-social-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.15rem;
+    padding-left: 0.2rem;
+  }
+
+  .footer-social-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: rgba(250, 248, 242, 0.76);
+    white-space: nowrap;
+    transition: color 140ms ease;
+  }
+
+  .footer-social-link:hover {
+    color: var(--accent);
+  }
+
+  .footer-social-link:hover span {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .footer-brand-icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    display: block;
   }
 
   .footer-email {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 1rem;
+    gap: 0.4rem 0.9rem;
     font-family: var(--font-mono);
-    font-size: 0.85rem;
+    font-size: 0.82rem;
+    padding-top: 0.15rem;
   }
 
   /* Satu klik memilih seluruh alamat, cadangan jika tombol salin gagal */
   .footer-email-address {
+    color: rgba(250, 248, 242, 0.76);
     overflow-wrap: anywhere;
     user-select: all;
+  }
+
+  .footer-copy-btn {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--on-panel);
+    text-decoration: underline;
+    text-decoration-color: rgba(250, 248, 242, 0.35);
+    text-underline-offset: 4px;
+    white-space: nowrap;
+    transition: color 140ms ease, text-decoration-color 140ms ease;
+  }
+
+  .footer-copy-btn:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  .footer-copy-btn.is-copied {
+    color: var(--accent);
+    text-decoration-color: transparent;
   }
 
   .footer-bottom {
@@ -132,39 +302,78 @@ import { BGM, EMAIL, PROFILE, SOCIAL_LINKS, UI_COPY } from '../data/portfolio';
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
+    gap: 0.75rem 1.5rem;
     padding-top: 1.4rem;
-    margin-top: 0.35rem;
-    border-top: 1.5px solid rgba(250, 248, 242, 0.22);
+    border-top: 1px solid rgba(250, 248, 242, 0.16);
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
+    color: rgba(250, 248, 242, 0.58);
   }
 
   .footer-bottom-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem 1.25rem;
     align-items: center;
+    gap: 0.5rem 0.9rem;
   }
 
   .footer-bgm-credit {
-    color: rgba(250, 248, 242, 0.72);
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .footer-version {
     white-space: nowrap;
   }
 
-  .footer-link-btn {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--accent);
+  .footer-sep {
+    color: rgba(250, 248, 242, 0.25);
+    user-select: none;
   }
 
-  .footer-link-btn:hover {
+  .footer-top-link {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--on-panel);
+    white-space: nowrap;
+    transition: color 140ms ease;
+  }
+
+  .footer-top-link:hover {
+    color: var(--accent);
     text-decoration: underline;
     text-underline-offset: 4px;
+  }
+
+  @media (max-width: 520px) {
+    .footer-card {
+      padding: 1.75rem 1.35rem;
+      border-radius: 16px;
+      box-shadow: 6px 6px 0px var(--accent);
+      gap: 1.5rem;
+    }
+
+    .footer-heading {
+      font-size: 1.8rem;
+    }
+
+    .footer-social-links {
+      padding-left: 0;
+      width: 100%;
+    }
+
+    .footer-bottom {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .footer-bottom-links {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .footer-sep {
+      display: none;
+    }
   }
 </style>
