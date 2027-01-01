@@ -538,7 +538,7 @@ const dwidasaPeriodRange = dwidasaStart ? `${dwidasaStart} – Kini` : '';
     height: 8px;
     width: 100%;
     background: var(--card-bar);
-    border-bottom: 2px solid var(--ink);
+    border-bottom: 2px solid var(--border-color);
     flex-shrink: 0;
   }
 
@@ -573,7 +573,7 @@ const dwidasaPeriodRange = dwidasaStart ? `${dwidasaStart} – Kini` : '';
     font-weight: 700;
     padding: 0.2rem 0.5rem;
     background: var(--bg-muted);
-    border: 1.6px solid var(--ink);
+    border: 1.6px solid var(--border-color);
     border-radius: 7px;
   }
 
@@ -598,7 +598,7 @@ const dwidasaPeriodRange = dwidasaStart ? `${dwidasaStart} – Kini` : '';
     font-weight: 700;
     padding: 0.16rem 0.48rem;
     background: var(--status-soft);
-    border: 1.6px solid var(--ink);
+    border: 1.6px solid var(--border-color);
     border-radius: 999px;
     color: var(--ink);
     white-space: nowrap;
@@ -828,7 +828,7 @@ const dwidasaPeriodRange = dwidasaStart ? `${dwidasaStart} – Kini` : '';
     border-radius: 999px;
     background: var(--accent);
     color: var(--on-accent);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--border-color);
     font-family: var(--font-mono);
     font-size: 0.69rem;
     font-weight: 700;
@@ -860,7 +860,7 @@ const dwidasaPeriodRange = dwidasaStart ? `${dwidasaStart} – Kini` : '';
 
   .rail-item.is-active {
     background: var(--surface);
-    border-color: var(--ink);
+    border-color: var(--border-color);
     box-shadow: 4px 4px 0px var(--shadow-color);
   }
 
@@ -871,7 +871,7 @@ const dwidasaPeriodRange = dwidasaStart ? `${dwidasaStart} – Kini` : '';
     width: 13px;
     height: 13px;
     border-radius: 50%;
-    border: 2px solid var(--ink);
+    border: 2px solid var(--border-color);
     background: var(--bg);
     z-index: 2;
     transition: background-color 140ms ease, transform 140ms var(--ease-out);
@@ -884,7 +884,7 @@ const dwidasaPeriodRange = dwidasaStart ? `${dwidasaStart} – Kini` : '';
   .rail-item.is-active .rail-dot {
     background: var(--accent);
     transform: scale(1.22);
-    box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 4.5px var(--ink);
+    box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 4.5px var(--border-color);
   }
 
   .rail-top-row {
@@ -912,7 +912,7 @@ const dwidasaPeriodRange = dwidasaStart ? `${dwidasaStart} – Kini` : '';
     font-weight: 700;
     padding: 0.08rem 0.36rem;
     background: var(--status-soft);
-    border: 1.4px solid var(--ink);
+    border: 1.4px solid var(--border-color);
     border-radius: 999px;
     color: var(--ink);
   }
@@ -962,7 +962,8 @@ const dwidasaPeriodRange = dwidasaStart ? `${dwidasaStart} – Kini` : '';
     z-index: 1;
     height: 100%;
     background: var(--surface);
-    border: 2.5px solid var(--ink);
+    background-image: var(--exp-card-grad);
+    border: 2.5px solid var(--border-color);
     border-radius: 16px;
     overflow: clip;
     display: flex;
@@ -1088,7 +1089,7 @@ const dwidasaPeriodRange = dwidasaStart ? `${dwidasaStart} – Kini` : '';
     height: 13px;
     border-radius: 50%;
     background: var(--bg);
-    border: 2px solid var(--ink);
+    border: 2px solid var(--border-color);
     z-index: 2;
     transition: background-color 180ms ease, transform 180ms var(--ease-out), box-shadow 180ms ease;
   }
@@ -1100,11 +1101,12 @@ const dwidasaPeriodRange = dwidasaStart ? `${dwidasaStart} – Kini` : '';
   .spine-item[data-spine-state='active'] .spine-node {
     background: var(--accent);
     transform: scale(1.22);
-    box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4.5px var(--ink);
+    box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4.5px var(--border-color);
   }
 
   .list-card {
     background: var(--surface);
+    background-image: var(--exp-card-grad);
     border: var(--border);
     border-radius: 14px;
     box-shadow: var(--shadow-sm);
@@ -1151,7 +1153,7 @@ const dwidasaPeriodRange = dwidasaStart ? `${dwidasaStart} – Kini` : '';
     justify-content: center;
     flex-shrink: 0;
     border-radius: 7px;
-    border: 1.6px solid var(--ink);
+    border: 1.6px solid var(--border-color);
     background: var(--bg-muted);
     color: var(--ink);
     transition: background-color 160ms ease, color 160ms ease;

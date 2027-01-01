@@ -101,7 +101,7 @@ export const SITE_META = {
   title: 'Moreno Hernakov — Full-Stack Software Engineer di Surabaya',
   description:
     'Portofolio Moreno Hernakov — Full-Stack Software Engineer dengan 4+ tahun pengalaman di core banking, internet banking, dan fintech.',
-  themeColors: { light: '#FAF8F2', dark: '#161614' },
+  themeColors: { light: '#FAF8F2', dark: '#111318' },
   ogImage: {
     path: '/assets/og-image.png',
     width: 1200,

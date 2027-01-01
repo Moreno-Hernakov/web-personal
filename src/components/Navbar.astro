@@ -140,7 +140,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
     width: 100%;
     height: var(--nav-h);
     background-color: var(--bg);
-    border-bottom: 2px solid var(--ink);
+    border-bottom: 2px solid var(--border-color);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -221,7 +221,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
     gap: calc(var(--hit) - var(--dot));
     padding: 0.28rem 0.6rem;
     background: var(--surface);
-    border: 2px solid var(--ink);
+    border: 2px solid var(--border-color);
     border-radius: 999px;
   }
 
@@ -243,7 +243,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
     width: var(--dot);
     height: var(--dot);
     border-radius: 50%;
-    border: 1.8px solid var(--ink);
+    border: 1.8px solid var(--border-color);
     transition:
       transform 140ms var(--ease-out),
       box-shadow 140ms var(--ease-out);
@@ -256,7 +256,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
   .accent-dot.is-active {
     box-shadow:
       0 0 0 1.5px var(--surface),
-      0 0 0 3.2px var(--ink);
+      0 0 0 3.2px var(--border-color);
   }
 
   .nav-icon-btn {
@@ -267,7 +267,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
     height: 32px;
     padding: 0 0.58rem;
     background: var(--surface);
-    border: 2px solid var(--ink);
+    border: 2px solid var(--border-color);
     border-radius: 8px;
     font-family: var(--font-mono);
     font-size: 0.74rem;
@@ -417,7 +417,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
     justify-content: center;
     padding: 0.42rem 0.85rem;
     background: var(--surface);
-    border: 2px solid var(--ink);
+    border: 2px solid var(--border-color);
     border-radius: 8px;
     box-shadow: 2.5px 2.5px 0px var(--shadow-color);
     font-family: var(--font-mono);
@@ -436,7 +436,7 @@ const ACCENT_PRESETS: { id: AccentPreset; color: string }[] = [
     inset: var(--nav-h) 0 auto 0;
     z-index: 95;
     background: var(--bg);
-    border-bottom: 2px solid var(--ink);
+    border-bottom: 2px solid var(--border-color);
     box-shadow: 0 8px 0 color-mix(in srgb, var(--ink) 8%, transparent);
     padding: 1.25rem;
     display: flex;

@@ -6,7 +6,7 @@
 - **Style:** Soft Neobrutalism (perpaduan *playful* ala **Byooooob** & presisi teknis ala **Sui Overflow**).
 - **Language:** Full Bahasa Indonesia (`<html lang="id">`). Istilah teknis umum (`Full-Stack Engineer`, nama teknologi) tetap natural.
 - **Canvas:** `#FAF8F2` (Warm Cream — menyatu di seluruh navbar, hero, dan section).
-- **Surface:** `#FFFFFF` (kartu aktif), `#EFECE3` (kartu non-aktif/muted).
+- **Surface:** `#FFFFFF` (kartu aktif; kartu Experience ditambah gradasi diagonal tipis dari kiri-atas `135deg`, `12% → 3% → 0%` lewat `--exp-card-grad`), `#EFECE3` (kartu non-aktif/muted).
 - **Ink / Border:** `#0E0E0E` (`2px solid` standar, `3px solid` kartu aktif).
 - **Hard Shadows:**
   - Small: `3px 3px 0px #0E0E0E`
@@ -20,11 +20,11 @@
   - `--accent-text` (teks aksen kontras di atas cream): `mint #166534`, `amber #854D0E`, `blue #1D4ED8`, `lavender #7E22CE`
 
 - **Night Mode (`html[data-theme="dark"]`):** awalnya mengikuti perangkat, lalu mengikuti pilihan pengunjung.
-  - Canvas `#161614`, surface `#242421`, ink/border `#F4F1E8`, muted `#B8B3A6`, hard shadow `#5A564C`.
+  - Canvas `#111318`, surface `color-mix(in srgb, var(--accent) 7%, #222631)`, ink `#F2F4F8`, border `color-mix(in srgb, var(--accent) 14%, #A4AEBF)` (`--border-color`), muted `#B8C0CF`, hard shadow `#050609`.
   - Warna `--accent` tetap sama dengan teks `#0E0E0E` di atasnya; `--accent-soft` digelapkan.
   - `--accent-text`: `mint #86EFAC`, `amber #FDE047`, `blue #93C5FD`, `lavender #D8B4FE`.
-  - Lapisan kartu Experience: `#242421 → #201F1C → #1D1C19 → #1A1917 → #181715`.
-  - Footer, marquee, toast, dan popover tetap panel `#0E0E0E`.
+  - Lapisan kartu Experience memakai tint aksen halus (`#222631 → #181C25 → #161922 → #14171F → #12151C`), ditambah gradasi diagonal tipis dari kiri-atas (`135deg`, `14% → 4% → 0%`) lewat `--exp-card-grad` khusus di kartu Experience.
+  - Footer, marquee, toast, dan popover memakai panel `#0B0D12`.
 
 ## 2. Typography
 - **Display (judul Hero):** `Unbounded` (900) — stacked uppercase, `line-height: 0.88`, `letter-spacing: -0.04em`, warna `--ink-display` (`#171715`).
