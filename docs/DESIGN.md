@@ -38,7 +38,7 @@
    - 4 Accent Dots, Theme Toggle (bulan/matahari), dan BGM Toggle (ikon speaker, musik latar opsional). Di mobile, Theme Toggle dan BGM Toggle tetap di navbar; Accent Dots di dalam drawer.
 2. **Seamless Sticky Split Hero (`#hero`):**
    - **Background:** Full-width blueprint grid (`48px × 48px`, biru lembut) dengan combined horizontal + vertical mask yang memudar halus ke kiri dan bawah.
-   - **Grid Split:** `grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr)` di desktop, `overflow-x: clip` agar kolom kanan tetap sticky.
+   - **Grid Split:** `grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr)` di desktop, `overflow-x: clip` agar kolom kanan tetap sticky.
    - **Left Column — 2 Beat dengan Gap Napas:**
      - **Beat 1 (Intro, `min-height: calc(100svh - var(--nav-h))`):** Judul bertumpuk `MORENO` / `HERNAKOV` (Unbounded 900, **tanpa** spinner/badge/stiker di samping `MORENO`), subtitle `Full-Stack Software Engineer · Core Banking & Fintech`, 2 baris meta (`Peran Saat Ini`, `Domisili & Status` dari `HERO_META`), dan 3 tombol: `Unduh CV ↓` (beraksen, langsung mengunduh PDF), `Pengalaman ↗` (netral, ke `#experience`), dan `Proyek ↗` (netral, ke `#projects`). Di bawah `560px`, tombol CV selebar layar dan dua tombol netral berbagi baris di bawahnya.
      - **Gap Napas (~45–55vh di desktop):** ruang kosong vertikal dari sisa `min-height: 100svh` Beat 1 (konten Beat 1 di-center dengan padding vertikal simetris `40px`) + ruang kosong atas Beat 2.
